@@ -1,0 +1,297 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Threads of Us – Krishna & Poojitha</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;text-align:center;color:white;
+ font-family:system-ui,sans-serif;
+ background:linear-gradient(145deg,#17122c,#34204c);
+}
+h1{color:#ffd5ed;margin:12px 0}
+.panel{
+ max-width:520px;margin:18px auto;padding:18px;
+ background:#ffffff12;border:1px solid #ffffff30;
+ border-radius:20px;
+}
+input,button{
+ font:inherit;border:0;border-radius:12px;
+ padding:13px;margin:5px;
+}
+input{width:90%;max-width:300px}
+button{
+ background:#ff9dcc;color:#32142c;
+ font-weight:700;cursor:pointer;
+}
+button:active{transform:scale(.96)}
+#game{display:none}
+canvas{
+ width:100%;max-width:700px;
+ background:linear-gradient(#251d4b,#4a3267);
+ border-radius:18px;border:2px solid #f8b8df;
+ touch-action:none;
+}
+.controls{
+ display:flex;justify-content:center;
+ gap:18px;margin:12px;
+}
+.controls button{width:90px;height:58px;font-size:24px}
+#status{min-height:24px;color:#ffe0f0}
+#roomcode{font-size:25px;letter-spacing:5px;color:#ffe0a8;font-weight:bold}
+.credit{font-size:11px;letter-spacing:1px;color:#f4c7df;margin-top:18px}
+</style>
+</head>
+<body>
+
+<h1>🧵 Threads of Us ❤️</h1>
+
+<div class="panel" id="lobby">
+<p>A little world for two hearts.</p>
+
+<input id="player" placeholder="Your name (Krishna or Poojitha)" maxlength="18">
+<br>
+<button id="create">Create private room</button>
+
+<p>— or join your partner —</p>
+
+<input id="code" placeholder="Enter room code" maxlength="5">
+<br>
+<button id="join">Join room</button>
+
+<p id="status">Both phones need an internet connection.</p>
+
+<div class="credit">
+A GAME BUILT BY CHINNIKRISHNA YEDUMALLA
+</div>
+</div>
+
+<div class="panel" id="game">
+<p>Room code: <span id="roomcode"></span></p>
+<p id="role"></p>
+
+<canvas id="screen" width="700" height="390"></canvas>
+
+<p>Move your own character.<br>
+Stay close and explore together!</p>
+
+<div class="controls">
+<button id="left">◀</button>
+<button id="jump">●</button>
+<button id="right">▶</button>
+</div>
+
+<p id="players"></p>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+let me = null;
+let players = [];
+let x = 100;
+let y = 320;
+let vy = 0;
+let keys = {};
+let gameStarted = false;
+
+const $ = id => document.getElementById(id);
+
+function say(message) {
+  $('status').textContent = message;
+}
+
+socket.on('connect', () => {
+  say('Connected. Create a room or enter a code.');
+});
+
+socket.on('connect_error', () => {
+  say('Cannot connect to game server.\nTry again in a moment.');
+});
+
+$('create').onclick = () => {
+  if (!socket.connected) {
+    say('Connecting to server. Please wait.');
+    return;
+  }
+  socket.emit('createRoom', {
+    name: $('player').value || 'Krishna'
+  });
+};
+
+$('join').onclick = () => {
+  if (!socket.connected) {
+    say('Connecting to server. Please wait.');
+    return;
+  }
+  if (!$('code').value.trim()) {
+    say('Please enter the room code.');
+    return;
+  }
+  socket.emit('joinRoom', {
+    room: $('code').value,
+    name: $('player').value || 'Poojitha'
+  });
+};
+
+socket.on('notice', say);
+
+socket.on('joined', data => {
+  me = data.role;
+  x = me === 'krishna' ? 100 : 170;
+
+  $('lobby').style.display = 'none';
+  $('game').style.display = 'block';
+
+  $('roomcode').textContent = data.room;
+  $('role').textContent =
+    'You are playing as ' +
+    (me === 'krishna' ? 'Krishna' : 'Poojitha');
+
+  gameStarted = true;
+  say('');
+  draw();
+});
+
+socket.on('state', data => {
+  players = data;
+
+  $('players').textContent =
+    players.length === 2
+    ? 'Both players connected ❤️'
+    : 'Waiting for your partner to join…';
+
+  draw();
+});
+
+function draw() {
+  const c = $('screen').getContext('2d');
+
+  c.clearRect(0, 0, 700, 390);
+
+  c.fillStyle = '#d5a8ff';
+
+  for (let i = 0; i < 8; i++) {
+    c.beginPath();
+    c.arc(50 + i * 95, 55 + (i % 2) * 18, 2, 0, 7);
+    c.fill();
+  }
+
+  c.fillStyle = '#9270a8';
+  c.fillRect(0, 355, 700, 35);
+
+  c.fillStyle = '#d9b1ed';
+  c.fillRect(220, 280, 110, 12);
+  c.fillRect(430, 220, 100, 12);
+
+  if (players.length === 2) {
+    c.strokeStyle = '#ff9dcc';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(players[0].x, players[0].y);
+    c.lineTo(players[1].x, players[1].y);
+    c.stroke();
+  }
+
+  players.forEach(p => {
+    c.fillStyle =
+      p.role === 'krishna' ? '#73d8ff' : '#ff9dcc';
+
+    c.beginPath();
+    c.arc(p.x, p.y - 20, 15, 0, 7);
+    c.fill();
+
+    c.fillStyle = 'white';
+    c.font = '14px sans-serif';
+    c.textAlign = 'center';
+    c.fillText(p.name, p.x, p.y - 43);
+  });
+}
+
+function send() {
+  if (socket.connected && me) {
+    socket.emit('move', { x, y });
+  }
+}
+
+function step() {
+  if (gameStarted && me) {
+    if (keys.left) x -= 3;
+    if (keys.right) x += 3;
+
+    y += vy;
+    vy += 0.55;
+
+    if (y > 320) {
+      y = 320;
+      vy = 0;
+    }
+
+    x = Math.max(20, Math.min(680, x));
+
+    send();
+  }
+
+  requestAnimationFrame(step);
+}
+
+function bind(id, key) {
+  const button = $(id);
+
+  button.ontouchstart = e => {
+    e.preventDefault();
+    keys[key] = true;
+  };
+
+  button.ontouchend = e => {
+    e.preventDefault();
+    keys[key] = false;
+  };
+
+  button.ontouchcancel = () => keys[key] = false;
+
+  button.onmousedown = () => keys[key] = true;
+  button.onmouseup = () => keys[key] = false;
+  button.onmouseleave = () => keys[key] = false;
+}
+
+bind('left', 'left');
+bind('right', 'right');
+
+$('jump').ontouchstart = e => {
+  e.preventDefault();
+  if (gameStarted && y >= 320) vy = -11;
+};
+
+$('jump').onclick = () => {
+  if (gameStarted && y >= 320) vy = -11;
+};
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a')
+    keys.left = true;
+
+  if (e.key === 'ArrowRight' || e.key === 'd')
+    keys.right = true;
+
+  if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w')
+      && gameStarted && y >= 320)
+    vy = -11;
+});
+
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a')
+    keys.left = false;
+
+  if (e.key === 'ArrowRight' || e.key === 'd')
+    keys.right = false;
+});
+
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
