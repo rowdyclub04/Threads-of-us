@@ -1,297 +1,328 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Threads of Us – Krishna & Poojitha</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;padding:18px;text-align:center;color:white;
- font-family:system-ui,sans-serif;
- background:linear-gradient(145deg,#17122c,#34204c);
-}
-h1{color:#ffd5ed;margin:12px 0}
-.panel{
- max-width:520px;margin:18px auto;padding:18px;
- background:#ffffff12;border:1px solid #ffffff30;
- border-radius:20px;
-}
-input,button{
- font:inherit;border:0;border-radius:12px;
- padding:13px;margin:5px;
-}
-input{width:90%;max-width:300px}
-button{
- background:#ff9dcc;color:#32142c;
- font-weight:700;cursor:pointer;
-}
-button:active{transform:scale(.96)}
-#game{display:none}
-canvas{
- width:100%;max-width:700px;
- background:linear-gradient(#251d4b,#4a3267);
- border-radius:18px;border:2px solid #f8b8df;
- touch-action:none;
-}
-.controls{
- display:flex;justify-content:center;
- gap:18px;margin:12px;
-}
-.controls button{width:90px;height:58px;font-size:24px}
-#status{min-height:24px;color:#ffe0f0}
-#roomcode{font-size:25px;letter-spacing:5px;color:#ffe0a8;font-weight:bold}
-.credit{font-size:11px;letter-spacing:1px;color:#f4c7df;margin-top:18px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Threads of Us — 3D Cooperative Adventure</title>
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
+  <!-- Fullscreen Live 3D World -->
+  <div id="canvas-root"></div>
+  <div class="vignette"></div>
 
-<h1>🧵 Threads of Us ❤️</h1>
+  <!-- Toast Banner -->
+  <div id="toast"></div>
 
-<div class="panel" id="lobby">
-<p>A little world for two hearts.</p>
+  <!-- ================= HOME SCREEN ================= -->
+  <section id="screen-home" class="screen active">
+    <div class="home-top-bar">
+      <div class="stat-pills">
+        <span class="pill">🪙 <span id="home-coins">0</span></span>
+        <span class="pill">⭐ <span id="home-stars">0</span>/60</span>
+        <span class="pill">🗺️ Level <span id="home-unlocked">1</span>/20</span>
+      </div>
+      <div class="stat-pills">
+        <button class="btn icon" id="btn-quick-mute" title="Mute / Unmute">🔊</button>
+        <button class="btn icon" id="btn-open-settings" title="Settings">⚙️</button>
+      </div>
+    </div>
 
-<input id="player" placeholder="Your name (Krishna or Poojitha)" maxlength="18">
-<br>
-<button id="create">Create private room</button>
+    <div class="hero-brand">
+      <h1 class="hero-logo">THREADS OF US</h1>
+      <p class="hero-tagline">Two friends. One adventure. Countless challenges.</p>
+    </div>
 
-<p>— or join your partner —</p>
+    <div class="home-actions">
+      <div class="btn-row">
+        <button class="btn primary lg" id="btn-play">▶ Play Adventure</button>
+        <button class="btn blue lg" id="btn-open-mp">🌐 Multiplayer</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-open-chars">🧑‍🤝‍🧑 Characters</button>
+        <button class="btn" id="btn-open-levels">🗺️ Levels (20)</button>
+        <button class="btn" id="btn-open-credits">✨ Credits</button>
+      </div>
+      <div class="creator-credit">A GAME BUILT BY CHINNIKRISHNA YEDUMALLA</div>
+    </div>
+  </section>
 
-<input id="code" placeholder="Enter room code" maxlength="5">
-<br>
-<button id="join">Join room</button>
+  <!-- ================= CHARACTER SELECTION ================= -->
+  <section id="screen-chars" class="screen overlay">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🧑‍🤝‍🧑 Choose Your Hero</h2>
+        <button class="btn" data-close="home">← Back</button>
+      </div>
 
-<p id="status">Both phones need an internet connection.</p>
+      <div class="char-grid">
+        <div>
+          <div class="char-preview-box">
+            <div id="char-preview-canvas" style="width:100%;height:100%;"></div>
+            <div class="char-preview-controls">
+              <button class="btn icon" id="btn-rot-left">⟲</button>
+              <button class="btn icon" id="btn-rot-right">⟳</button>
+            </div>
+          </div>
+          <p class="small-muted" style="text-align:center;">Drag or use arrows to rotate your 3D character.</p>
+        </div>
 
-<div class="credit">
-A GAME BUILT BY CHINNIKRISHNA YEDUMALLA
-</div>
-</div>
+        <div class="char-cards">
+          <div class="char-card active" id="card-nobita">
+            <strong style="color:#66c2ff;">Nobita • Player 1</strong>
+            <p class="small-muted">Cute brave explorer in a blue outfit with black hair and expressive animations.</p>
+          </div>
+          <div class="char-card" id="card-shizuka">
+            <strong style="color:#ff8cd0;">Shizuka • Player 2</strong>
+            <p class="small-muted">Kind and clever adventurer in a pink outfit with black hair and graceful moves.</p>
+          </div>
 
-<div class="panel" id="game">
-<p>Room code: <span id="roomcode"></span></p>
-<p id="role"></p>
+          <div style="margin-top:6px;">
+            <strong style="font-size:13px;">Unlockable Outfits (🪙 <span id="outfit-coins">0</span>)</strong>
+            <div class="outfit-list" id="outfit-list"></div>
+          </div>
 
-<canvas id="screen" width="700" height="390"></canvas>
+          <button class="btn primary" id="btn-confirm-char" style="margin-top:8px;">✓ Select Character & Continue</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<p>Move your own character.<br>
-Stay close and explore together!</p>
+  <!-- ================= LEVEL SELECTION (20 LEVELS / 5 WORLDS) ================= -->
+  <section id="screen-levels" class="screen overlay">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🗺️ Select Adventure Level</h2>
+        <button class="btn" data-close="home">← Back</button>
+      </div>
 
-<div class="controls">
-<button id="left">◀</button>
-<button id="jump">●</button>
-<button id="right">▶</button>
-</div>
+      <div class="world-tabs" id="world-tabs"></div>
+      <p class="small-muted" id="world-desc"></p>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </section>
 
-<p id="players"></p>
-</div>
+  <!-- ================= MULTIPLAYER LOBBY ================= -->
+  <section id="screen-mp" class="screen overlay">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🌐 Online Co-op Room</h2>
+        <button class="btn" data-close="home">← Back</button>
+      </div>
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-const socket = io();
+      <p class="small-muted">
+        <span class="dot off" id="mp-conn-dot"></span>
+        <span id="mp-conn-text">Connecting to multiplayer server...</span>
+        <span id="mp-ping" style="margin-left:8px;color:#ffd457;"></span>
+      </p>
 
-let me = null;
-let players = [];
-let x = 100;
-let y = 320;
-let vy = 0;
-let keys = {};
-let gameStarted = false;
+      <div style="margin:12px 0;">
+        <label class="small-muted" for="mp-name">Your Display Name</label>
+        <input type="text" id="mp-name" placeholder="Enter your name (e.g. Nobita or Shizuka)" maxlength="18" />
+      </div>
 
-const $ = id => document.getElementById(id);
+      <div class="btn-row" style="justify-content:flex-start;margin-bottom:14px;">
+        <button class="btn selected" id="mp-pick-nobita">Boy • Nobita</button>
+        <button class="btn" id="mp-pick-shizuka">Girl • Shizuka</button>
+      </div>
 
-function say(message) {
-  $('status').textContent = message;
-}
+      <div class="mp-grid">
+        <div class="mp-box">
+          <strong>Create a Private Room</strong>
+          <p class="small-muted">Generate a 5-letter room code to invite your friend from any phone or PC.</p>
+          <button class="btn primary" id="btn-create-room">✨ Create Room</button>
+          <div id="mp-room-display" style="display:none;">
+            <div class="room-badge" id="mp-room-code">-----</div>
+            <button class="btn" id="btn-copy-code" style="width:100%;margin-top:8px;">📋 Copy Room Code</button>
+          </div>
+        </div>
 
-socket.on('connect', () => {
-  say('Connected. Create a room or enter a code.');
-});
+        <div class="mp-box">
+          <strong>Join Friend's Room</strong>
+          <input type="text" id="mp-join-code" placeholder="ENTER CODE" maxlength="5" style="text-transform:uppercase;letter-spacing:3px;text-align:center;" />
+          <button class="btn blue" id="btn-join-room">🚪 Join Room</button>
+        </div>
+      </div>
 
-socket.on('connect_error', () => {
-  say('Cannot connect to game server.\nTry again in a moment.');
-});
+      <div id="mp-lobby-players" style="margin-top:14px;display:none;">
+        <strong>Connected Players</strong>
+        <div id="mp-player-list" style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;"></div>
+        <div class="btn-row">
+          <button class="btn gold lg" id="btn-start-coop">🚀 Start Co-op Adventure</button>
+          <button class="btn danger" id="btn-leave-room">Leave Room</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-$('create').onclick = () => {
-  if (!socket.connected) {
-    say('Connecting to server. Please wait.');
-    return;
-  }
-  socket.emit('createRoom', {
-    name: $('player').value || 'Krishna'
-  });
-};
+  <!-- ================= SETTINGS ================= -->
+  <section id="screen-settings" class="screen overlay">
+    <div class="panel narrow">
+      <div class="panel-header">
+        <h2 class="panel-title">⚙️ Settings</h2>
+        <button class="btn" id="btn-close-settings">Done</button>
+      </div>
 
-$('join').onclick = () => {
-  if (!socket.connected) {
-    say('Connecting to server. Please wait.');
-    return;
-  }
-  if (!$('code').value.trim()) {
-    say('Please enter the room code.');
-    return;
-  }
-  socket.emit('joinRoom', {
-    room: $('code').value,
-    name: $('player').value || 'Poojitha'
-  });
-};
+      <div class="setting-row">
+        <span>Mute All Audio</span>
+        <button class="btn" id="set-mute">Off</button>
+      </div>
+      <div class="setting-row">
+        <span>Master Volume</span>
+        <input type="range" id="set-master" min="0" max="1" step="0.05" />
+      </div>
+      <div class="setting-row">
+        <span>Music & Ambience</span>
+        <input type="range" id="set-music" min="0" max="1" step="0.05" />
+      </div>
+      <div class="setting-row">
+        <span>Sound Effects</span>
+        <input type="range" id="set-sfx" min="0" max="1" step="0.05" />
+      </div>
+      <div class="setting-row">
+        <span>Graphics Quality</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" data-quality="low">Low</button>
+          <button class="btn" data-quality="medium">Med</button>
+          <button class="btn" data-quality="high">High</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Camera Shake</span>
+        <button class="btn" id="set-shake">On</button>
+      </div>
+      <div class="setting-row">
+        <span>Show Touch Controls</span>
+        <button class="btn" id="set-touch">Auto</button>
+      </div>
+    </div>
+  </section>
 
-socket.on('notice', say);
+  <!-- ================= CREDITS ================= -->
+  <section id="screen-credits" class="screen overlay">
+    <div class="panel narrow" style="text-align:center;">
+      <div class="panel-header">
+        <h2 class="panel-title">✨ Credits</h2>
+        <button class="btn" data-close="home">← Back</button>
+      </div>
+      <h3 style="color:#ffd457;margin:8px 0;">THREADS OF US</h3>
+      <p class="creator-credit" style="font-size:14px;color:#ff9cd5;margin:14px 0;">A GAME BUILT BY CHINNIKRISHNA YEDUMALLA</p>
+      <p class="small-muted">Built with Three.js, Express, Socket.IO, and Web Audio API.</p>
+      <p class="small-muted">3D Character Assets: CC0 1.0 Universal Public Domain (Grab3D Character Mixer).</p>
+      <p class="small-muted">Procedural Music, Ambience & VFX: Original synthesized audio & shaders.</p>
+      <p class="small-muted" style="margin-top:16px;">Thank you for playing together. 💛</p>
+    </div>
+  </section>
 
-socket.on('joined', data => {
-  me = data.role;
-  x = me === 'krishna' ? 100 : 170;
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-group">
+        <span class="hud-pill" id="hud-hp">❤️❤️❤️</span>
+        <span class="hud-pill">🪙 <span id="hud-coins">0</span></span>
+        <span class="hud-pill">⭐ <span id="hud-stars">0</span>/3</span>
+        <span class="hud-pill" id="hud-key-pill" style="display:none;">🔑 <span id="hud-keys">0</span></span>
+      </div>
 
-  $('lobby').style.display = 'none';
-  $('game').style.display = 'block';
+      <div class="hud-group">
+        <span class="hud-pill">
+          <span id="hud-level-badge">Lv 1</span>
+          <div class="progress-wrap"><div class="progress-fill" id="hud-progress"></div></div>
+          <span id="hud-pct">0%</span>
+        </span>
+        <span class="hud-pill" id="hud-partner-status">Solo Mode</span>
+        <button class="btn icon" id="btn-hud-mute">🔊</button>
+        <button class="btn icon" id="btn-hud-pause">⏸</button>
+      </div>
+    </div>
 
-  $('roomcode').textContent = data.room;
-  $('role').textContent =
-    'You are playing as ' +
-    (me === 'krishna' ? 'Krishna' : 'Poojitha');
+    <div class="hud-prompt" id="hud-prompt"></div>
 
-  gameStarted = true;
-  say('');
-  draw();
-});
+    <div class="touch-controls auto-hide" id="touch-controls">
+      <div class="touch-cluster">
+        <button class="touch-btn" id="touch-left">◀</button>
+        <button class="touch-btn" id="touch-right">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button class="touch-btn interact" id="touch-interact">E</button>
+        <button class="touch-btn jump" id="touch-jump">⬆</button>
+      </div>
+    </div>
+  </div>
 
-socket.on('state', data => {
-  players = data;
+  <!-- ================= PAUSE MENU ================= -->
+  <section id="screen-pause" class="screen overlay">
+    <div class="panel narrow" style="text-align:center;">
+      <h2 class="panel-title" style="margin-bottom:16px;">⏸ Game Paused</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn primary lg" id="btn-resume">▶ Resume</button>
+        <button class="btn" id="btn-restart">↻ Restart Level</button>
+        <button class="btn" id="btn-pause-settings">⚙️ Settings</button>
+        <button class="btn danger" id="btn-pause-home">🏠 Return to Home</button>
+      </div>
+      <p class="small-muted" style="margin-top:14px;">Controls: A/D or Arrows to move • Shift to run • Space to jump • E to interact • Esc to pause</p>
+    </div>
+  </section>
 
-  $('players').textContent =
-    players.length === 2
-    ? 'Both players connected ❤️'
-    : 'Waiting for your partner to join…';
+  <!-- ================= VICTORY SCREEN ================= -->
+  <section id="screen-victory" class="screen overlay">
+    <div class="panel narrow" style="text-align:center;">
+      <h2 class="panel-title" style="color:#ffd457;font-size:2rem;">🎉 Level Complete!</h2>
+      <p class="small-muted" id="vic-subtitle"></p>
+      <div style="font-size:2.2rem;margin:12px 0;" id="vic-stars">⭐⭐⭐</div>
+      <div class="btn-row" style="margin-bottom:16px;">
+        <span class="pill">🪙 +<span id="vic-coins">0</span></span>
+        <span class="pill">🧰 <span id="vic-chests">0</span> Chests</span>
+        <span class="pill">⏱️ <span id="vic-time">0s</span></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn primary lg" id="btn-next-level">➡ Next Level</button>
+        <button class="btn" id="btn-vic-replay">↻ Replay Level</button>
+        <button class="btn" id="btn-vic-home">🏠 Home Menu</button>
+      </div>
+    </div>
+  </section>
 
-  draw();
-});
+  <!-- ================= GAME OVER SCREEN ================= -->
+  <section id="screen-gameover" class="screen overlay">
+    <div class="panel narrow" style="text-align:center;">
+      <h2 class="panel-title" style="color:#ff6b9d;font-size:2rem;">💔 Adventure Paused</h2>
+      <p class="small-muted">Don't give up — the Thread of Friendship is stronger together!</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+        <button class="btn primary lg" id="btn-checkpoint">🚩 Return to Checkpoint</button>
+        <button class="btn" id="btn-retry">↻ Retry Level</button>
+        <button class="btn danger" id="btn-go-home">🏠 Return to Menu</button>
+      </div>
+    </div>
+  </section>
 
-function draw() {
-  const c = $('screen').getContext('2d');
+  <!-- ================= FINAL KINGDOM ENDING ================= -->
+  <section id="screen-ending" class="screen overlay">
+    <div class="panel narrow ending-banner">
+      <h2>👑 Victory Forever!</h2>
+      <p style="font-size:16px;color:#ffe2f3;">Nobita & Shizuka united the Golden Thread at the Final Kingdom Castle!</p>
+      <div style="font-size:2.4rem;margin:12px 0;">🧵💛✨</div>
+      <p class="creator-credit" style="font-size:13px;color:#ffd457;margin:16px 0;">A GAME BUILT BY CHINNIKRISHNA YEDUMALLA</p>
+      <div class="btn-row">
+        <button class="btn primary lg" id="btn-end-home">🏠 Return Home</button>
+        <button class="btn gold" id="btn-end-levels">🗺️ Replay Worlds</button>
+      </div>
+    </div>
+  </section>
 
-  c.clearRect(0, 0, 700, 390);
+  <!-- Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
 
-  c.fillStyle = '#d5a8ff';
-
-  for (let i = 0; i < 8; i++) {
-    c.beginPath();
-    c.arc(50 + i * 95, 55 + (i % 2) * 18, 2, 0, 7);
-    c.fill();
-  }
-
-  c.fillStyle = '#9270a8';
-  c.fillRect(0, 355, 700, 35);
-
-  c.fillStyle = '#d9b1ed';
-  c.fillRect(220, 280, 110, 12);
-  c.fillRect(430, 220, 100, 12);
-
-  if (players.length === 2) {
-    c.strokeStyle = '#ff9dcc';
-    c.lineWidth = 4;
-    c.beginPath();
-    c.moveTo(players[0].x, players[0].y);
-    c.lineTo(players[1].x, players[1].y);
-    c.stroke();
-  }
-
-  players.forEach(p => {
-    c.fillStyle =
-      p.role === 'krishna' ? '#73d8ff' : '#ff9dcc';
-
-    c.beginPath();
-    c.arc(p.x, p.y - 20, 15, 0, 7);
-    c.fill();
-
-    c.fillStyle = 'white';
-    c.font = '14px sans-serif';
-    c.textAlign = 'center';
-    c.fillText(p.name, p.x, p.y - 43);
-  });
-}
-
-function send() {
-  if (socket.connected && me) {
-    socket.emit('move', { x, y });
-  }
-}
-
-function step() {
-  if (gameStarted && me) {
-    if (keys.left) x -= 3;
-    if (keys.right) x += 3;
-
-    y += vy;
-    vy += 0.55;
-
-    if (y > 320) {
-      y = 320;
-      vy = 0;
+  <!-- Three.js ES Modules Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
-
-    x = Math.max(20, Math.min(680, x));
-
-    send();
   }
+  </script>
 
-  requestAnimationFrame(step);
-}
-
-function bind(id, key) {
-  const button = $(id);
-
-  button.ontouchstart = e => {
-    e.preventDefault();
-    keys[key] = true;
-  };
-
-  button.ontouchend = e => {
-    e.preventDefault();
-    keys[key] = false;
-  };
-
-  button.ontouchcancel = () => keys[key] = false;
-
-  button.onmousedown = () => keys[key] = true;
-  button.onmouseup = () => keys[key] = false;
-  button.onmouseleave = () => keys[key] = false;
-}
-
-bind('left', 'left');
-bind('right', 'right');
-
-$('jump').ontouchstart = e => {
-  e.preventDefault();
-  if (gameStarted && y >= 320) vy = -11;
-};
-
-$('jump').onclick = () => {
-  if (gameStarted && y >= 320) vy = -11;
-};
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a')
-    keys.left = true;
-
-  if (e.key === 'ArrowRight' || e.key === 'd')
-    keys.right = true;
-
-  if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w')
-      && gameStarted && y >= 320)
-    vy = -11;
-});
-
-window.addEventListener('keyup', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a')
-    keys.left = false;
-
-  if (e.key === 'ArrowRight' || e.key === 'd')
-    keys.right = false;
-});
-
-requestAnimationFrame(step);
-</script>
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

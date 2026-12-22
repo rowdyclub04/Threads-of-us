@@ -1,0 +1,631 @@
+// Main Application Controller for THREADS OF US
+// Connects UI screens, Character Turntable, 20-level Progression, Audio, Multiplayer & 3D GameEngine.
+
+import { AudioSystem } from './audio.js';
+import { GameEngine, CharacterPreview } from './engine.js';
+import { MultiplayerClient } from './multiplayer.js';
+import { WORLDS, getLevelMetaList } from './levels.js';
+import { loadSave, persistSave, recordLevelComplete, unlockOutfit, OUTFITS } from './storage.js';
+
+const $ = id => document.getElementById(id);
+
+const save = loadSave();
+const audio = new AudioSystem();
+audio.applySettings(save.settings);
+
+const allLevels = getLevelMetaList();
+let activeWorldTab = 1;
+let currentLevelId = save.lastPlayedLevel || 1;
+let returnScreenFromSettings = 'home';
+let charPreview = null;
+let toastTimer = null;
+
+function showToast(msg, duration = 2600) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (name) {
+    const el = $('screen-' + name);
+    if (el) el.classList.add('active');
+  }
+  const inGame = name === 'playing' || name === 'pause' || name === 'victory' || name === 'gameover' || name === 'ending';
+  $('hud').classList.toggle('active', inGame && name === 'playing');
+
+  if (name !== 'chars' && charPreview) {
+    charPreview.stop();
+  }
+  refreshHomeStats();
+}
+
+function refreshHomeStats() {
+  $('home-coins').textContent = save.totalCoins;
+  $('home-stars').textContent = save.totalStars;
+  $('home-unlocked').textContent = save.unlockedLevel;
+  $('outfit-coins').textContent = save.totalCoins;
+
+  const muteIcon = save.settings.muted ? '🔇' : '🔊';
+  $('btn-quick-mute').textContent = muteIcon;
+  $('btn-hud-mute').textContent = muteIcon;
+}
+
+// ---------- MULTIPLAYER CLIENT ----------
+const mp = new MultiplayerClient({
+  onStatus(text, ok) {
+    $('mp-conn-text').textContent = text;
+    $('mp-conn-dot').className = 'dot ' + (ok ? 'on' : 'off');
+  },
+  onPing(ms) {
+    $('mp-ping').textContent = `${ms}ms`;
+  },
+  onNotice(msg) {
+    showToast(msg, 3200);
+  },
+  onJoined(data) {
+    showToast(`Joined room ${data.room}!`, 2400);
+    $('mp-room-display').style.display = 'block';
+    $('mp-room-code').textContent = data.room;
+    $('mp-lobby-players').style.display = 'block';
+    renderLobbyPlayers(data.players || []);
+    if (data.levelId) currentLevelId = data.levelId;
+  },
+  onPlayers(players) {
+    renderLobbyPlayers(players);
+    const partner = mp.getPartner();
+    if (engine.mode === 'playing' || engine.mode === 'paused') {
+      engine.setRemotePlayer(partner);
+      $('hud-partner-status').textContent = partner
+        ? `💚 ${partner.name}`
+        : 'Waiting for partner...';
+    }
+  },
+  onWorldEvent(evt) {
+    engine.applyWorldEvent(evt);
+  },
+  onLevelSync(data) {
+    if (data?.levelId) {
+      startGame(data.levelId, true);
+    }
+  },
+  onPartnerLeft(data) {
+    showToast(`${data?.name || 'Your partner'} disconnected.`, 3200);
+    engine.setRemotePlayer(null);
+    $('hud-partner-status').textContent = 'Partner disconnected';
+  },
+  onDisconnect() {
+    if (engine.mode === 'playing') {
+      $('hud-partner-status').textContent = 'Reconnecting...';
+    }
+  }
+});
+
+function renderLobbyPlayers(players) {
+  const list = $('mp-player-list');
+  list.innerHTML = '';
+  players.forEach(p => {
+    const slot = document.createElement('div');
+    slot.className = 'player-slot';
+    const isMe = p.id === mp.getMyId();
+    slot.innerHTML = `
+      <span><span class="dot on"></span><strong>${p.name}</strong> ${isMe ? '(You)' : ''}</span>
+      <span style="color:${p.character === 'Shizuka' ? '#ff8cd0' : '#66c2ff'}">${p.character}</span>
+    `;
+    list.appendChild(slot);
+  });
+}
+
+// ---------- 3D GAME ENGINE ----------
+const engine = new GameEngine({
+  container: $('canvas-root'),
+  audio,
+  callbacks: {
+    onHudUpdate(snap) {
+      updateHud(snap);
+    },
+    onMoveBroadcast(payload) {
+      if (mp.isInRoom()) mp.sendMove(payload);
+    },
+    onWorldEvent(evt) {
+      if (mp.isInRoom()) mp.sendWorldEvent(evt);
+    },
+    onVictory(snap) {
+      finishLevel(snap, false);
+    },
+    onEndingReady(snap) {
+      finishLevel(snap, true);
+    },
+    onGameOver() {
+      showScreen('gameover');
+    }
+  }
+});
+engine.applyQuality(save.settings.graphicsQuality);
+engine.setCameraShake(save.settings.cameraShake);
+
+function updateHud(snap) {
+  if (!snap || !snap.levelId) return;
+  const hearts = '❤️'.repeat(Math.max(0, snap.hp)) + '🖤'.repeat(Math.max(0, snap.maxHp - snap.hp));
+  $('hud-hp').textContent = hearts;
+  $('hud-coins').textContent = snap.coins;
+  $('hud-stars').textContent = snap.stars;
+  $('hud-level-badge').textContent = `Lv ${snap.levelId}`;
+  $('hud-progress').style.width = `${snap.progress}%`;
+  $('hud-pct').textContent = `${snap.progress}%`;
+
+  const hasKey = snap.keys > 0;
+  $('hud-key-pill').style.display = hasKey ? 'inline-flex' : 'none';
+  $('hud-keys').textContent = snap.keys;
+
+  const promptEl = $('hud-prompt');
+  if (snap.prompt) {
+    promptEl.textContent = snap.prompt;
+    promptEl.classList.add('show');
+  } else {
+    promptEl.classList.remove('show');
+  }
+}
+
+function finishLevel(snap, isFinalEnding) {
+  recordLevelComplete(save, snap.levelId, {
+    coins: snap.coins,
+    stars: snap.stars,
+    maxStars: 3,
+    chests: snap.chests,
+    time: Math.round(snap.time)
+  });
+  refreshHomeStats();
+
+  if (isFinalEnding) {
+    showScreen('ending');
+    return;
+  }
+
+  $('vic-subtitle').textContent = `Level ${snap.levelId}: ${snap.levelName} (${snap.worldName})`;
+  $('vic-stars').textContent = '⭐'.repeat(snap.stars) + '☆'.repeat(Math.max(0, 3 - snap.stars));
+  $('vic-coins').textContent = snap.coins;
+  $('vic-chests').textContent = snap.chests;
+  $('vic-time').textContent = `${Math.round(snap.time)}s`;
+  $('btn-next-level').style.display = snap.levelId < 20 ? 'inline-flex' : 'none';
+  showScreen('victory');
+}
+
+function startGame(levelId, isCoop = false) {
+  audio.unlock();
+  currentLevelId = levelId;
+  const partner = isCoop ? mp.getPartner() : null;
+  $('hud-partner-status').textContent = isCoop
+    ? (partner ? `💚 ${partner.name}` : 'Waiting for partner...')
+    : 'Solo Mode';
+
+  showScreen('playing');
+  applyTouchControlPref();
+  engine.loadLevel(levelId, {
+    character: save.selectedCharacter,
+    outfit: save.selectedOutfit[save.selectedCharacter] || 'classic',
+    playerName: save.playerName || save.selectedCharacter,
+    multiplayer: isCoop,
+    partner
+  });
+}
+
+function returnHome() {
+  audio.playClick();
+  audio.setWorldTheme(1);
+  engine.enterShowcase();
+  showScreen('home');
+}
+
+// ---------- CHARACTER SELECTION UI ----------
+function openCharScreen() {
+  audio.playClick();
+  showScreen('chars');
+  if (!charPreview) {
+    charPreview = new CharacterPreview($('char-preview-canvas'));
+  }
+  syncCharCards();
+  renderOutfits();
+  charPreview.show(save.selectedCharacter, save.selectedOutfit[save.selectedCharacter] || 'classic');
+}
+
+function syncCharCards() {
+  $('card-nobita').classList.toggle('active', save.selectedCharacter === 'Nobita');
+  $('card-shizuka').classList.toggle('active', save.selectedCharacter === 'Shizuka');
+  $('mp-pick-nobita').classList.toggle('selected', save.selectedCharacter === 'Nobita');
+  $('mp-pick-shizuka').classList.toggle('selected', save.selectedCharacter === 'Shizuka');
+}
+
+function renderOutfits() {
+  const container = $('outfit-list');
+  container.innerHTML = '';
+  const currentOutfit = save.selectedOutfit[save.selectedCharacter] || 'classic';
+  OUTFITS.forEach(o => {
+    const unlocked = save.unlockedOutfits.includes(o.id);
+    const chip = document.createElement('div');
+    chip.className = 'outfit-chip' + (currentOutfit === o.id ? ' selected' : '');
+    chip.innerHTML = `
+      <div class="swatch" style="background:${o.color};"></div>
+      <strong>${o.name}</strong>
+      <div class="small-muted">${unlocked ? (currentOutfit === o.id ? 'Equipped' : 'Owned') : `🪙 ${o.cost}`}</div>
+    `;
+    chip.onclick = () => {
+      audio.playClick();
+      if (unlocked) {
+        save.selectedOutfit[save.selectedCharacter] = o.id;
+        persistSave(save);
+        charPreview?.setOutfit(o.id);
+        renderOutfits();
+      } else {
+        const res = unlockOutfit(save, o.id);
+        if (res.ok) {
+          audio.playChest();
+          save.selectedOutfit[save.selectedCharacter] = o.id;
+          persistSave(save);
+          charPreview?.setOutfit(o.id);
+          showToast(`Unlocked ${o.name}! ✨`);
+          refreshHomeStats();
+          renderOutfits();
+        } else {
+          showToast(`Need ${o.cost} coins to unlock ${o.name}.`);
+        }
+      }
+    };
+    container.appendChild(chip);
+  });
+}
+
+// ---------- LEVEL SELECT UI ----------
+function openLevelSelect() {
+  audio.playClick();
+  renderWorldTabs();
+  renderLevelGrid();
+  showScreen('levels');
+}
+
+function renderWorldTabs() {
+  const tabs = $('world-tabs');
+  tabs.innerHTML = '';
+  WORLDS.forEach(w => {
+    const btn = document.createElement('button');
+    btn.className = 'btn' + (activeWorldTab === w.id ? ' selected' : '');
+    btn.textContent = `${w.icon} ${w.name}`;
+    btn.onclick = () => {
+      audio.playClick();
+      activeWorldTab = w.id;
+      renderWorldTabs();
+      renderLevelGrid();
+    };
+    tabs.appendChild(btn);
+  });
+  const curW = WORLDS.find(w => w.id === activeWorldTab);
+  $('world-desc').textContent = curW ? `${curW.subtitle} — ${curW.desc}` : '';
+}
+
+function renderLevelGrid() {
+  const grid = $('level-grid');
+  grid.innerHTML = '';
+  allLevels
+    .filter(l => l.worldId === activeWorldTab)
+    .forEach(l => {
+      const done = save.completedLevels[l.id];
+      const unlocked = l.id <= save.unlockedLevel;
+      const stars = done ? done.stars : 0;
+      const card = document.createElement('button');
+      card.className = 'level-card' + (unlocked ? '' : ' locked');
+      card.innerHTML = `
+        <div class="num">Level ${l.id} ${unlocked ? '' : '🔒'}</div>
+        <div class="name">${l.name}</div>
+        <div class="small-muted">${l.subtitle}</div>
+        <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      `;
+      card.onclick = () => {
+        if (!unlocked) {
+          showToast(`Complete Level ${l.id - 1} to unlock this adventure!`);
+          return;
+        }
+        audio.playClick();
+        if (mp.isInRoom()) {
+          mp.sendStartLevel(l.id);
+        }
+        startGame(l.id, mp.isInRoom());
+      };
+      grid.appendChild(card);
+    });
+}
+
+// ---------- SETTINGS UI ----------
+function openSettings(from) {
+  returnScreenFromSettings = from;
+  syncSettingsUI();
+  showScreen('settings');
+}
+
+function syncSettingsUI() {
+  $('set-mute').textContent = save.settings.muted ? 'On' : 'Off';
+  $('set-master').value = save.settings.masterVolume;
+  $('set-music').value = save.settings.musicVolume;
+  $('set-sfx').value = save.settings.sfxVolume;
+  $('set-shake').textContent = save.settings.cameraShake ? 'On' : 'Off';
+  $('set-touch').textContent = save.settings.showControlsOnDesktop ? 'Always On' : 'Auto';
+  document.querySelectorAll('[data-quality]').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.quality === save.settings.graphicsQuality);
+  });
+}
+
+function applyTouchControlPref() {
+  $('touch-controls').classList.toggle('auto-hide', !save.settings.showControlsOnDesktop);
+}
+
+// ---------- WIRE ALL BUTTONS ----------
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => {
+    audio.playClick();
+    showScreen(btn.dataset.close);
+  };
+});
+
+$('btn-play').onclick = () => startGame(save.lastPlayedLevel || 1, false);
+$('btn-open-mp').onclick = () => {
+  audio.playClick();
+  mp.connect();
+  $('mp-name').value = save.playerName || '';
+  syncCharCards();
+  showScreen('mp');
+};
+$('btn-open-chars').onclick = openCharScreen;
+$('btn-open-levels').onclick = openLevelSelect;
+$('btn-open-credits').onclick = () => { audio.playClick(); showScreen('credits'); };
+$('btn-open-settings').onclick = () => { audio.playClick(); openSettings('home'); };
+
+const toggleMute = () => {
+  audio.unlock();
+  save.settings.muted = !save.settings.muted;
+  persistSave(save);
+  audio.applySettings(save.settings);
+  refreshHomeStats();
+  syncSettingsUI();
+};
+$('btn-quick-mute').onclick = toggleMute;
+$('btn-hud-mute').onclick = toggleMute;
+
+// Character Selection
+$('card-nobita').onclick = () => {
+  audio.playClick();
+  save.selectedCharacter = 'Nobita';
+  persistSave(save);
+  syncCharCards();
+  renderOutfits();
+  charPreview?.show('Nobita', save.selectedOutfit.Nobita || 'classic');
+};
+$('card-shizuka').onclick = () => {
+  audio.playClick();
+  save.selectedCharacter = 'Shizuka';
+  persistSave(save);
+  syncCharCards();
+  renderOutfits();
+  charPreview?.show('Shizuka', save.selectedOutfit.Shizuka || 'classic');
+};
+$('btn-rot-left').onclick = () => charPreview?.rotateBy(-0.55);
+$('btn-rot-right').onclick = () => charPreview?.rotateBy(0.55);
+$('btn-confirm-char').onclick = () => {
+  audio.playClick();
+  showToast(`Playing as ${save.selectedCharacter}!`);
+  showScreen('home');
+};
+
+// Multiplayer
+$('mp-pick-nobita').onclick = () => {
+  audio.playClick();
+  save.selectedCharacter = 'Nobita';
+  persistSave(save);
+  syncCharCards();
+};
+$('mp-pick-shizuka').onclick = () => {
+  audio.playClick();
+  save.selectedCharacter = 'Shizuka';
+  persistSave(save);
+  syncCharCards();
+};
+$('btn-create-room').onclick = () => {
+  audio.unlock();
+  audio.playClick();
+  save.playerName = $('mp-name').value.trim() || save.selectedCharacter;
+  persistSave(save);
+  mp.createRoom({
+    name: save.playerName,
+    character: save.selectedCharacter,
+    outfit: save.selectedOutfit[save.selectedCharacter] || 'classic',
+    levelId: currentLevelId
+  });
+};
+$('btn-join-room').onclick = () => {
+  audio.unlock();
+  audio.playClick();
+  save.playerName = $('mp-name').value.trim() || save.selectedCharacter;
+  persistSave(save);
+  mp.joinRoom({
+    room: $('mp-join-code').value.trim().toUpperCase(),
+    name: save.playerName,
+    character: save.selectedCharacter,
+    outfit: save.selectedOutfit[save.selectedCharacter] || 'classic'
+  });
+};
+$('btn-copy-code').onclick = () => {
+  const code = $('mp-room-code').textContent;
+  navigator.clipboard?.writeText(code).then(
+    () => showToast(`Copied code ${code}!`),
+    () => showToast(`Room code: ${code}`)
+  );
+};
+$('btn-start-coop').onclick = () => {
+  audio.playClick();
+  const lvl = Math.min(save.unlockedLevel, currentLevelId || 1);
+  mp.sendStartLevel(lvl);
+  startGame(lvl, true);
+};
+$('btn-leave-room').onclick = () => {
+  audio.playClick();
+  mp.leaveRoom();
+  $('mp-room-display').style.display = 'none';
+  $('mp-lobby-players').style.display = 'none';
+  showToast('Left the room.');
+};
+
+// Settings controls
+$('btn-close-settings').onclick = () => {
+  audio.playClick();
+  if (returnScreenFromSettings === 'pause') {
+    showScreen('pause');
+  } else {
+    showScreen('home');
+  }
+};
+$('set-mute').onclick = toggleMute;
+$('set-master').oninput = e => {
+  save.settings.masterVolume = Number(e.target.value);
+  persistSave(save);
+  audio.applySettings(save.settings);
+};
+$('set-music').oninput = e => {
+  save.settings.musicVolume = Number(e.target.value);
+  persistSave(save);
+  audio.applySettings(save.settings);
+};
+$('set-sfx').oninput = e => {
+  save.settings.sfxVolume = Number(e.target.value);
+  persistSave(save);
+  audio.applySettings(save.settings);
+};
+document.querySelectorAll('[data-quality]').forEach(btn => {
+  btn.onclick = () => {
+    audio.playClick();
+    save.settings.graphicsQuality = btn.dataset.quality;
+    persistSave(save);
+    engine.applyQuality(save.settings.graphicsQuality);
+    syncSettingsUI();
+  };
+});
+$('set-shake').onclick = () => {
+  audio.playClick();
+  save.settings.cameraShake = !save.settings.cameraShake;
+  persistSave(save);
+  engine.setCameraShake(save.settings.cameraShake);
+  syncSettingsUI();
+};
+$('set-touch').onclick = () => {
+  audio.playClick();
+  save.settings.showControlsOnDesktop = !save.settings.showControlsOnDesktop;
+  persistSave(save);
+  applyTouchControlPref();
+  syncSettingsUI();
+};
+
+// Pause / Victory / Game Over / Ending buttons
+const pauseGame = () => {
+  if (engine.mode === 'playing') {
+    engine.pause();
+    showScreen('pause');
+  } else if (engine.mode === 'paused') {
+    engine.resume();
+    showScreen('playing');
+  }
+};
+$('btn-hud-pause').onclick = pauseGame;
+$('btn-resume').onclick = () => { audio.playClick(); engine.resume(); showScreen('playing'); };
+$('btn-restart').onclick = () => { audio.playClick(); startGame(currentLevelId, mp.isInRoom()); };
+$('btn-pause-settings').onclick = () => { audio.playClick(); openSettings('pause'); };
+$('btn-pause-home').onclick = returnHome;
+
+$('btn-next-level').onclick = () => {
+  audio.playClick();
+  const next = Math.min(20, currentLevelId + 1);
+  if (mp.isInRoom()) mp.sendStartLevel(next);
+  startGame(next, mp.isInRoom());
+};
+$('btn-vic-replay').onclick = () => { audio.playClick(); startGame(currentLevelId, mp.isInRoom()); };
+$('btn-vic-home').onclick = returnHome;
+
+$('btn-checkpoint').onclick = () => {
+  audio.playClick();
+  engine.respawnAtCheckpoint();
+  showScreen('playing');
+};
+$('btn-retry').onclick = () => { audio.playClick(); startGame(currentLevelId, mp.isInRoom()); };
+$('btn-go-home').onclick = returnHome;
+
+$('btn-end-home').onclick = returnHome;
+$('btn-end-levels').onclick = openLevelSelect;
+
+// ---------- KEYBOARD & MOBILE TOUCH CONTROLS ----------
+window.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') {
+    if (engine.mode === 'playing' || engine.mode === 'paused') {
+      e.preventDefault();
+      pauseGame();
+    }
+    return;
+  }
+  if (engine.mode !== 'playing') return;
+
+  if (k === 'arrowleft' || k === 'a') engine.setInput('left', true);
+  if (k === 'arrowright' || k === 'd') engine.setInput('right', true);
+  if (k === 'arrowup' || k === 'w') engine.setInput('up', true);
+  if (k === 'shift') engine.setInput('run', true);
+  if (e.code === 'Space') {
+    e.preventDefault();
+    engine.setInput('jump', true);
+  }
+  if (k === 'e') engine.setInput('interact', true);
+});
+
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') engine.setInput('left', false);
+  if (k === 'arrowright' || k === 'd') engine.setInput('right', false);
+  if (k === 'arrowup' || k === 'w') engine.setInput('up', false);
+  if (k === 'shift') engine.setInput('run', false);
+});
+
+window.addEventListener('blur', () => {
+  engine.setInput('left', false);
+  engine.setInput('right', false);
+  engine.setInput('up', false);
+  engine.setInput('run', false);
+});
+
+function bindTouchHold(id, inputKey) {
+  const btn = $(id);
+  const start = e => { e.preventDefault(); audio.unlock(); engine.setInput(inputKey, true); };
+  const stop = () => engine.setInput(inputKey, false);
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+}
+
+bindTouchHold('touch-left', 'left');
+bindTouchHold('touch-right', 'right');
+
+$('touch-jump').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  audio.unlock();
+  engine.setInput('jump', true);
+});
+$('touch-interact').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  audio.unlock();
+  engine.setInput('interact', true);
+});
+
+// Unlock audio cleanly on first gesture
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+
+// Initial HUD sync
+refreshHomeStats();
+applyTouchControlPref();
