@@ -441,6 +441,19 @@ $('btn-open-achievements').onclick = () => {
   renderAchievements();
   showScreen('achievements');
 };
+async function loadCoopLeaderboard() {
+  const list = $('coop-leaderboard-list');
+  list.innerHTML = '<p class="small-muted">Loading duo scores…</p>';
+  try {
+    const response = await fetch('/api/coop-leaderboard');
+    if (!response.ok) throw new Error('Unavailable');
+    const entries = (await response.json()).entries || [];
+    list.innerHTML = entries.length ? entries.map((team, i) => '<div class="achievement-card"><strong>#' + (i + 1) + ' ' + String(team.name || 'Adventure Duo').replace(/[<>&"']/g, '') + '</strong><p class="small-muted">' + team.levels + ' levels • ' + team.guardians + ' guardians • ' + team.revives + ' rescues</p></div>').join('') : '<p class="small-muted">No duo scores yet. Complete an online level together!</p>';
+  } catch (_) { list.innerHTML = '<p class="small-muted">Could not load scores. Try again when the server is online.</p>'; }
+}
+$('btn-open-leaderboard').onclick = () => { audio.playClick(); showScreen('leaderboard'); loadCoopLeaderboard(); };
+$('btn-refresh-leaderboard').onclick = loadCoopLeaderboard;
+
 $('btn-open-credits').onclick = () => { audio.playClick(); showScreen('credits'); };
 $('btn-open-settings').onclick = () => { audio.playClick(); openSettings('home'); };
 
