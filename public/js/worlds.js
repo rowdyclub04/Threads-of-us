@@ -299,6 +299,7 @@ function buildCloud(x, y, z, scale = 1, tint = 0xffffff) {
 }
 
 function addRealisticTransitDistrict(scene, world, maxX) {
+  const movingTrains = [];
   // A grounded railway-side city backdrop: rails, sleepers, platforms,
   // overhead power lines, station furniture, metro cars and buildings.
   const snow = world.id === 2;
@@ -358,6 +359,9 @@ function addRealisticTransitDistrict(scene, world, maxX) {
       wheel.rotation.z=Math.PI/2; wheel.position.set(wx,-0.35,0); car.add(wheel);
     }
     car.position.set(x, -1.05, -17.5); scene.add(car);
+    car.userData.baseX = x;
+    car.userData.phase = x * 0.07;
+    movingTrains.push(car);
   }
 
   // Layered city blocks with repeated windows, roof equipment and street-level detail.
@@ -395,21 +399,62 @@ function addRealisticTransitDistrict(scene, world, maxX) {
     const haze=new THREE.Mesh(new THREE.PlaneGeometry(maxX+80,22),new THREE.MeshBasicMaterial({color:0x2cc5d2,transparent:true,opacity:0.09,side:THREE.DoubleSide,depthWrite:false}));
     haze.position.set(maxX/2,4,-22); scene.add(haze);
   }
+  // Covered tunnel mouths and illuminated tunnel interiors.
+  const tunnelMat = new THREE.MeshStandardMaterial({color:0x343b43,roughness:0.92});
+  const tunnelInner = new THREE.MeshStandardMaterial({color:0x171e25,roughness:1});
+  const tunnelLight = new THREE.MeshBasicMaterial({color:0xffe6a8});
+  for(let x=38;x<maxX;x+=Math.max(72,Math.floor(maxX/3/12)*12)) {
+    const arch=new THREE.Group();
+    const left=new THREE.Mesh(new THREE.BoxGeometry(2.2,7,8),tunnelMat);left.position.set(-5.4,2.1,0);arch.add(left);
+    const right=left.clone();right.position.x=5.4;arch.add(right);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(12.8,2.1,8),tunnelMat);top.position.set(0,6.65,0);arch.add(top);
+    const dark=new THREE.Mesh(new THREE.BoxGeometry(8.7,5.8,0.25),tunnelInner);dark.position.set(0,1.7,-4.05);arch.add(dark);
+    for(const lx of [-2.8,2.8]) {const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.18,0.2),tunnelLight);lamp.position.set(lx,4.1,-3.7);arch.add(lamp);}
+    arch.position.set(x, -1.5, -13.2);scene.add(arch);
+  }
+
+  // Pedestrian footbridges span the tracks with stairs, railings and a lit canopy.
+  for(let x=26;x<maxX;x+=Math.max(88,Math.floor(maxX/2/12)*12)) {
+    const bridge=new THREE.Group();
+    addBox(13.5,0.42,3.2,concreteMat,0,7.4,0,bridge);
+    addBox(13.5,0.18,0.16,railMat,0,8.05,-1.48,bridge);
+    addBox(13.5,0.18,0.16,railMat,0,8.05,1.48,bridge);
+    for(let k=-6;k<=6;k+=2) addBox(0.12,0.7,0.12,darkMat,k,7.9,0,bridge);
+    for(const side of [-1,1]) {
+      const stair=addBox(3.8,0.28,1.2,concreteMat,side*6.4,3.45,side*1.4,bridge);
+      stair.rotation.z=side*0.55;
+      addBox(0.14,4.4,0.14,railMat,side*7.6,2.8,side*1.5,bridge);
+    }
+    for(const lx of [-4,4]) {const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.65,0.16,0.35),tunnelLight);lamp.position.set(lx,7.15,0);bridge.add(lamp);}
+    bridge.position.set(x,-0.7,-13.5);scene.add(bridge);
+  }
+
+  // Trackside signals with red/green lenses and realistic safety fencing.
+  for(let x=12;x<maxX+8;x+=22) {
+    addBox(0.12,3.2,0.12,darkMat,x,0,-5.3);
+    const signalColor=(Math.floor(x/22)%3===0)?0xff3b42:0x39e58b;
+    const housing=new THREE.Mesh(new THREE.BoxGeometry(0.68,1.25,0.38),darkMat);housing.position.set(x,1.85,-5.3);scene.add(housing);
+    const lens=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),new THREE.MeshBasicMaterial({color:signalColor}));lens.position.set(x,2.1,-5.08);scene.add(lens);
+    addBox(0.2,1.35,0.2,railMat,x+2,-0.2,-5.5);
+    addBox(4.2,0.12,0.12,railMat,x+4,-0.8,-5.5);
+  }
+
   if(skyCity) {
     for(let x=-15;x<maxX+20;x+=30) {
       const tower=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,9,8),railMat);
       tower.position.set(x,4,-23); scene.add(tower);
     }
   }
+  return movingTrains;
 }
 
 export function populateWorldScenery(scene, world, maxX) {
-  const animated = { trees: [], clouds: [], waterfalls: [], castles: [] };
+  const animated = { trees: [], clouds: [], waterfalls: [], castles: [], trains: [] };
 
   // Sky dome
   scene.add(createSkyDome(world.skyTop, world.skyHorizon, world.id));
 
-  addRealisticTransitDistrict(scene, world, maxX);
+  animated.trains = addRealisticTransitDistrict(scene, world, maxX);
 
   // Sun / Moon disc in sky
   if (world.id !== 3) {
