@@ -1,5 +1,5 @@
 // Main Application Controller for THREADS OF US
-// Connects UI screens, Character Turntable, 20-level Progression, Audio, Multiplayer & 3D GameEngine.
+// Connects UI screens, Character Turntable, 50-level Progression, Audio, Multiplayer & 3D GameEngine.
 
 import { AudioSystem } from './audio.js';
 import { GameEngine, CharacterPreview } from './engine.js';
@@ -190,7 +190,7 @@ function finishLevel(snap, isFinalEnding) {
   $('vic-coins').textContent = snap.coins;
   $('vic-chests').textContent = snap.chests;
   $('vic-time').textContent = `${Math.round(snap.time)}s`;
-  $('btn-next-level').style.display = snap.levelId < 20 ? 'inline-flex' : 'none';
+  $('btn-next-level').style.display = snap.levelId < 50 ? 'inline-flex' : 'none';
   showScreen('victory');
 }
 
@@ -463,7 +463,7 @@ $('btn-copy-code').onclick = () => {
 };
 $('btn-start-coop').onclick = () => {
   audio.playClick();
-  const lvl = Math.min(save.unlockedLevel, currentLevelId || 1);
+  const lvl = Math.min(50, save.unlockedLevel, currentLevelId || 1);
   mp.sendStartLevel(lvl);
   startGame(lvl, true);
 };
@@ -542,7 +542,7 @@ $('btn-pause-home').onclick = returnHome;
 
 $('btn-next-level').onclick = () => {
   audio.playClick();
-  const next = Math.min(20, currentLevelId + 1);
+  const next = Math.min(50, currentLevelId + 1);
   if (mp.isInRoom()) mp.sendStartLevel(next);
   startGame(next, mp.isInRoom());
 };
