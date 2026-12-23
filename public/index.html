@@ -41,7 +41,7 @@
       <div class="btn-row">
         <button class="btn" id="btn-open-chars">🧑‍🤝‍🧑 Characters</button>
         <button class="btn" id="btn-open-levels">🗺️ Levels (50)</button>
-        <button class="btn" id="btn-open-achievements">🏆 Achievements</button>
+        <button class="btn" id="btn-open-achievements">🏆 Achievements</button><button class="btn" id="btn-open-leaderboard">🥇 Duo Leaderboard</button>
         <button class="btn" id="btn-open-credits">✨ Credits</button>
       </div>
       <div class="creator-credit">A GAME BUILT BY CHINNIKRISHNA YEDUMALLA</div>
@@ -109,7 +109,14 @@
     </div>
   </section>
 
-  <!-- ================= ACHIEVEMENTS ================= -->
+  <!-- ================= DUO LEADERBOARD ================= -->
+  <section id="screen-leaderboard" class="screen overlay"><div class="panel">
+    <div class="panel-header"><div><h2 class="panel-title">🥇 Co-op Duo Leaderboard</h2><p class="small-muted">Top teams by completed adventure levels.</p></div><button class="btn" data-close="home">← Back</button></div>
+    <button class="btn" id="btn-refresh-leaderboard">↻ Refresh scores</button>
+    <div id="coop-leaderboard-list" class="achievement-grid"><p class="small-muted">Loading duo scores…</p></div>
+    <p class="small-muted">Scores are held in server memory and can reset when the server restarts.</p>
+  </div></section>
+
   <section id="screen-achievements" class="screen overlay">
     <div class="panel">
       <div class="panel-header"><div><h2 class="panel-title">🏆 Hall of Achievements</h2><p class="small-muted" style="margin:5px 0 0;">Every adventure leaves a mark. Keep weaving your story.</p></div><button class="btn" data-close="home">← Back</button></div>
