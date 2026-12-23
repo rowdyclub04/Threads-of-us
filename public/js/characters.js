@@ -118,56 +118,85 @@ function buildAccessory(outfitId) {
 }
 
 function buildFallbackCharacter(name, outfitId) {
-  // Stylized multi-part character (NOT a bare circle/sphere) strictly used if GLB fetch ever fails
-  const info = CHARACTER_INFO[name] || CHARACTER_INFO.Nobita;
+  // Distinct stylized 3D adventurer models for the six original Threads of Us heroes.
+  // Nobita and Shizuka use their authored GLB models; this builder is for the new roster.
+  const info = CHARACTER_INFO[name] || CHARACTER_INFO.Aria;
   const g = new THREE.Group();
-  const topColor = OUTFIT_PALETTES[outfitId]?.top ?? new THREE.Color(info.primaryColor).getHex();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd7b8, roughness: 0.65 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: info.hairColor || 0x1e1a24, roughness: 0.55 });
-  const clothMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.55 });
-
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.5, 8, 16), clothMat);
-  body.position.y = 0.85;
-  body.castShadow = true;
-  g.add(body);
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 16), skinMat);
-  head.position.y = 1.56;
-  head.castShadow = true;
-  g.add(head);
-
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-  hair.position.y = 1.61;
-  g.add(hair);
-
-  // Cute eyes
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1c1421 });
-  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
-  const eR = eL.clone();
-  eL.position.set(-0.12, 1.56, 0.31);
-  eR.position.set(0.12, 1.56, 0.31);
-  g.add(eL, eR);
-
-  // Feet
-  const shoeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(info.accentColor).getHex() });
-  const fL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.34), shoeMat);
-  const fR = fL.clone();
-  fL.position.set(-0.16, 0.08, 0.04);
-  fR.position.set(0.16, 0.08, 0.04);
-  g.add(fL, fR);
-
-  if (name === 'Aria' || name === 'Mia') {
-    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), new THREE.MeshStandardMaterial({color:new THREE.Color(info.accentColor).getHex()}));
-    bow.scale.set(1.5,0.55,0.45); bow.position.set(0.2,1.91,0.02); g.add(bow);
+  const mat = (color, roughness=0.68, metalness=0) => new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const skin = mat(0xffd2b4), skinShadow = mat(0xe7a98d);
+  const hair = mat(info.hairColor || '#30243a',0.48);
+  const cloth = mat(OUTFIT_PALETTES[outfitId]?.top ?? info.primaryColor);
+  const trim = mat(OUTFIT_PALETTES[outfitId]?.top2 ?? info.secondaryColor);
+  const dark = mat(0x30283b), shoe = mat(info.accentColor,0.42);
+  const white = mat(0xfffaf7), iris = mat(name==='Luna'?0x8b55e8:name==='Zane'?0x48c9ef:0x493b58);
+  const mesh=(geo,material,parent=g,pos=[0,0,0],scale=null)=>{
+    const o=new THREE.Mesh(geo,material); o.position.set(...pos); if(scale)o.scale.set(...scale);
+    o.castShadow=true; o.receiveShadow=true; parent.add(o); return o;
+  };
+  const sphere=(material,parent,pos,scale)=>mesh(new THREE.SphereGeometry(1,20,16),material,parent,pos,scale);
+  const capsule=(material,parent,pos,r=0.12,len=0.3)=>mesh(new THREE.CapsuleGeometry(r,len,6,12),material,parent,pos);
+  // Silhouette and layered outfit
+  const body=sphere(cloth,g,[0,0.88,0],[0.34,0.43,0.23]);
+  const chest=sphere(trim,g,[0,1.02,0.195],[0.23,0.19,0.045]);
+  const belt=mesh(new THREE.TorusGeometry(0.27,0.035,8,24),dark,g,[0,0.66,0]); belt.rotation.x=Math.PI/2;
+  const head=sphere(skin,g,[0,1.58,0.015],[0.34,0.39,0.29]);
+  // Ears, cheeks, nose and expressive eyes
+  sphere(skin,g,[-0.335,1.57,0],[0.07,0.095,0.07]); sphere(skin,g,[0.335,1.57,0],[0.07,0.095,0.07]);
+  sphere(mat(0xf3a5a0),g,[-0.19,1.47,0.252],[0.075,0.045,0.025]); sphere(mat(0xf3a5a0),g,[0.19,1.47,0.252],[0.075,0.045,0.025]);
+  sphere(skinShadow,g,[0,1.55,0.296],[0.045,0.055,0.045]);
+  for(const x of [-0.12,0.12]){
+    sphere(white,g,[x,1.64,0.257],[0.075,0.105,0.045]);
+    sphere(iris,g,[x+0.012,1.635,0.296],[0.039,0.065,0.022]);
+    sphere(dark,g,[x+0.016,1.635,0.315],[0.019,0.042,0.012]);
+    sphere(white,g,[x+0.027,1.67,0.326],[0.012,0.018,0.008]);
+    const brow=mesh(new THREE.BoxGeometry(0.105,0.025,0.025),hair,g,[x,1.77,0.255]); brow.rotation.z=x<0?0.12:-0.12;
   }
-  if (name === 'Rex' || name === 'Kai') {
-    const cape = new THREE.Mesh(new THREE.ConeGeometry(0.42,0.85,4), new THREE.MeshStandardMaterial({color:new THREE.Color(info.primaryColor).getHex(),side:THREE.DoubleSide}));
-    cape.position.set(0,0.92,-0.28); cape.rotation.x=-0.12; g.add(cape);
+  // Smile curve
+  const smile=mesh(new THREE.TorusGeometry(0.075,0.012,6,16,Math.PI),skinShadow,g,[0,1.43,0.275]); smile.rotation.z=Math.PI;
+  // Hair silhouette and character-specific styling
+  sphere(hair,g,[0,1.87,-0.015],[0.355,0.19,0.30]);
+  const tuft=(x,y,z,sx,sy,sz,rot=0)=>{const t=mesh(new THREE.ConeGeometry(0.12,0.27,7),hair,g,[x,y,z],[sx,sy,sz]);t.rotation.z=rot;return t;};
+  if(name==='Aria'){
+    for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2; sphere(hair,g,[Math.cos(a)*0.29,1.75+Math.sin(a)*0.09,Math.sin(a)*0.2],[0.11,0.19,0.12]);}
+    const bow=sphere(mat(0xff78b8),g,[0.27,2.02,0.05],[0.16,0.09,0.07]); bow.rotation.z=-0.25;
+    sphere(mat(0xffd5e7),g,[0.27,2.02,0.11],[0.045,0.045,0.025]);
+  } else if(name==='Rex'){
+    for(let i=0;i<5;i++)tuft(-0.22+i*0.11,2.02+(i%2)*0.05,0.03,0.8,1.25,0.85,(i-2)*0.18);
+    const scarf=mesh(new THREE.TorusGeometry(0.22,0.055,8,20),mat(0xffb044),g,[0,1.31,0]);scarf.rotation.x=Math.PI/2;
+    const cape=mesh(new THREE.ConeGeometry(0.34,0.78,4),mat(0xb93235),g,[0,0.88,-0.25]);cape.rotation.x=-0.18;
+  } else if(name==='Luna'){
+    for(let i=0;i<2;i++)sphere(hair,g,[i?0.29:-0.29,1.55,-0.02],[0.13,0.38,0.15]);
+    const hat=mesh(new THREE.ConeGeometry(0.32,0.48,7),mat(0x5834a0),g,[0,2.08,0]);hat.rotation.z=-0.08;
+    const brim=mesh(new THREE.TorusGeometry(0.31,0.045,8,24),mat(0xe7c8ff),g,[0,1.91,0]);brim.rotation.x=Math.PI/2;
+    sphere(mat(0xffdf75,0.3,0.3),g,[0.19,2.18,0.12],[0.065,0.065,0.04]);
+  } else if(name==='Zane'){
+    for(let i=0;i<4;i++)tuft(-0.2+i*0.13,2.0+(i%2)*0.04,0.04,0.72,1.1,0.8,(i-1)*0.15);
+    const visor=mesh(new THREE.BoxGeometry(0.52,0.09,0.08),mat(0x83eaff,0.25,0.45),g,[0,1.68,0.29]);
+    sphere(mat(0xd9faff),g,[0,1.27,0.26],[0.12,0.12,0.05]);
+  } else if(name==='Mia'){
+    sphere(hair,g,[-0.3,1.58,-0.02],[0.13,0.39,0.16]);sphere(hair,g,[0.3,1.58,-0.02],[0.13,0.39,0.16]);
+    const hat=mesh(new THREE.CylinderGeometry(0.28,0.32,0.12,16),mat(0x9a642f),g,[0,1.99,0]);
+    const crown=mesh(new THREE.ConeGeometry(0.19,0.23,12),mat(0xc88a42),g,[0,2.13,0]);
+    const satchel=mesh(new THREE.BoxGeometry(0.22,0.25,0.12),mat(0x80502b),g,[0.29,0.82,0.03]);satchel.rotation.z=-0.2;
+  } else if(name==='Kai'){
+    for(let i=0;i<5;i++)tuft(-0.24+i*0.12,2.0+(i%2)*0.05,0.03,0.75,1.1,0.8,(i-2)*0.16);
+    const hood=sphere(mat(0x27583b),g,[0,1.85,-0.14],[0.4,0.32,0.25]);
+    const leaf=mesh(new THREE.ConeGeometry(0.13,0.35,5),mat(0x6bc879),g,[0.25,2.02,0.02]);leaf.rotation.z=-0.6;
+    const cape=mesh(new THREE.ConeGeometry(0.37,0.8,5),mat(0x276b49),g,[0,0.9,-0.26]);cape.rotation.x=-0.15;
   }
-  if (name === 'Luna' || name === 'Zane') {
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34,0.045,8,24), new THREE.MeshBasicMaterial({color:new THREE.Color(info.accentColor).getHex()}));
-    halo.position.y=2.12; halo.rotation.x=Math.PI/2; g.add(halo);
+  // Jointed arms and legs: these are animated by CharacterRig.update().
+  const limbs={};
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*0.31,1.13,0);g.add(arm);
+    capsule(skin,arm,[0,-0.13,0],0.09,0.2);
+    capsule(cloth,arm,[0,-0.32,0],0.105,0.19);
+    sphere(skin,arm,[0,-0.47,0.015],[0.09,0.09,0.09]);
+    const leg=new THREE.Group();leg.position.set(side*0.15,0.56,0);g.add(leg);
+    capsule(dark,leg,[0,-0.12,0],0.105,0.22);
+    mesh(new THREE.BoxGeometry(0.18,0.12,0.29),shoe,leg,[0,-0.29,0.07]);
+    limbs[side<0?'leftArm':'rightArm']=arm;limbs[side<0?'leftLeg':'rightLeg']=leg;
   }
+  g.userData.animationRig=limbs;
   return g;
 }
 
@@ -389,7 +418,22 @@ export class CharacterRig {
     // Subtle procedural tilt & bob when using fallback or moving fast
     this.bobPhase += dt * (action === 'run' ? 12 : action === 'walk' ? 8 : 2.2);
     if (this.fallback) {
-      const bob = (action === 'walk' || action === 'run') ? Math.abs(Math.sin(this.bobPhase)) * 0.14 : Math.sin(this.bobPhase) * 0.03;
+      const moving = action === 'walk' || action === 'run';
+      const stride = moving ? Math.sin(this.bobPhase) * (action === 'run' ? 0.72 : 0.48) : Math.sin(this.bobPhase) * 0.035;
+      const rig = this.model?.userData?.animationRig;
+      if (rig) {
+        rig.leftArm.rotation.x = stride;
+        rig.rightArm.rotation.x = -stride;
+        rig.leftLeg.rotation.x = -stride * 0.8;
+        rig.rightLeg.rotation.x = stride * 0.8;
+        if (action === 'jump' || action === 'fall') {
+          rig.leftArm.rotation.z = 0.55; rig.rightArm.rotation.z = -0.55;
+          rig.leftLeg.rotation.x = -0.25; rig.rightLeg.rotation.x = -0.25;
+        } else {
+          rig.leftArm.rotation.z = 0; rig.rightArm.rotation.z = 0;
+        }
+      }
+      const bob = moving ? Math.abs(Math.sin(this.bobPhase)) * (action === 'run' ? 0.12 : 0.07) : Math.sin(this.bobPhase) * 0.025;
       this.visual.position.y = bob;
     } else {
       this.visual.position.y = 0;
