@@ -729,3 +729,12 @@ input::placeholder {
 
 
 .touch-btn.run { width:54px; height:54px; align-self:flex-end; border-color:rgba(255,212,87,.65); background:rgba(255,160,65,.42); color:#fff3c4; font-size:12px; letter-spacing:.04em; }
+
+
+/* Expanded eight-hero roster */
+.char-cards { max-height: 430px; overflow-y: auto; padding-right: 5px; }
+.char-card { width:100%; color:var(--text); font:inherit; }
+.char-card p { margin:5px 0 0; }
+.mp-character-picks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.mp-character-picks .btn { min-width:92px; }
+@media (max-width:700px) { .char-grid { grid-template-columns:1fr; } .char-preview-box { height:260px; } .char-cards { max-height:320px; } }
