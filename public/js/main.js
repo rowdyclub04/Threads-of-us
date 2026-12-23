@@ -208,6 +208,15 @@ function startGame(levelId, isCoop = false) {
 
   showScreen('playing');
   applyTouchControlPref();
+  const perkMessages = {
+    Aria:'Heartweaver: +1 heart for this adventure.',
+    Rex:'Blaze Runner: 10% faster movement.',
+    Luna:'Starcaller: one extra mid-air jump.',
+    Zane:'Frost Guardian: stamina drains slower and recovers faster.',
+    Mia:'Trailblazer: collect double coins.',
+    Kai:'Forest Phantom: longer protection after taking a hit.'
+  };
+  if (perkMessages[save.selectedCharacter]) showToast(perkMessages[save.selectedCharacter], 3600);
   engine.loadLevel(levelId, {
     character: save.selectedCharacter,
     outfit: save.selectedOutfit[save.selectedCharacter] || 'classic',
