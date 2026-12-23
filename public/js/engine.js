@@ -33,6 +33,9 @@ export class GameEngine {
     this.mode = 'showcase'; // 'showcase' | 'playing' | 'paused' | 'cinematic' | 'victory' | 'gameover'
     this.quality = 'high';
     this.cameraShakeEnabled = true;
+    this.cameraModes = ['side', 'behind', 'front', 'cinematic'];
+    this.cameraMode = 'side';
+    this.cameraOrbit = 0;
 
     this.level = null;
     this.world = null;
@@ -784,6 +787,7 @@ export class GameEngine {
       stamina: Math.round(this.local.stamina),
       airJumpReady: this.local.airJumpsRemaining > 0,
       heroPerk: this.heroPerk,
+      cameraMode: this.cameraMode,
       stars: this.local.stars,
       chests: this.local.chestsOpened,
       keys: this.local.keysHeld.size,
@@ -1300,13 +1304,53 @@ export class GameEngine {
     }
   }
 
+  setCameraMode(mode) {
+    if (!this.cameraModes.includes(mode)) return this.cameraMode;
+    this.cameraMode = mode;
+    if (this.level && this.local) {
+      const p = this.local;
+      if (mode === 'side') {
+        this.camera.position.set(p.x + p.facing * 2.4, p.y + 3.7, 14.5);
+      } else if (mode === 'behind') {
+        this.camera.position.set(p.x - p.facing * 1.8, p.y + 3.0, -10.5);
+      } else if (mode === 'front') {
+        this.camera.position.set(p.x + p.facing * 1.8, p.y + 2.8, 9.5);
+      }
+      this.camera.lookAt(p.x, p.y + 1.1, 0);
+    }
+    return this.cameraMode;
+  }
+
+  cycleCameraMode() {
+    const next = (this.cameraModes.indexOf(this.cameraMode) + 1) % this.cameraModes.length;
+    return this.setCameraMode(this.cameraModes[next]);
+  }
+
   _stepCamera(dt) {
-    const targetX = this.local.x + this.local.facing * 2.4;
-    const targetY = Math.max(1.8, this.local.y + 3.7);
-    const targetZ = 14.5;
-    this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, Math.min(1, dt * 4.5));
-    this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, targetY, Math.min(1, dt * 3.8));
-    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, Math.min(1, dt * 3.5));
+    const p = this.local;
+    let targetX, targetY, targetZ;
+    if (this.cameraMode === 'behind') {
+      targetX = p.x - p.facing * 1.8;
+      targetY = Math.max(1.8, p.y + 3.0);
+      targetZ = -10.5;
+    } else if (this.cameraMode === 'front') {
+      targetX = p.x + p.facing * 1.8;
+      targetY = Math.max(1.8, p.y + 2.8);
+      targetZ = 9.5;
+    } else if (this.cameraMode === 'cinematic') {
+      this.cameraOrbit += dt * 0.24;
+      targetX = p.x + Math.sin(this.cameraOrbit) * 10;
+      targetY = Math.max(2.5, p.y + 5.2 + Math.sin(this.cameraOrbit * 0.7) * 0.8);
+      targetZ = Math.cos(this.cameraOrbit) * 10 + 3;
+    } else {
+      targetX = p.x + p.facing * 2.4;
+      targetY = Math.max(1.8, p.y + 3.7);
+      targetZ = 14.5;
+    }
+    const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
+    this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
+    this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, targetY, smooth);
+    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, smooth);
 
     let sx = 0, sy = 0;
     if (this.shakeTimer > 0) {
@@ -1314,7 +1358,7 @@ export class GameEngine {
       sx = (Math.random() - 0.5) * this.shakeStrength;
       sy = (Math.random() - 0.5) * this.shakeStrength;
     }
-    this.camera.lookAt(this.camera.position.x + sx, this.camera.position.y - 2.0 + sy, 0);
+    this.camera.lookAt(p.x + sx, p.y + (this.cameraMode === 'cinematic' ? 1.4 : 1.1) + sy, 0);
   }
 
   dispose() {
