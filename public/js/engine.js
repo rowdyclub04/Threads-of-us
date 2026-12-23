@@ -54,6 +54,7 @@ export class GameEngine {
       hp: 3, maxHp: 3,
       hurtTimer: 0,
       coins: 0,
+      stamina: 100,
       stars: 0,
       chestsOpened: 0,
       keysHeld: new Set(),
@@ -774,6 +775,7 @@ export class GameEngine {
       hp: this.local.hp,
       maxHp: this.local.maxHp,
       coins: this.local.coins,
+      stamina: Math.round(this.local.stamina),
       stars: this.local.stars,
       chests: this.local.chestsOpened,
       keys: this.local.keysHeld.size,
@@ -922,7 +924,9 @@ export class GameEngine {
 
     // 5. Horizontal input
     const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
-    const speed = w.moveSpeed * (this.input.run ? 1.28 : 1.0);
+    const sprinting = this.input.run && moveDir !== 0 && p.stamina > 0;
+    p.stamina = Math.max(0, Math.min(100, p.stamina + (sprinting ? -34 : 22) * dt));
+    const speed = w.moveSpeed * (sprinting ? 1.48 : 1.0);
     p.vx = moveDir * speed;
     if (moveDir !== 0) p.facing = moveDir;
 
