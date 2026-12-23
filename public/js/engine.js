@@ -736,7 +736,7 @@ export class GameEngine {
       this.remoteState.downed = false;
       if (this.downed) { this.downed = false; this.downedTimer = 0; this.local.hp = Math.max(2, Math.ceil(this.local.maxHp * 0.6)); this.local.hurtTimer = 2.2; this.local.vx = 0; this.local.vy = 7; this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x72ffd0, 24); this.cb.onNotice?.('Your partner brought you back!'); }
     } else if (evt.type === 'emote') {
-      this.remoteRig?.setAction('wave', true);
+      this.remoteRig?.setAction(evt.emote === 'cheer' ? 'celebrate' : 'wave', true);
     } else if (evt.type === 'teamPower') {
       this.teamBoostTimer = Math.max(this.teamBoostTimer, 5);
       this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x8ceaff, 18);
@@ -751,7 +751,7 @@ export class GameEngine {
   performEmote(emote = 'wave') {
     if (this.mode !== 'playing') return;
     this.local.interactTimer = 1.1; this.localRig?.setAction('wave', true);
-    this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1.7, 0), emote === 'heart' ? 0xff75bb : 0xffd34f, 14);
+    this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1.7, 0), emote === 'heart' ? 0xff75bb : emote === 'cheer' ? 0x72ffd0 : 0xffd34f, emote === 'cheer' ? 22 : 14);
     this.cb.onWorldEvent?.({ type: 'emote', emote });
   }
 
