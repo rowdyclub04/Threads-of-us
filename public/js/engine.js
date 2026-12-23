@@ -1269,7 +1269,7 @@ export class GameEngine {
     const snap = this.getHudSnapshot();
     this._spawnBurst(new THREE.Vector3(this.level.goal.x, this.level.goal.y + 2.5, 0), 0xffd34f, 28);
     this._spawnBurst(new THREE.Vector3(this.level.goal.x, this.level.goal.y + 3.0, 0), 0xff7ec3, 24);
-    if (this.level.id === 20) {
+    if (this.level.id === 50) {
       this.mode = 'cinematic';
       this.cinematicTimer = 0;
       this.audio.playEnding();
