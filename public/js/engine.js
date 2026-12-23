@@ -742,7 +742,7 @@ export class GameEngine {
       this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x8ceaff, 18);
     } else if (evt.type === 'bossHit') {
       if(this.bossObj&&!this.bossObj.defeated){this.bossObj.hp=Math.max(0,this.bossObj.hp-1);if(this.bossObj.hp===0){this.bossObj.defeated=true;this.bossObj.group.visible=false;this.cb.onNotice?.('World Guardian defeated!');}}
-    } else if (evt.type === 'zipline') { if(this.ziplineObj)this.ziplineObj.active=true;
+    } else if (evt.type === 'zipline') { this.cb.onNotice?.('Your partner found a zipline!');
     } else if (evt.type === 'levelComplete') {
       if (this.mode === 'playing') this._triggerVictory();
     }
@@ -929,7 +929,7 @@ export class GameEngine {
     const w = this.world;
 
     this.elapsedLevelTime += dt;
-    if(this.bossObj&&!this.bossObj.defeated){this.bossObj.body.rotation.y+=dt*0.7;this.bossObj.group.position.y=this.bossObj.y-1.4+Math.sin(elapsed*2.2)*0.22;}
+    if(this.bossObj&&!this.bossObj.defeated){this.bossObj.hitCooldown=Math.max(0,this.bossObj.hitCooldown-dt);this.bossObj.body.rotation.y+=dt*0.7;this.bossObj.group.position.y=this.bossObj.y-1.4+Math.sin(elapsed*2.2)*0.22;}
     if(this.ziplineObj&&this.input.interactPressed&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<1.6&&p.y<this.ziplineObj.y-1){this.ziplineObj.active=true;this.ziplineTimer=1.15;this.ziplineStart=p.x;this.cb.onWorldEvent?.({type:'zipline'});this.cb.onNotice?.('Zipline! Hold tight!');}
     if(this.ziplineObj?.active&&this.ziplineTimer>0){this.ziplineTimer=Math.max(0,this.ziplineTimer-dt);const t=1-this.ziplineTimer/1.15;p.x=THREE.MathUtils.lerp(this.ziplineStart,this.ziplineObj.end,t);p.y=THREE.MathUtils.lerp(p.y,this.ziplineObj.y-1,Math.min(1,dt*8));p.vx=0;p.vy=0;if(this.ziplineTimer===0){this.ziplineObj.active=false;p.vy=2;}}
     if (this.teamBoostTimer > 0) this.teamBoostTimer = Math.max(0, this.teamBoostTimer - dt);
