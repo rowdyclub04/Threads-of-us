@@ -7,7 +7,7 @@ const DEFAULT_SAVE = {
   selectedCharacter: 'Nobita',
   selectedOutfit: {
     Nobita: 'classic',
-    Shizuka: 'classic'
+    Shizuka: 'classic', Aria:'classic', Rex:'classic', Luna:'classic', Zane:'classic', Mia:'classic', Kai:'classic'
   },
   unlockedOutfits: ['classic'],
   unlockedLevel: 1,
