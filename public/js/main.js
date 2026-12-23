@@ -87,7 +87,7 @@ const mp = new MultiplayerClient({
   onWorldEvent(evt) {
     engine.applyWorldEvent(evt);
     if (evt?.type === 'downed') showToast('Your partner is down! Get close and press ACTION to revive.', 4200);
-    if (evt?.type === 'revive') { save.coopRevives = (save.coopRevives || 0) + 1; persistSave(save); showToast('💚 Partner rescue successful!', 2600); }
+    if (evt?.type === 'revive') showToast('💚 Partner rescue successful!', 2600);
   },
   onLevelSync(data) {
     if (data?.levelId) {
@@ -135,6 +135,11 @@ const engine = new GameEngine({
     },
     onWorldEvent(evt) {
       if (mp.isInRoom()) mp.sendWorldEvent(evt);
+    },
+    onRescue() {
+      save.coopRevives = (save.coopRevives || 0) + 1;
+      persistSave(save);
+      renderAchievements();
     },
     onVictory(snap) {
       finishLevel(snap, false);
