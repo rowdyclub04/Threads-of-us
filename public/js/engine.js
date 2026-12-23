@@ -115,6 +115,9 @@ export class GameEngine {
     this.triggeredCheckpoints = new Set();
     this.hasPartner = false;
     this.isMultiplayer = false;
+    this.downed = false;
+    this.downedTimer = 0;
+    this.teamBoostTimer = 0;
     this.myCharacter = 'Nobita';
     this.myOutfit = 'classic';
     this.myName = 'Nobita';
@@ -303,6 +306,7 @@ export class GameEngine {
       standingOn: null
     };
     this.elapsedLevelTime = 0;
+    this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
 
     this._setupLighting(this.world);
     this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
@@ -649,6 +653,7 @@ export class GameEngine {
     this.remoteState.y = data.y ?? this.local.y;
     this.remoteState.facing = data.facing ?? 1;
     this.remoteState.action = data.action || 'idle';
+    this.remoteState.downed = Boolean(data.downed);
     this.remoteState.name = data.name || 'Partner';
 
     const desiredChar = ['Nobita','Shizuka','Aria','Rex','Luna','Zane','Mia','Kai'].includes(data.character) ? data.character : 'Nobita';
@@ -713,9 +718,34 @@ export class GameEngine {
     } else if (evt.type === 'switch') {
       if (evt.active) this.activatedSwitches.add(evt.id);
       else this.activatedSwitches.delete(evt.id);
+    } else if (evt.type === 'downed') {
+      this.remoteState.downed = true;
+    } else if (evt.type === 'revive') {
+      this.remoteState.downed = false;
+      if (this.downed) { this.downed = false; this.downedTimer = 0; this.local.hp = Math.max(2, Math.ceil(this.local.maxHp * 0.6)); this.local.hurtTimer = 2.2; this.local.vx = 0; this.local.vy = 7; this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x72ffd0, 24); this.cb.onNotice?.('Your partner brought you back!'); }
+    } else if (evt.type === 'emote') {
+      this.remoteRig?.setAction('wave', true);
+    } else if (evt.type === 'teamPower') {
+      this.teamBoostTimer = Math.max(this.teamBoostTimer, 5);
+      this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x8ceaff, 18);
     } else if (evt.type === 'levelComplete') {
       if (this.mode === 'playing') this._triggerVictory();
     }
+  }
+
+  performEmote(emote = 'wave') {
+    if (this.mode !== 'playing') return;
+    this.local.interactTimer = 1.1; this.localRig?.setAction('wave', true);
+    this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1.7, 0), emote === 'heart' ? 0xff75bb : 0xffd34f, 14);
+    this.cb.onWorldEvent?.({ type: 'emote', emote });
+  }
+
+  activateTeamPower() {
+    if (this.mode !== 'playing' || !this.hasPartner) return false;
+    if (Math.hypot(this.local.x - this.remoteState.x, this.local.y - this.remoteState.y) > 3.4) { this.activePrompt = 'Get closer to your partner for a Team Boost!'; return false; }
+    this.teamBoostTimer = 5; this.local.stamina = Math.min(100, this.local.stamina + 35);
+    this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x8ceaff, 20);
+    this.cb.onWorldEvent?.({ type: 'teamPower' }); this.cb.onNotice?.('THREAD LINK! Team speed boost for 5 seconds!'); return true;
   }
 
   _spawnBurst(pos, colorHex, count = 12) {
@@ -783,6 +813,9 @@ export class GameEngine {
       worldName: this.level.worldName,
       hp: this.local.hp,
       maxHp: this.local.maxHp,
+      downed: this.downed,
+      reviveSeconds: this.downed ? Math.ceil(this.downedTimer) : 0,
+      teamBoost: this.teamBoostTimer > 0,
       coins: this.local.coins,
       stamina: Math.round(this.local.stamina),
       airJumpReady: this.local.airJumpsRemaining > 0,
@@ -881,6 +914,13 @@ export class GameEngine {
     const w = this.world;
 
     this.elapsedLevelTime += dt;
+    if (this.teamBoostTimer > 0) this.teamBoostTimer = Math.max(0, this.teamBoostTimer - dt);
+    if (this.downed) {
+      this.downedTimer -= dt; this.activePrompt = 'PARTNER DOWN! Your partner can revive you nearby.';
+      this.localRig?.update(dt, { action: 'fall', facing: p.facing, hurtTimer: 0 });
+      if (this.downedTimer <= 0) { this.downed = false; this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); }
+      this.cb.onHudUpdate?.(this.getHudSnapshot()); return;
+    }
     if (p.hurtTimer > 0) p.hurtTimer = Math.max(0, p.hurtTimer - dt);
     if (p.interactTimer > 0) p.interactTimer = Math.max(0, p.interactTimer - dt);
     if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
@@ -945,7 +985,7 @@ export class GameEngine {
     const staminaDrain = this.heroPerk === 'stamina' ? 25 : 34;
     const staminaRegen = this.heroPerk === 'stamina' ? 30 : 22;
     p.stamina = Math.max(0, Math.min(100, p.stamina + (sprinting ? -staminaDrain : staminaRegen) * dt));
-    const heroSpeed = this.heroPerk === 'speed' ? 1.1 : 1;
+    const heroSpeed = (this.heroPerk === 'speed' ? 1.1 : 1) * (this.teamBoostTimer > 0 ? 1.32 : 1);
     const speed = w.moveSpeed * heroSpeed * (sprinting ? 1.48 : 1.0);
     p.vx = moveDir * speed;
     if (moveDir !== 0) p.facing = moveDir;
@@ -1064,8 +1104,13 @@ export class GameEngine {
       }
     }
 
-    // 11. Cooperative Switches & Interact prompts
+    // 11. Partner rescue and linked team ability use the existing ACTION button.
     this.activePrompt = '';
+    if (this.hasPartner && this.remoteState.downed && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 2.35) {
+      this.cb.onWorldEvent?.({ type: 'revive' }); this.remoteState.downed = false; p.interactTimer = 0.7; this.activePrompt = 'Partner rescued!';
+    } else if (this.hasPartner && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 3.4) {
+      this.activateTeamPower();
+    }
     for (const sw of this.switchObjs) {
       const dist = Math.hypot(p.x - sw.data.x, p.y - sw.data.y);
       const standing = dist < 1.05;
@@ -1277,10 +1322,8 @@ export class GameEngine {
     this._spawnBurst(new THREE.Vector3(p.x, p.y + 1.0, 0), 0xff4d79, 12);
 
     if (p.hp <= 0) {
-      this.mode = 'gameover';
-      this.audio.playGameOver();
-      this.cb.onGameOver?.(this.getHudSnapshot());
-      return;
+      if (this.isMultiplayer && this.hasPartner) { this.downed = true; this.downedTimer = 14; p.hp = 0; p.vx = 0; p.vy = 0; this.cb.onWorldEvent?.({ type: 'downed' }); this.cb.onNotice?.('You are down! Your partner has 14 seconds to revive you.'); return; }
+      this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); return;
     }
 
     if (fell) {
