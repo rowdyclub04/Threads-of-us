@@ -646,6 +646,7 @@ function bindTouchHold(id, inputKey) {
 
 bindTouchHold('touch-left', 'left');
 bindTouchHold('touch-right', 'right');
+bindTouchHold('touch-run', 'run');
 
 $('touch-jump').addEventListener('pointerdown', e => {
   e.preventDefault();
