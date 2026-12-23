@@ -153,6 +153,8 @@ function updateHud(snap) {
   $('hud-hp').textContent = hearts;
   $('hud-coins').textContent = snap.coins;
   $('hud-stamina').style.width = `${snap.stamina ?? 100}%`;
+  $('hud-air-jump').textContent = snap.airJumpReady ? '✨ DOUBLE JUMP READY' : '↗ DOUBLE JUMP USED';
+  $('hud-air-jump').classList.toggle('used', !snap.airJumpReady);
   $('hud-stars').textContent = snap.stars;
   $('hud-level-badge').textContent = `Lv ${snap.levelId}`;
   $('hud-progress').style.width = `${snap.progress}%`;
