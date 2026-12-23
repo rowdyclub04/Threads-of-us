@@ -123,6 +123,7 @@ export class GameEngine {
     this.myName = 'Nobita';
 
     this.cinematicTimer = 0;
+    this.gamepadPrevious = { jump: false, interact: false };
     this.onResizeBound = () => this.resize();
     window.addEventListener('resize', this.onResizeBound);
 
@@ -894,6 +895,7 @@ export class GameEngine {
       this.camera.position.z = 9.8;
       this.camera.lookAt(0, 1.4, 0);
     } else if (this.mode === 'playing') {
+      this._pollGamepad();
       this._stepPhysics(dt, elapsed);
       this._stepCamera(dt);
     } else if (this.mode === 'cinematic') {
@@ -921,6 +923,27 @@ export class GameEngine {
     }
 
     this.renderer.render(this.scene, this.camera);
+  }
+
+  _pollGamepad() {
+    if (typeof navigator.getGamepads !== 'function') return;
+    const pads = navigator.getGamepads();
+    const pad = Array.from(pads || []).find(p => p && p.connected);
+    if (!pad) {
+      this.gamepadPrevious.jump = false;
+      this.gamepadPrevious.interact = false;
+      return;
+    }
+    const axis = Number(pad.axes?.[0] || 0);
+    this.input.left = axis < -0.22 || Boolean(pad.buttons?.[14]?.pressed);
+    this.input.right = axis > 0.22 || Boolean(pad.buttons?.[15]?.pressed);
+    this.input.run = Boolean(pad.buttons?.[4]?.pressed || pad.buttons?.[5]?.pressed);
+    const jump = Boolean(pad.buttons?.[0]?.pressed);
+    const interact = Boolean(pad.buttons?.[1]?.pressed || pad.buttons?.[2]?.pressed);
+    if (jump && !this.gamepadPrevious.jump) this.setInput('jump', true);
+    if (interact && !this.gamepadPrevious.interact) this.setInput('interact', true);
+    this.gamepadPrevious.jump = jump;
+    this.gamepadPrevious.interact = interact;
   }
 
   _stepPhysics(dt, elapsed) {
