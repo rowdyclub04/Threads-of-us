@@ -10,8 +10,8 @@ const loader = new GLTFLoader();
 const templateCache = new Map();
 
 export const CHARACTER_INFO = {
-  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
-  Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
+  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
+  Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
   Aria:{name:'Aria',role:'The Dreamer',title:'Heartweaver',primaryColor:'#ff4fa3',secondaryColor:'#ffe0f0',accentColor:'#ff91cb',hairColor:'#75412f',desc:'A joyful heart-powered helper.'},
   Rex:{name:'Rex',role:'The Brave',title:'Blaze Runner',primaryColor:'#ed493e',secondaryColor:'#ffc15c',accentColor:'#ff8050',hairColor:'#4b261d',desc:'A fearless sprinter in fiery red.'},
   Luna:{name:'Luna',role:'The Mystic',title:'Starcaller',primaryColor:'#8b55e8',secondaryColor:'#e3c8ff',accentColor:'#bd8cff',hairColor:'#30204f',desc:'A mysterious star mage.'},
