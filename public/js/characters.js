@@ -172,6 +172,9 @@ function buildFallbackCharacter(name, outfitId) {
 }
 
 function applyOutfitMaterials(model, characterName, outfitId) {
+  // The classic look is the original approved GLB appearance. Never recolor or
+  // otherwise alter its authored materials; optional outfits are separate.
+  if (!outfitId || outfitId === 'classic') return;
   const palette = OUTFIT_PALETTES[outfitId];
   const isShizuka = characterName === 'Shizuka';
   const sigTop = new THREE.Color(CHARACTER_INFO[characterName]?.primaryColor || '#3a8cff').getHex();
@@ -216,8 +219,12 @@ async function loadRawTemplate(characterName) {
   if (!info.file) throw new Error('Procedural character model');
   if (templateCache.has(info.file)) return templateCache.get(info.file);
 
-  const promise = new Promise((resolve, reject) => {
-    loader.load(info.file, gltf => resolve(gltf), undefined, err => reject(err));
+  const modelUrl = new URL(info.file, document.baseURI);
+  const promise = fetch(modelUrl.href, { cache: 'force-cache' }).then(async response => {
+    if (!response.ok) throw new Error(`Model request failed: ${response.status} ${response.statusText} (${modelUrl.pathname})`);
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength < 20) throw new Error(`Model file is empty or truncated: ${modelUrl.pathname}`);
+    return loader.parseAsync(bytes, new URL('.', modelUrl.href).href);
   });
   templateCache.set(info.file, promise);
   return promise;
