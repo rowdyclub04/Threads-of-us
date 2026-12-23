@@ -15,6 +15,9 @@ const DEFAULT_SAVE = {
   totalCoins: 0,
   totalStars: 0,
   totalChests: 0,
+  coopLevels: 0,
+  coopRevives: 0,
+  coopGuardians: 0,
   lastPlayedLevel: 1,
   settings: {
     masterVolume: 0.75,
@@ -52,6 +55,9 @@ function mergeSave(parsed) {
     completedLevels: parsed.completedLevels && typeof parsed.completedLevels === 'object'
       ? parsed.completedLevels
       : {},
+    coopLevels: Math.max(0, Number(parsed.coopLevels) || 0),
+    coopRevives: Math.max(0, Number(parsed.coopRevives) || 0),
+    coopGuardians: Math.max(0, Number(parsed.coopGuardians) || 0),
     settings: { ...base.settings, ...(parsed.settings || {}) }
   };
 }
