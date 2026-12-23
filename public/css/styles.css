@@ -758,3 +758,9 @@ input::placeholder {
   .camera-toggle { padding: 6px 7px; font-size: 10px; }
   .camera-toggle span { font-size: 9px; }
 }
+
+
+/* Compact partner emotes, separate from core movement controls. */
+.coop-emotes { position:absolute; right:18px; top:76px; z-index:12; display:flex; gap:7px; pointer-events:auto; }
+.coop-emotes .btn { min-width:38px; min-height:38px; padding:6px; background:rgba(25,18,48,.72); border-color:rgba(255,255,255,.24); }
+@media(max-width:640px) { .coop-emotes { top:70px; right:10px; gap:5px; } .coop-emotes .btn { min-width:34px; min-height:34px; } }
