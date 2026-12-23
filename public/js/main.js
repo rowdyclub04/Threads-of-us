@@ -437,6 +437,25 @@ const toggleMute = () => {
 $('btn-quick-mute').onclick = toggleMute;
 $('btn-hud-mute').onclick = toggleMute;
 
+const cameraModeNames = { side: 'SIDE', behind: 'BEHIND', front: 'FRONT', cinematic: 'CINEMA' };
+function syncCameraMode() {
+  const mode = engine.cameraMode || 'side';
+  $('camera-mode-label').textContent = cameraModeNames[mode] || 'SIDE';
+  $('btn-camera-mode').title = 'Camera view: ' + (cameraModeNames[mode] || 'SIDE') + ' (press C to change)';
+}
+function cycleCameraMode() {
+  const mode = engine.cycleCameraMode();
+  syncCameraMode();
+  showToast('Camera: ' + (cameraModeNames[mode] || 'SIDE'), 1500);
+}
+$('btn-camera-mode').onclick = cycleCameraMode;
+window.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() === 'c' && !e.repeat && engine.mode === 'playing') {
+    e.preventDefault();
+    cycleCameraMode();
+  }
+});
+
 // Character Selection — all eight heroes share one safe selection path.
 function chooseCharacter(name) {
   if (!["Nobita","Shizuka","Aria","Rex","Luna","Zane","Mia","Kai"].includes(name)) return;
