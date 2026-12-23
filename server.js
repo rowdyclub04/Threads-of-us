@@ -213,13 +213,14 @@ io.on('connection', socket => {
   socket.on('worldEvent', evt => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId) || !evt || typeof evt !== 'object') return;
-    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete']);
+    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'revive', 'emote', 'teamPower']);
     if (!allowedTypes.has(evt.type)) return;
 
     const cleanEvt = {
       type: evt.type,
       id: typeof evt.id === 'string' ? evt.id.slice(0, 40) : undefined,
       active: Boolean(evt.active),
+      emote: ['wave', 'heart', 'cheer'].includes(evt.emote) ? evt.emote : undefined,
       levelId: evt.levelId ? Math.round(clamp(evt.levelId, 1, 50, 1)) : undefined,
       from: socket.id
     };
