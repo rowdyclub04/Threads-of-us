@@ -200,6 +200,7 @@ io.on('connection', socket => {
     player.x = clamp(pos.x, -30, 1200, player.x);
     player.y = clamp(pos.y, -20, 60, player.y);
     player.vy = clamp(pos.vy, -30, 30, 0);
+    player.downed = Boolean(pos.downed);
     player.facing = pos.facing < 0 ? -1 : 1;
 
     if (ALLOWED_ACTIONS.has(pos.action)) {
@@ -213,7 +214,7 @@ io.on('connection', socket => {
   socket.on('worldEvent', evt => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId) || !evt || typeof evt !== 'object') return;
-    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'revive', 'emote', 'teamPower']);
+    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'revive', 'emote', 'teamPower', 'bossHit', 'zipline']);
     if (!allowedTypes.has(evt.type)) return;
 
     const cleanEvt = {
