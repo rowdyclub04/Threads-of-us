@@ -645,7 +645,7 @@ export class GameEngine {
     this.remoteState.action = data.action || 'idle';
     this.remoteState.name = data.name || 'Partner';
 
-    const desiredChar = data.character === 'Shizuka' ? 'Shizuka' : 'Nobita';
+    const desiredChar = ['Nobita','Shizuka','Aria','Rex','Luna','Zane','Mia','Kai'].includes(data.character) ? data.character : 'Nobita';
     const desiredOutfit = data.outfit || 'classic';
 
     if (!this.remoteRig || this.remoteRig.characterName !== desiredChar) {
