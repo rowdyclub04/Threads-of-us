@@ -237,10 +237,8 @@ function openCharScreen() {
 }
 
 function syncCharCards() {
-  $('card-nobita').classList.toggle('active', save.selectedCharacter === 'Nobita');
-  $('card-shizuka').classList.toggle('active', save.selectedCharacter === 'Shizuka');
-  $('mp-pick-nobita').classList.toggle('selected', save.selectedCharacter === 'Nobita');
-  $('mp-pick-shizuka').classList.toggle('selected', save.selectedCharacter === 'Shizuka');
+  document.querySelectorAll('[id^="card-"]').forEach(card => card.classList.toggle('active', card.id === 'card-' + save.selectedCharacter.toLowerCase()));
+  document.querySelectorAll('[data-mp-character]').forEach(btn => btn.classList.toggle('selected', btn.dataset.mpCharacter === save.selectedCharacter));
 }
 
 function renderOutfits() {
@@ -430,23 +428,22 @@ const toggleMute = () => {
 $('btn-quick-mute').onclick = toggleMute;
 $('btn-hud-mute').onclick = toggleMute;
 
-// Character Selection
-$('card-nobita').onclick = () => {
+// Character Selection — all eight heroes share one safe selection path.
+function chooseCharacter(name) {
+  if (!["Nobita","Shizuka","Aria","Rex","Luna","Zane","Mia","Kai"].includes(name)) return;
   audio.playClick();
-  save.selectedCharacter = 'Nobita';
+  save.selectedCharacter = name;
   persistSave(save);
   syncCharCards();
   renderOutfits();
-  charPreview?.show('Nobita', save.selectedOutfit.Nobita || 'classic');
-};
-$('card-shizuka').onclick = () => {
-  audio.playClick();
-  save.selectedCharacter = 'Shizuka';
-  persistSave(save);
-  syncCharCards();
-  renderOutfits();
-  charPreview?.show('Shizuka', save.selectedOutfit.Shizuka || 'classic');
-};
+  charPreview?.show(name, save.selectedOutfit[name] || 'classic');
+}
+document.querySelectorAll('[id^="card-"]').forEach(card => {
+  card.addEventListener('click', () => chooseCharacter(card.id.replace('card-','').replace(/^./,x=>x.toUpperCase())));
+});
+document.querySelectorAll('[data-mp-character]').forEach(btn => btn.addEventListener('click', () => {
+  audio.playClick(); save.selectedCharacter = btn.dataset.mpCharacter; persistSave(save); syncCharCards();
+}));
 $('btn-rot-left').onclick = () => charPreview?.rotateBy(-0.55);
 $('btn-rot-right').onclick = () => charPreview?.rotateBy(0.55);
 $('btn-confirm-char').onclick = () => {
