@@ -812,6 +812,11 @@ export class GameEngine {
       this.sceneryAnim.trees.forEach(t => {
         t.rotation.z = Math.sin(elapsed * 0.9 + t.userData.swayOffset) * 0.02;
       });
+      this.sceneryAnim.trains?.forEach(train => {
+        const travel = Math.sin(elapsed * 0.16 + train.userData.phase) * 2.2;
+        train.position.x = train.userData.baseX + travel;
+        train.position.y = -1.05 + Math.sin(elapsed * 1.8 + train.userData.phase) * 0.025;
+      });
     }
 
     // Update burst particles
