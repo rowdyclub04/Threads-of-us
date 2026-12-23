@@ -131,7 +131,7 @@ io.on('connection', socket => {
       id = makeRoomCode();
     } while (rooms.has(id));
 
-    const levelId = Math.round(clamp(data?.levelId, 1, 20, 1));
+    const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
     rooms.set(id, {
       players: {},
       levelId,
@@ -162,7 +162,7 @@ io.on('connection', socket => {
     const id = String(data?.room || '').trim().toUpperCase();
     if (!id) return;
     if (!rooms.has(id)) {
-      const levelId = Math.round(clamp(data?.levelId, 1, 20, 1));
+      const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
       rooms.set(id, { players: {}, levelId, worldEvents: [] });
     }
     const room = rooms.get(id);
@@ -182,7 +182,7 @@ io.on('connection', socket => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId)) return;
     const room = rooms.get(roomId);
-    const levelId = Math.round(clamp(data?.levelId, 1, 20, 1));
+    const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
     room.levelId = levelId;
     room.worldEvents = [];
     io.to(roomId).emit('levelSync', { levelId });
@@ -196,8 +196,8 @@ io.on('connection', socket => {
     const player = room.players[socket.id];
     if (!player) return;
 
-    // Generous 3D world bounds supporting all 20 long adventure levels
-    player.x = clamp(pos.x, -30, 500, player.x);
+    // Generous 3D world bounds supporting all 50 long adventure levels
+    player.x = clamp(pos.x, -30, 1200, player.x);
     player.y = clamp(pos.y, -20, 60, player.y);
     player.vy = clamp(pos.vy, -30, 30, 0);
     player.facing = pos.facing < 0 ? -1 : 1;
@@ -220,7 +220,7 @@ io.on('connection', socket => {
       type: evt.type,
       id: typeof evt.id === 'string' ? evt.id.slice(0, 40) : undefined,
       active: Boolean(evt.active),
-      levelId: evt.levelId ? Math.round(clamp(evt.levelId, 1, 20, 1)) : undefined,
+      levelId: evt.levelId ? Math.round(clamp(evt.levelId, 1, 50, 1)) : undefined,
       from: socket.id
     };
     socket.to(roomId).emit('worldEvent', cleanEvt);
