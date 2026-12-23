@@ -179,6 +179,7 @@ function finishLevel(snap, isFinalEnding) {
     time: Math.round(snap.time)
   });
   refreshHomeStats();
+  renderAchievements();
 
   if (isFinalEnding) {
     showScreen('ending');
@@ -337,6 +338,35 @@ function renderLevelGrid() {
     });
 }
 
+// ---------- ACHIEVEMENTS & ADVENTURE MILESTONES ----------
+const ACHIEVEMENTS = [
+  { id:'first-step', icon:'🌱', title:'First Steps', desc:'Complete your first adventure level.', target:1, value:() => Object.keys(save.completedLevels).length },
+  { id:'pathfinder', icon:'🧭', title:'Pathfinder', desc:'Complete 10 different levels.', target:10, value:() => Object.keys(save.completedLevels).length },
+  { id:'world-hopper', icon:'🌍', title:'World Hopper', desc:'Complete a level in all five worlds.', target:5, value:() => new Set(Object.keys(save.completedLevels).map(id => Math.ceil(Number(id) / 10))).size },
+  { id:'star-seeker', icon:'✨', title:'Star Seeker', desc:'Collect 15 level stars.', target:15, value:() => save.totalStars },
+  { id:'treasure-keeper', icon:'🧰', title:'Treasure Keeper', desc:'Open 10 treasure chests.', target:10, value:() => save.totalChests },
+  { id:'coin-collector', icon:'🪙', title:'Coin Collector', desc:'Earn 100 coins.', target:100, value:() => save.totalCoins },
+  { id:'perfect-run', icon:'💎', title:'Perfect Run', desc:'Earn three stars on any level.', target:1, value:() => Object.values(save.completedLevels).some(level => level.stars >= 3) ? 1 : 0 },
+  { id:'thread-legend', icon:'👑', title:'Thread Legend', desc:'Complete the Final Kingdom Castle.', target:1, value:() => save.completedLevels[50] ? 1 : 0 }
+];
+
+function renderAchievements() {
+  const grid = $('achievement-grid');
+  if (!grid) return;
+  const unlocked = ACHIEVEMENTS.filter(a => a.value() >= a.target).length;
+  $('achievement-count').textContent = unlocked;
+  $('achievement-total').textContent = ACHIEVEMENTS.length;
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const value = Math.min(a.target, a.value());
+    const done = value >= a.target;
+    const pct = Math.round((value / a.target) * 100);
+    return '<article class="achievement-card ' + (done ? 'unlocked' : 'locked') + '">' +
+      '<div class="achievement-icon">' + a.icon + '</div>' +
+      '<div class="achievement-copy"><div class="achievement-title">' + a.title + ' <span>' + (done ? 'UNLOCKED' : 'LOCKED') + '</span></div>' +
+      '<p>' + a.desc + '</p><div class="achievement-track"><i style="width:' + pct + '%"></i></div>' +
+      '<small>' + value + ' / ' + a.target + '</small></div></article>';
+  }).join('');
+}
 // ---------- SETTINGS UI ----------
 function openSettings(from) {
   returnScreenFromSettings = from;
@@ -378,6 +408,11 @@ $('btn-open-mp').onclick = () => {
 };
 $('btn-open-chars').onclick = openCharScreen;
 $('btn-open-levels').onclick = openLevelSelect;
+$('btn-open-achievements').onclick = () => {
+  audio.playClick();
+  renderAchievements();
+  showScreen('achievements');
+};
 $('btn-open-credits').onclick = () => { audio.playClick(); showScreen('credits'); };
 $('btn-open-settings').onclick = () => { audio.playClick(); openSettings('home'); };
 
