@@ -125,7 +125,30 @@ export class GameEngine {
     this.cinematicTimer = 0;
     this.gamepadPrevious = { jump: false, interact: false };
     this.onResizeBound = () => this.resize();
+    this.onContextLostBound = event => {
+      event.preventDefault();
+      this.wasPlayingBeforeContextLoss = this.mode === 'playing';
+      if (this.wasPlayingBeforeContextLoss) this.mode = 'paused';
+      this.cb.onNotice?.('Graphics paused while the device restores its 3D display. Please wait…');
+    };
+    this.onContextRestoredBound = () => {
+      this.resize();
+      if (this.wasPlayingBeforeContextLoss) {
+        this.mode = 'playing';
+        this.wasPlayingBeforeContextLoss = false;
+      }
+      this.cb.onNotice?.('3D graphics restored. Welcome back!');
+    };
     window.addEventListener('resize', this.onResizeBound);
+    this._handleGamepadConnected = event => {
+      if (event.gamepad) this.cb.onNotice?.('Controller connected. Use the stick or D-pad to move.');
+    };
+    this._handleGamepadDisconnected = () => {
+      this.input.left = false; this.input.right = false; this.input.run = false;
+      this.cb.onNotice?.('Controller disconnected.');
+    };
+    window.addEventListener('gamepadconnected', this._handleGamepadConnected);
+    window.addEventListener('gamepaddisconnected', this._handleGamepadDisconnected);
 
     this._initRenderer();
     this.enterShowcase();
@@ -141,6 +164,8 @@ export class GameEngine {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
+    this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound, false);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -155,7 +180,11 @@ export class GameEngine {
   applyQuality(quality) {
     this.quality = quality;
     if (!this.renderer) return;
-    const dpr = quality === 'low' ? 1 : quality === 'medium' ? Math.min(window.devicePixelRatio, 1.4) : Math.min(window.devicePixelRatio, 2);
+    // Cap render resolution to keep long 3D levels responsive on mid-range phones.
+    const mobile = window.matchMedia?.('(max-width: 760px)').matches || false;
+    const dpr = quality === 'low' ? 1
+      : quality === 'medium' ? Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.4)
+      : Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.75);
     this.renderer.setPixelRatio(dpr);
     this.renderer.shadowMap.enabled = quality !== 'low';
   }
@@ -1458,6 +1487,10 @@ export class GameEngine {
   dispose() {
     cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.onResizeBound);
+    window.removeEventListener('gamepadconnected', this._handleGamepadConnected);
+    window.removeEventListener('gamepaddisconnected', this._handleGamepadDisconnected);
+    this.renderer?.domElement.removeEventListener('webglcontextlost', this.onContextLostBound);
+    this.renderer?.domElement.removeEventListener('webglcontextrestored', this.onContextRestoredBound);
     this._clearScene();
     this.renderer?.dispose();
   }
