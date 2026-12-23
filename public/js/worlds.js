@@ -298,11 +298,118 @@ function buildCloud(x, y, z, scale = 1, tint = 0xffffff) {
   return g;
 }
 
+function addRealisticTransitDistrict(scene, world, maxX) {
+  // A grounded railway-side city backdrop: rails, sleepers, platforms,
+  // overhead power lines, station furniture, metro cars and buildings.
+  const snow = world.id === 2;
+  const underwater = world.id === 3;
+  const dusk = world.id === 5;
+  const skyCity = world.id === 4;
+  const groundMat = new THREE.MeshStandardMaterial({ color: snow ? 0x66717d : underwater ? 0x234b5b : 0x343a42, roughness: 0.94 });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: snow ? 0xdce5ec : underwater ? 0x426575 : 0x777d84, roughness: 0.88 });
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x89939b, metalness: 0.82, roughness: 0.28 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x202830, metalness: 0.45, roughness: 0.6 });
+  const windowMat = new THREE.MeshStandardMaterial({ color: dusk ? 0xffd58a : 0x9bd8ec, emissive: dusk ? 0x7a3c12 : 0x163746, emissiveIntensity: 0.45, roughness: 0.25 });
+  const trainMat = new THREE.MeshStandardMaterial({ color: [0x287d9b,0x52758f,0x167f88,0x9a6a43,0x6e4c8d][world.id-1], metalness: 0.38, roughness: 0.42 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xe5e9ed, metalness: 0.55, roughness: 0.32 });
+  const addBox = (w,h,d,mat,x,y,z, parent=scene) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+  };
+
+  // Parallel rails and regularly spaced wooden/concrete sleepers.
+  addBox(maxX + 50, 0.28, 15, groundMat, maxX/2, -2.35, -13);
+  for (const z of [-15.2,-10.8]) {
+    addBox(maxX + 45, 0.18, 0.2, railMat, maxX/2, -1.86, z);
+    addBox(maxX + 45, 0.12, 0.12, darkMat, maxX/2, -1.98, z);
+  }
+  for (let x=-18; x<maxX+24; x+=2.1) {
+    addBox(0.34,0.16,6.2,darkMat,x,-1.99,-13);
+  }
+
+  // Raised station platform and safety edge.
+  addBox(maxX+42,0.85,3.6,concreteMat,maxX/2,-1.42,-7.5);
+  addBox(maxX+42,0.12,0.34,new THREE.MeshStandardMaterial({color:0xe7bd42,roughness:0.7}),maxX/2,-0.96,-9.15);
+  for(let x=-12;x<maxX+24;x+=12) {
+    const pole=new THREE.Group();
+    addBox(0.18,5.8,0.18,darkMat,0,2.9,0,pole);
+    addBox(2.5,0.16,0.16,railMat,0,5.65,0,pole);
+    pole.position.set(x,0,-11.2); scene.add(pole);
+    addBox(0.08,0.08,13,railMat,x,5.55,-15.3);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.16,0.35),new THREE.MeshBasicMaterial({color:0xffe6ad}));
+    lamp.position.set(x,5.35,-8.1); scene.add(lamp);
+  }
+
+  // Metro train parked beyond the playable path, visible as a moving-world landmark.
+  for(let x=-4;x<maxX+16;x+=19) {
+    const car=new THREE.Group();
+    addBox(17.5,3.55,3.7,trainMat,0,1.55,0,car);
+    addBox(17.2,0.18,3.76,trimMat,0,0.12,0,car);
+    addBox(17.0,0.2,3.78,darkMat,0,3.28,0,car);
+    for(let wx=-7.1;wx<=7.1;wx+=2.35) {
+      addBox(1.65,1.35,0.08,windowMat,wx,2.05,1.89,car);
+      addBox(1.65,1.35,0.08,windowMat,wx,2.05,-1.89,car);
+      addBox(0.09,1.45,0.1,darkMat,wx-0.88,2.05,1.94,car);
+    }
+    addBox(0.7,2.45,0.12,darkMat,-8.78,1.65,1.91,car);
+    addBox(0.7,2.45,0.12,darkMat,8.78,1.65,1.91,car);
+    for(const wx of [-5.8,5.8]) {
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.22,12),darkMat);
+      wheel.rotation.z=Math.PI/2; wheel.position.set(wx,-0.35,0); car.add(wheel);
+    }
+    car.position.set(x, -1.05, -17.5); scene.add(car);
+  }
+
+  // Layered city blocks with repeated windows, roof equipment and street-level detail.
+  const facadeColors = [0x78858c,0x9b8c7b,0x657783,0x9b9da0,0x756b78];
+  let index=0;
+  for(let x=-20;x<maxX+30;x+=15) {
+    const height=10+(index%4)*4+(world.id===4?5:0);
+    const width=10+(index%3)*2;
+    const facade=new THREE.MeshStandardMaterial({color:snow?0x8795a2:underwater?0x315c69:facadeColors[index%facadeColors.length],roughness:0.86});
+    addBox(width,height,5.5,facade,x,height/2-1.8,-29-(index%2)*4);
+    for(let row=0;row<Math.floor(height/2.7);row++) for(let col=0;col<3;col++) {
+      addBox(1.15,1.45,0.08,windowMat,x+(col-1)*2.8,height/2-2.2-row*2.5,-26.15-(index%2)*4);
+    }
+    addBox(width+0.8,0.35,6,darkMat,x,height-1.55,-29-(index%2)*4);
+    // Rooftop ventilation units and antennae.
+    addBox(1.8,0.9,1.6,concreteMat,x-2,height-1.0,-29-(index%2)*4);
+    if(index%2===0) addBox(0.12,2.0,0.12,railMat,x+3,height+0.8,-29-(index%2)*4);
+    index++;
+  }
+
+  // Station signs, benches and bins add human scale to the environment.
+  for(let x=4;x<maxX+12;x+=28) {
+    addBox(3.6,0.85,0.18,darkMat,x,2.55,-8.7);
+    addBox(3.35,0.56,0.06,new THREE.MeshBasicMaterial({color:0x1d647b}),x,2.57,-8.58);
+    addBox(2.5,0.16,0.65,darkMat,x+5,-0.47,-7.1);
+    addBox(0.55,0.9,0.55,concreteMat,x+9,-0.35,-7.2);
+  }
+
+  // World-specific atmosphere keeps all five districts visually distinct.
+  if(snow) {
+    const snowCap=new THREE.MeshStandardMaterial({color:0xf1f7fc,roughness:0.95});
+    for(let x=-20;x<maxX+20;x+=15) addBox(10,0.18,5.8,snowCap,x,8.3,-29);
+  }
+  if(underwater) {
+    const haze=new THREE.Mesh(new THREE.PlaneGeometry(maxX+80,22),new THREE.MeshBasicMaterial({color:0x2cc5d2,transparent:true,opacity:0.09,side:THREE.DoubleSide,depthWrite:false}));
+    haze.position.set(maxX/2,4,-22); scene.add(haze);
+  }
+  if(skyCity) {
+    for(let x=-15;x<maxX+20;x+=30) {
+      const tower=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,9,8),railMat);
+      tower.position.set(x,4,-23); scene.add(tower);
+    }
+  }
+}
+
 export function populateWorldScenery(scene, world, maxX) {
   const animated = { trees: [], clouds: [], waterfalls: [], castles: [] };
 
   // Sky dome
   scene.add(createSkyDome(world.skyTop, world.skyHorizon, world.id));
+
+  addRealisticTransitDistrict(scene, world, maxX);
 
   // Sun / Moon disc in sky
   if (world.id !== 3) {
