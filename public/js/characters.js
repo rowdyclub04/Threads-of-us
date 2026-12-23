@@ -10,26 +10,14 @@ const loader = new GLTFLoader();
 const templateCache = new Map();
 
 export const CHARACTER_INFO = {
-  Nobita: {
-    name: 'Nobita',
-    role: 'Player 1',
-    title: 'Brave Dreamer',
-    file: '/models/nobita.glb',
-    primaryColor: '#3a8cff',
-    secondaryColor: '#ffe073',
-    accentColor: '#66d1ff',
-    desc: 'Kind-hearted explorer in a blue outfit who never gives up on his friends.'
-  },
-  Shizuka: {
-    name: 'Shizuka',
-    role: 'Player 2',
-    title: 'Graceful Light',
-    file: '/models/shizuka.glb',
-    primaryColor: '#ff7ec3',
-    secondaryColor: '#fff2f9',
-    accentColor: '#ffb5e0',
-    desc: 'Clever and courageous adventurer in pink who lights the way forward.'
-  }
+  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
+  Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
+  Aria:{name:'Aria',role:'The Dreamer',title:'Heartweaver',primaryColor:'#ff4fa3',secondaryColor:'#ffe0f0',accentColor:'#ff91cb',hairColor:'#75412f',desc:'A joyful heart-powered helper.'},
+  Rex:{name:'Rex',role:'The Brave',title:'Blaze Runner',primaryColor:'#ed493e',secondaryColor:'#ffc15c',accentColor:'#ff8050',hairColor:'#4b261d',desc:'A fearless sprinter in fiery red.'},
+  Luna:{name:'Luna',role:'The Mystic',title:'Starcaller',primaryColor:'#8b55e8',secondaryColor:'#e3c8ff',accentColor:'#bd8cff',hairColor:'#30204f',desc:'A mysterious star mage.'},
+  Zane:{name:'Zane',role:'The Techie',title:'Frost Guardian',primaryColor:'#279be8',secondaryColor:'#c9f4ff',accentColor:'#76dcff',hairColor:'#e6eaf2',desc:'A clever inventor with cool blue energy.'},
+  Mia:{name:'Mia',role:'The Explorer',title:'Trailblazer',primaryColor:'#f2a32e',secondaryColor:'#ffe0a0',accentColor:'#ffd064',hairColor:'#704326',desc:'A curious explorer and treasure finder.'},
+  Kai:{name:'Kai',role:'The Shadow',title:'Forest Phantom',primaryColor:'#35965b',secondaryColor:'#c7f3a2',accentColor:'#79d68c',hairColor:'#202c25',desc:'A quiet forest scout.'}
 };
 
 const OUTFIT_PALETTES = {
@@ -135,7 +123,7 @@ function buildFallbackCharacter(name, outfitId) {
   const g = new THREE.Group();
   const topColor = OUTFIT_PALETTES[outfitId]?.top ?? new THREE.Color(info.primaryColor).getHex();
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd7b8, roughness: 0.65 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1a24, roughness: 0.55 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: info.hairColor || 0x1e1a24, roughness: 0.55 });
   const clothMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.55 });
 
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.5, 8, 16), clothMat);
@@ -161,21 +149,33 @@ function buildFallbackCharacter(name, outfitId) {
   g.add(eL, eR);
 
   // Feet
-  const shoeMat = new THREE.MeshStandardMaterial({ color: name === 'Shizuka' ? 0xff7ec3 : 0x264488 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(info.accentColor).getHex() });
   const fL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.34), shoeMat);
   const fR = fL.clone();
   fL.position.set(-0.16, 0.08, 0.04);
   fR.position.set(0.16, 0.08, 0.04);
   g.add(fL, fR);
 
+  if (name === 'Aria' || name === 'Mia') {
+    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), new THREE.MeshStandardMaterial({color:new THREE.Color(info.accentColor).getHex()}));
+    bow.scale.set(1.5,0.55,0.45); bow.position.set(0.2,1.91,0.02); g.add(bow);
+  }
+  if (name === 'Rex' || name === 'Kai') {
+    const cape = new THREE.Mesh(new THREE.ConeGeometry(0.42,0.85,4), new THREE.MeshStandardMaterial({color:new THREE.Color(info.primaryColor).getHex(),side:THREE.DoubleSide}));
+    cape.position.set(0,0.92,-0.28); cape.rotation.x=-0.12; g.add(cape);
+  }
+  if (name === 'Luna' || name === 'Zane') {
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34,0.045,8,24), new THREE.MeshBasicMaterial({color:new THREE.Color(info.accentColor).getHex()}));
+    halo.position.y=2.12; halo.rotation.x=Math.PI/2; g.add(halo);
+  }
   return g;
 }
 
 function applyOutfitMaterials(model, characterName, outfitId) {
   const palette = OUTFIT_PALETTES[outfitId];
   const isShizuka = characterName === 'Shizuka';
-  const sigTop = isShizuka ? 0xff70b8 : 0x2f88ff;
-  const sigTop2 = isShizuka ? 0xffe4f3 : 0xffe066;
+  const sigTop = new THREE.Color(CHARACTER_INFO[characterName]?.primaryColor || '#3a8cff').getHex();
+  const sigTop2 = new THREE.Color(CHARACTER_INFO[characterName]?.secondaryColor || '#ffe073').getHex();
   const sigBottom = isShizuka ? 0xff9bd2 : 0x274d8f;
 
   model.traverse(obj => {
@@ -213,6 +213,7 @@ function applyOutfitMaterials(model, characterName, outfitId) {
 
 async function loadRawTemplate(characterName) {
   const info = CHARACTER_INFO[characterName] || CHARACTER_INFO.Nobita;
+  if (!info.file) throw new Error('Procedural character model');
   if (templateCache.has(info.file)) return templateCache.get(info.file);
 
   const promise = new Promise((resolve, reject) => {
@@ -224,7 +225,7 @@ async function loadRawTemplate(characterName) {
 
 export class CharacterRig {
   constructor(characterName, { label = '', outfitId = 'classic', isLocal = false } = {}) {
-    this.characterName = characterName === 'Shizuka' ? 'Shizuka' : 'Nobita';
+    this.characterName = CHARACTER_INFO[characterName] ? characterName : 'Nobita';
     this.outfitId = outfitId;
     this.isLocal = isLocal;
     this.info = CHARACTER_INFO[this.characterName];
@@ -266,6 +267,7 @@ export class CharacterRig {
   }
 
   async load() {
+    if (!this.info.file) { this.fallback = true; this.loaded = true; this.setAction('idle', true); return this; }
     try {
       const gltf = await loadRawTemplate(this.characterName);
       // Clone skinned mesh properly via SkeletonUtils if available, else instantiate fresh GLB
