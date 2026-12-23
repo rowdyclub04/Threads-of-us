@@ -1128,7 +1128,7 @@ export class GameEngine {
     if(this.bossObj&&!this.bossObj.defeated&&Math.hypot(p.x-this.bossObj.x,p.y-this.bossObj.y)<3.2){this.activePrompt=`WORLD GUARDIAN ${this.bossObj.hp}/${this.bossObj.maxHp} — ACTION to strike`;if(this.input.interactPressed&&this.bossObj.hitCooldown<=0){this.bossObj.hp=Math.max(0,this.bossObj.hp-1);this.bossObj.hitCooldown=0.7;this._spawnBurst(new THREE.Vector3(this.bossObj.x,this.bossObj.y,0),0xffd34f,16);this.cb.onWorldEvent?.({type:'bossHit'});if(this.bossObj.hp===0){this.bossObj.defeated=true;this.bossObj.group.visible=false;this.cb.onNotice?.('World Guardian defeated!');}}}
     if(this.ziplineObj&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<2)this.activePrompt='Press ACTION to ride the zipline';
     if (this.hasPartner && this.remoteState.downed && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 2.35) {
-      this.cb.onWorldEvent?.({ type: 'revive' }); this.remoteState.downed = false; p.interactTimer = 0.7; this.activePrompt = 'Partner rescued!';
+      this.cb.onWorldEvent?.({ type: 'revive' }); this.cb.onRescue?.(); this.remoteState.downed = false; p.interactTimer = 0.7; this.activePrompt = 'Partner rescued!';
     } else if (this.hasPartner && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 3.4) {
       this.activateTeamPower();
     }
