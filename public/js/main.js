@@ -87,7 +87,7 @@ const mp = new MultiplayerClient({
   onWorldEvent(evt) {
     engine.applyWorldEvent(evt);
     if (evt?.type === 'downed') showToast('Your partner is down! Get close and press ACTION to revive.', 4200);
-    if (evt?.type === 'revive') showToast('💚 Partner rescue successful!', 2600);
+    if (evt?.type === 'revive') { save.coopRevives = (save.coopRevives || 0) + 1; persistSave(save); showToast('💚 Partner rescue successful!', 2600); }
   },
   onLevelSync(data) {
     if (data?.levelId) {
@@ -179,15 +179,20 @@ function updateHud(snap) {
 }
 
 function finishLevel(snap, isFinalEnding) {
+  const coOpFinish = mp.isInRoom();
+  const teamBonus = coOpFinish ? Math.ceil(snap.coins * 0.15) + 5 : 0;
+  if (coOpFinish) { save.coopLevels = (save.coopLevels || 0) + 1; if (snap.levelId % 10 === 0) save.coopGuardians = (save.coopGuardians || 0) + 1; }
   recordLevelComplete(save, snap.levelId, {
-    coins: snap.coins,
+    coins: snap.coins + teamBonus,
     stars: snap.stars,
     maxStars: 3,
     chests: snap.chests,
     time: Math.round(snap.time)
   });
+  persistSave(save);
   refreshHomeStats();
   renderAchievements();
+  if (teamBonus) showToast(`🤝 Partner bonus: +${teamBonus} coins!`, 2800);
 
   if (isFinalEnding) {
     showScreen('ending');
@@ -362,7 +367,10 @@ const ACHIEVEMENTS = [
   { id:'treasure-keeper', icon:'🧰', title:'Treasure Keeper', desc:'Open 10 treasure chests.', target:10, value:() => save.totalChests },
   { id:'coin-collector', icon:'🪙', title:'Coin Collector', desc:'Earn 100 coins.', target:100, value:() => save.totalCoins },
   { id:'perfect-run', icon:'💎', title:'Perfect Run', desc:'Earn three stars on any level.', target:1, value:() => Object.values(save.completedLevels).some(level => level.stars >= 3) ? 1 : 0 },
-  { id:'thread-legend', icon:'👑', title:'Thread Legend', desc:'Complete the Final Kingdom Castle.', target:1, value:() => save.completedLevels[50] ? 1 : 0 }
+  { id:'thread-legend', icon:'👑', title:'Thread Legend', desc:'Complete the Final Kingdom Castle.', target:1, value:() => save.completedLevels[50] ? 1 : 0 },
+  { id:'duo-debut', icon:'🤝', title:'Better Together', desc:'Complete 5 levels online with a partner.', target:5, value:() => save.coopLevels || 0 },
+  { id:'lifeline', icon:'💚', title:'Lifeline', desc:'Revive your partner 3 times.', target:3, value:() => save.coopRevives || 0 },
+  { id:'guardian-duo', icon:'🐉', title:'Guardian Duo', desc:'Defeat 5 world guardians in co-op.', target:5, value:() => save.coopGuardians || 0 }
 ];
 
 function renderAchievements() {
