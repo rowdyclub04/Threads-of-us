@@ -152,6 +152,7 @@ function updateHud(snap) {
   const hearts = '❤️'.repeat(Math.max(0, snap.hp)) + '🖤'.repeat(Math.max(0, snap.maxHp - snap.hp));
   $('hud-hp').textContent = hearts;
   $('hud-coins').textContent = snap.coins;
+  $('hud-stamina').style.width = `${snap.stamina ?? 100}%`;
   $('hud-stars').textContent = snap.stars;
   $('hud-level-badge').textContent = `Lv ${snap.levelId}`;
   $('hud-progress').style.width = `${snap.progress}%`;
