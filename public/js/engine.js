@@ -285,11 +285,11 @@ export class GameEngine {
       facing: 1,
       grounded: false,
       onLadder: false,
-      hp: 3, maxHp: 3,
+      hp: this.heroPerk === 'heart' ? 4 : 3, maxHp: this.heroPerk === 'heart' ? 4 : 3,
       hurtTimer: 0,
       coins: 0,
       stamina: 100,
-      airJumpsRemaining: 1,
+      airJumpsRemaining: this.heroPerk === 'air' ? 2 : 1,
       stars: 0,
       chestsOpened: 0,
       keysHeld: new Set(),
@@ -1262,7 +1262,7 @@ export class GameEngine {
     const p = this.local;
     if (!fell && p.hurtTimer > 0) return;
     p.hp = Math.max(0, p.hp - amount);
-    p.hurtTimer = 1.35;
+    p.hurtTimer = this.heroPerk === 'guard' ? 1.8 : 1.35;
     this.audio.playHurt();
     this._shake(0.32, 0.28);
     this._spawnBurst(new THREE.Vector3(p.x, p.y + 1.0, 0), 0xff4d79, 12);
