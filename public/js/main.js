@@ -618,6 +618,7 @@ const pauseGame = () => {
 $('btn-hud-pause').onclick = pauseGame;
 $('btn-emote-wave').onclick = () => { audio.playClick(); engine.performEmote('wave'); showToast('👋 Hello, partner!', 1400); };
 $('btn-emote-heart').onclick = () => { audio.playClick(); engine.performEmote('heart'); showToast('💗 Sending love!', 1400); };
+$('btn-emote-cheer').onclick = () => { audio.playClick(); engine.performEmote('cheer'); showToast('🎉 Let’s go, team!', 1400); };
 $('btn-resume').onclick = () => { audio.playClick(); engine.resume(); showScreen('playing'); };
 $('btn-restart').onclick = () => { audio.playClick(); startGame(currentLevelId, mp.isInRoom()); };
 $('btn-pause-settings').onclick = () => { audio.playClick(); openSettings('pause'); };
