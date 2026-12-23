@@ -25,6 +25,9 @@ app.get('/health', (_req, res) => {
 
 // In-memory rooms: Map<roomCode, { players: {}, worldState: {}, levelId: number }>
 const rooms = new Map();
+const coopLeaderboard = new Map();
+function leaderboardRows() { return [...coopLeaderboard.values()].sort((a,b)=>b.levels-a.levels||b.guardians-a.guardians||b.revives-a.revives).slice(0,20); }
+app.get('/api/coop-leaderboard', (_req,res) => res.json({ entries: leaderboardRows() }));
 const ALLOWED_ACTIONS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'wave', 'interact', 'victory']);
 const ALLOWED_OUTFITS = new Set(['classic', 'golden', 'emerald', 'crystal', 'royal']);
 
@@ -135,7 +138,7 @@ io.on('connection', socket => {
     rooms.set(id, {
       players: {},
       levelId,
-      worldEvents: []
+      worldEvents: [], teamStats: { levels: 0, guardians: 0, revives: 0, name: 'Adventure Duo' }, completedLevels: new Set()
     });
 
     joinSocketToRoom(socket, id, data || {});
@@ -163,7 +166,7 @@ io.on('connection', socket => {
     if (!id) return;
     if (!rooms.has(id)) {
       const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
-      rooms.set(id, { players: {}, levelId, worldEvents: [] });
+      rooms.set(id, { players: {}, levelId, worldEvents: [], teamStats: { levels: 0, guardians: 0, revives: 0, name: 'Adventure Duo' }, completedLevels: new Set() });
     }
     const room = rooms.get(id);
     if (room.players[socket.id]) return;
@@ -217,6 +220,21 @@ io.on('connection', socket => {
     const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'revive', 'emote', 'teamPower', 'bossHit', 'zipline']);
     if (!allowedTypes.has(evt.type)) return;
 
+    if (evt.type === 'levelComplete') {
+      const levelId = Math.round(clamp(evt.levelId, 1, 50, room.levelId));
+      if (!room.completedLevels.has(levelId)) {
+        room.completedLevels.add(levelId);
+        room.teamStats.levels += 1;
+        if (levelId % 10 === 0) room.teamStats.guardians += 1;
+        const names = getRoomPlayers(room).map(p => p.name).filter(Boolean);
+        room.teamStats.name = names.length ? names.join(' & ') : 'Adventure Duo';
+        coopLeaderboard.set(roomId, { ...room.teamStats, room: roomId, updatedAt: Date.now() });
+      }
+    } else if (evt.type === 'revive') {
+      room.teamStats.revives += 1;
+      const current = coopLeaderboard.get(roomId);
+      if (current) coopLeaderboard.set(roomId, { ...current, revives: room.teamStats.revives, updatedAt: Date.now() });
+    }
     const cleanEvt = {
       type: evt.type,
       id: typeof evt.id === 'string' ? evt.id.slice(0, 40) : undefined,
