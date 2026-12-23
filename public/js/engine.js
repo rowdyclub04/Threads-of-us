@@ -51,11 +51,11 @@ export class GameEngine {
       facing: 1,
       grounded: false,
       onLadder: false,
-      hp: 3, maxHp: 3,
+      hp: this.heroPerk === 'heart' ? 4 : 3, maxHp: this.heroPerk === 'heart' ? 4 : 3,
       hurtTimer: 0,
       coins: 0,
       stamina: 100,
-      airJumpsRemaining: 1,
+      airJumpsRemaining: this.heroPerk === 'air' ? 2 : 1,
       stars: 0,
       chestsOpened: 0,
       keysHeld: new Set(),
@@ -266,6 +266,9 @@ export class GameEngine {
     this.myCharacter = character || this.myCharacter;
     this.myOutfit = outfit || this.myOutfit;
     this.myName = playerName || this.myCharacter;
+    this.heroPerk = ({
+      Aria: 'heart', Rex: 'speed', Luna: 'air', Zane: 'stamina', Mia: 'coins', Kai: 'guard'
+    })[this.myCharacter] || 'none';
 
     this.collectedIds.clear();
     this.activatedSwitches.clear();
@@ -676,7 +679,7 @@ export class GameEngine {
       if (c && !c.collected) {
         c.collected = true;
         c.mesh.visible = false;
-        this.local.coins += 1;
+        this.local.coins += this.heroPerk === 'coins' ? 2 : 1;
         this._spawnBurst(c.mesh.position, 0xffd34f, 8);
       }
     } else if (evt.type === 'collectStar') {
@@ -780,6 +783,7 @@ export class GameEngine {
       coins: this.local.coins,
       stamina: Math.round(this.local.stamina),
       airJumpReady: this.local.airJumpsRemaining > 0,
+      heroPerk: this.heroPerk,
       stars: this.local.stars,
       chests: this.local.chestsOpened,
       keys: this.local.keysHeld.size,
@@ -929,8 +933,11 @@ export class GameEngine {
     // 5. Horizontal input
     const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     const sprinting = this.input.run && moveDir !== 0 && p.stamina > 0;
-    p.stamina = Math.max(0, Math.min(100, p.stamina + (sprinting ? -34 : 22) * dt));
-    const speed = w.moveSpeed * (sprinting ? 1.48 : 1.0);
+    const staminaDrain = this.heroPerk === 'stamina' ? 25 : 34;
+    const staminaRegen = this.heroPerk === 'stamina' ? 30 : 22;
+    p.stamina = Math.max(0, Math.min(100, p.stamina + (sprinting ? -staminaDrain : staminaRegen) * dt));
+    const heroSpeed = this.heroPerk === 'speed' ? 1.1 : 1;
+    const speed = w.moveSpeed * heroSpeed * (sprinting ? 1.48 : 1.0);
     p.vx = moveDir * speed;
     if (moveDir !== 0) p.facing = moveDir;
 
