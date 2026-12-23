@@ -375,7 +375,11 @@ const ACHIEVEMENTS = [
   { id:'thread-legend', icon:'👑', title:'Thread Legend', desc:'Complete the Final Kingdom Castle.', target:1, value:() => save.completedLevels[50] ? 1 : 0 },
   { id:'duo-debut', icon:'🤝', title:'Better Together', desc:'Complete 5 levels online with a partner.', target:5, value:() => save.coopLevels || 0 },
   { id:'lifeline', icon:'💚', title:'Lifeline', desc:'Revive your partner 3 times.', target:3, value:() => save.coopRevives || 0 },
-  { id:'guardian-duo', icon:'🐉', title:'Guardian Duo', desc:'Defeat 5 world guardians in co-op.', target:5, value:() => save.coopGuardians || 0 }
+  { id:'guardian-duo', icon:'🐉', title:'Guardian Duo', desc:'Defeat 5 world guardians in co-op.', target:5, value:() => save.coopGuardians || 0 },
+  { id:'trailblazer-25', icon:'🧗', title:'Trailblazer', desc:'Complete 25 different adventure levels.', target:25, value:() => Object.keys(save.completedLevels).length },
+  { id:'golden-thread', icon:'🧵', title:'Golden Thread', desc:'Complete all 50 levels and unite every world.', target:50, value:() => Object.keys(save.completedLevels).length >= 50 ? 50 : 0 },
+  { id:'star-champion', icon:'🌟', title:'Star Champion', desc:'Earn 30 stars across your adventures.', target:30, value:() => save.totalStars || 0 },
+  { id:'master-treasure', icon:'💰', title:'Master Treasure Hunter', desc:'Open 25 treasure chests.', target:25, value:() => save.totalChests || 0 }
 ];
 
 function renderAchievements() {
