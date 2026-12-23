@@ -55,6 +55,7 @@ export class GameEngine {
       hurtTimer: 0,
       coins: 0,
       stamina: 100,
+      airJumpsRemaining: 1,
       stars: 0,
       chestsOpened: 0,
       keysHeld: new Set(),
@@ -284,6 +285,8 @@ export class GameEngine {
       hp: 3, maxHp: 3,
       hurtTimer: 0,
       coins: 0,
+      stamina: 100,
+      airJumpsRemaining: 1,
       stars: 0,
       chestsOpened: 0,
       keysHeld: new Set(),
@@ -776,6 +779,7 @@ export class GameEngine {
       maxHp: this.local.maxHp,
       coins: this.local.coins,
       stamina: Math.round(this.local.stamina),
+      airJumpReady: this.local.airJumpsRemaining > 0,
       stars: this.local.stars,
       chests: this.local.chestsOpened,
       keys: this.local.keysHeld.size,
@@ -940,14 +944,16 @@ export class GameEngine {
       p.grounded = false;
     } else {
       // Jump with coyote time & buffer
-      if (this.jumpBufferTimer > 0 && (p.grounded || this.coyoteTimer > 0)) {
-        p.vy = w.jumpVel;
+      if (this.jumpBufferTimer > 0 && (p.grounded || this.coyoteTimer > 0 || p.airJumpsRemaining > 0)) {
+        const isAirJump = !p.grounded && this.coyoteTimer <= 0;
+        if (isAirJump) p.airJumpsRemaining -= 1;
+        p.vy = isAirJump ? w.jumpVel * 0.92 : w.jumpVel;
         p.grounded = false;
         this.coyoteTimer = 0;
         this.jumpBufferTimer = 0;
-        this.localRig?.triggerSquash(1.24);
+        this.localRig?.triggerSquash(isAirJump ? 0.88 : 1.24);
         this.audio.playJump();
-        this._spawnBurst(new THREE.Vector3(p.x, p.y + 0.1, 0), 0xffffff, 5);
+        this._spawnBurst(new THREE.Vector3(p.x, p.y + 0.1, 0), isAirJump ? 0x8ceaff : 0xffffff, isAirJump ? 10 : 5);
       }
       // Gravity (gentler underwater!)
       p.vy -= w.gravity * dt;
@@ -1024,6 +1030,9 @@ export class GameEngine {
         }
       }
     }
+
+    // Landing restores the mid-air jump for the next leap.
+    if (p.grounded) p.airJumpsRemaining = 1;
 
     // 9. Fall out of bounds -> hurt & return to checkpoint
     if (p.y < lvl.killY) {
