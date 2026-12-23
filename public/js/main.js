@@ -700,6 +700,13 @@ window.addEventListener('blur', () => {
   engine.setInput('run', false);
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && engine.mode === 'playing') {
+    pauseGame();
+    showToast('Adventure paused while this tab was hidden.', 3200);
+  }
+});
+
 function bindTouchHold(id, inputKey) {
   const btn = $(id);
   const start = e => { e.preventDefault(); audio.unlock(); engine.setInput(inputKey, true); };
