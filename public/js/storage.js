@@ -92,10 +92,10 @@ export function recordLevelComplete(save, levelId, { coins, stars, maxStars, che
   save.totalCoins += Math.max(0, coins);
   save.totalStars += Math.max(0, starGain);
   save.totalChests += Math.max(0, chests || 0);
-  if (levelId >= save.unlockedLevel && levelId < 20) {
+  if (levelId >= save.unlockedLevel && levelId < 50) {
     save.unlockedLevel = levelId + 1;
   }
-  save.lastPlayedLevel = Math.min(20, levelId + 1);
+  save.lastPlayedLevel = Math.min(50, levelId + 1);
   return persistSave(save);
 }
 
