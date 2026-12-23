@@ -103,7 +103,7 @@ export class GameEngine {
     this.starObjs = [];
     this.heartObjs = [];
     this.checkpointObjs = [];
-    this.goalPortal = null;
+    this.bossObj = null; this.ziplineObj = null; this.ziplineTimer = 0; this.goalPortal = null;
     this.waterMeshes = [];
 
     // Shared co-op state tracking
@@ -191,6 +191,7 @@ export class GameEngine {
     this.starObjs = [];
     this.heartObjs = [];
     this.checkpointObjs = [];
+    this.bossObj = null; this.ziplineObj = null; this.ziplineTimer = 0;
     this.waterMeshes = [];
     this.bursts = [];
     this.goalPortal = null;
@@ -604,6 +605,17 @@ export class GameEngine {
       this.checkpointObjs.push({ data: cp, grp, flagMat, active: false });
     }
 
+    // World guardians at the end of each world (levels 10, 20, 30, 40 and 50).
+    if (lvl.id % 10 === 0) {
+      const g = new THREE.Group(); const mat = new THREE.MeshStandardMaterial({color:[0x6e49a8,0x4c87b9,0x269c9a,0xc16b8c,0x8b3d65][lvl.id/10-1],roughness:0.4,emissive:0x21102e});
+      const body = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35,1),mat); body.position.y=1.4; g.add(body);
+      const eyeMat=new THREE.MeshBasicMaterial({color:0xffe68a}); for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),eyeMat);eye.position.set(side*0.48,1.7,1.08);g.add(eye);}
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,0.09,8,28),new THREE.MeshBasicMaterial({color:0xffd34f}));ring.rotation.x=Math.PI/2;ring.position.y=0.3;g.add(ring);
+      g.position.set(lvl.goal.x-5.2,lvl.goal.y,0);this.scene.add(g);this.bossObj={group:g,body,hp:4,maxHp:4,defeated:false,hitCooldown:0,x:lvl.goal.x-5.2,y:lvl.goal.y+1.4};
+    }
+    // Optional zipline shortcut in every level.
+    const zx=lvl.spawn.x+Math.min(12,Math.max(7,(lvl.goal.x-lvl.spawn.x)*0.28)), ze=Math.min(lvl.goal.x-5,zx+8.5);
+    if(ze>zx+4){const cable=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,ze-zx,8),new THREE.MeshStandardMaterial({color:0xffd34f,metalness:0.65}));cable.rotation.z=Math.PI/2;cable.position.set((zx+ze)/2,lvl.spawn.y+5.2,-0.7);this.scene.add(cable);this.ziplineObj={start:zx,end:ze,y:lvl.spawn.y+5.2,active:false};}
     // Goal Portal or Final Kingdom Castle!
     if (lvl.goal.isFinalCastle) {
       this.goalPortal = buildCastle(lvl.goal.x + 2.5, lvl.goal.y, -4.5, 0.95, true);
@@ -728,6 +740,9 @@ export class GameEngine {
     } else if (evt.type === 'teamPower') {
       this.teamBoostTimer = Math.max(this.teamBoostTimer, 5);
       this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x8ceaff, 18);
+    } else if (evt.type === 'bossHit') {
+      if(this.bossObj&&!this.bossObj.defeated){this.bossObj.hp=Math.max(0,this.bossObj.hp-1);if(this.bossObj.hp===0){this.bossObj.defeated=true;this.bossObj.group.visible=false;this.cb.onNotice?.('World Guardian defeated!');}}
+    } else if (evt.type === 'zipline') { if(this.ziplineObj)this.ziplineObj.active=true;
     } else if (evt.type === 'levelComplete') {
       if (this.mode === 'playing') this._triggerVictory();
     }
@@ -914,11 +929,15 @@ export class GameEngine {
     const w = this.world;
 
     this.elapsedLevelTime += dt;
+    if(this.bossObj&&!this.bossObj.defeated){this.bossObj.body.rotation.y+=dt*0.7;this.bossObj.group.position.y=this.bossObj.y-1.4+Math.sin(elapsed*2.2)*0.22;}
+    if(this.ziplineObj&&this.input.interactPressed&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<1.6&&p.y<this.ziplineObj.y-1){this.ziplineObj.active=true;this.ziplineTimer=1.15;this.ziplineStart=p.x;this.cb.onWorldEvent?.({type:'zipline'});this.cb.onNotice?.('Zipline! Hold tight!');}
+    if(this.ziplineObj?.active&&this.ziplineTimer>0){this.ziplineTimer=Math.max(0,this.ziplineTimer-dt);const t=1-this.ziplineTimer/1.15;p.x=THREE.MathUtils.lerp(this.ziplineStart,this.ziplineObj.end,t);p.y=THREE.MathUtils.lerp(p.y,this.ziplineObj.y-1,Math.min(1,dt*8));p.vx=0;p.vy=0;if(this.ziplineTimer===0){this.ziplineObj.active=false;p.vy=2;}}
     if (this.teamBoostTimer > 0) this.teamBoostTimer = Math.max(0, this.teamBoostTimer - dt);
     if (this.downed) {
       this.downedTimer -= dt; this.activePrompt = 'PARTNER DOWN! Your partner can revive you nearby.';
       this.localRig?.update(dt, { action: 'fall', facing: p.facing, hurtTimer: 0 });
       if (this.downedTimer <= 0) { this.downed = false; this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); }
+      this.cb.onMoveBroadcast?.({x:Number(p.x.toFixed(2)),y:Number(p.y.toFixed(2)),facing:p.facing,action:'fall',vy:0,downed:true});
       this.cb.onHudUpdate?.(this.getHudSnapshot()); return;
     }
     if (p.hurtTimer > 0) p.hurtTimer = Math.max(0, p.hurtTimer - dt);
@@ -1104,8 +1123,10 @@ export class GameEngine {
       }
     }
 
-    // 11. Partner rescue and linked team ability use the existing ACTION button.
+    // 11. Partner rescue, boss strikes and zipline use existing ACTION.
     this.activePrompt = '';
+    if(this.bossObj&&!this.bossObj.defeated&&Math.hypot(p.x-this.bossObj.x,p.y-this.bossObj.y)<3.2){this.activePrompt=`WORLD GUARDIAN ${this.bossObj.hp}/${this.bossObj.maxHp} — ACTION to strike`;if(this.input.interactPressed&&this.bossObj.hitCooldown<=0){this.bossObj.hp=Math.max(0,this.bossObj.hp-1);this.bossObj.hitCooldown=0.7;this._spawnBurst(new THREE.Vector3(this.bossObj.x,this.bossObj.y,0),0xffd34f,16);this.cb.onWorldEvent?.({type:'bossHit'});if(this.bossObj.hp===0){this.bossObj.defeated=true;this.bossObj.group.visible=false;this.cb.onNotice?.('World Guardian defeated!');}}}
+    if(this.ziplineObj&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<2)this.activePrompt='Press ACTION to ride the zipline';
     if (this.hasPartner && this.remoteState.downed && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 2.35) {
       this.cb.onWorldEvent?.({ type: 'revive' }); this.remoteState.downed = false; p.interactTimer = 0.7; this.activePrompt = 'Partner rescued!';
     } else if (this.hasPartner && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 3.4) {
@@ -1258,7 +1279,9 @@ export class GameEngine {
     // 14. Goal portal check
     if (this.goalBeacon) this.goalBeacon.rotation.z += dt * 1.1;
     if (Math.hypot(p.x - lvl.goal.x, p.y - lvl.goal.y) < 2.25) {
-      this._triggerVictory();
+      if(this.bossObj&&!this.bossObj.defeated)this.activePrompt=`Defeat the World Guardian first (${this.bossObj.hp} energy left)!`;
+      else if(this.isMultiplayer&&this.hasPartner&&Math.hypot(this.remoteState.x-p.x,this.remoteState.y-p.y)>14)this.activePrompt='Wait for your partner to reach the portal!';
+      else this._triggerVictory();
       this.cb.onWorldEvent?.({ type: 'levelComplete', levelId: lvl.id });
     }
 
