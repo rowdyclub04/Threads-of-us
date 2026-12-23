@@ -738,3 +738,23 @@ input::placeholder {
 .mp-character-picks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
 .mp-character-picks .btn { min-width:92px; }
 @media (max-width:700px) { .char-grid { grid-template-columns:1fr; } .char-preview-box { height:260px; } .char-cards { max-height:320px; } }
+
+
+/* Compact in-game camera selector */
+.camera-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 7px 9px;
+}
+.camera-toggle span {
+  font-size: 10px;
+  font-weight: 900;
+}
+@media (max-width: 640px) {
+  .camera-toggle { padding: 6px 7px; font-size: 10px; }
+  .camera-toggle span { font-size: 9px; }
+}
