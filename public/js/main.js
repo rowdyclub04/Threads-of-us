@@ -86,6 +86,8 @@ const mp = new MultiplayerClient({
   },
   onWorldEvent(evt) {
     engine.applyWorldEvent(evt);
+    if (evt?.type === 'downed') showToast('Your partner is down! Get close and press ACTION to revive.', 4200);
+    if (evt?.type === 'revive') showToast('💚 Partner rescue successful!', 2600);
   },
   onLevelSync(data) {
     if (data?.levelId) {
@@ -127,6 +129,7 @@ const engine = new GameEngine({
     onHudUpdate(snap) {
       updateHud(snap);
     },
+    onNotice(message) { showToast(message, 3000); },
     onMoveBroadcast(payload) {
       if (mp.isInRoom()) mp.sendMove(payload);
     },
@@ -159,6 +162,8 @@ function updateHud(snap) {
   $('hud-level-badge').textContent = `Lv ${snap.levelId}`;
   $('hud-progress').style.width = `${snap.progress}%`;
   $('hud-pct').textContent = `${snap.progress}%`;
+  if (snap.downed) $('hud-partner-status').textContent = `🆘 DOWN — ${snap.reviveSeconds}s to rescue`;
+  else if (snap.teamBoost) $('hud-partner-status').textContent = '✨ TEAM BOOST ACTIVE';
 
   const hasKey = snap.keys > 0;
   $('hud-key-pill').style.display = hasKey ? 'inline-flex' : 'none';
@@ -598,6 +603,8 @@ const pauseGame = () => {
   }
 };
 $('btn-hud-pause').onclick = pauseGame;
+$('btn-emote-wave').onclick = () => { audio.playClick(); engine.performEmote('wave'); showToast('👋 Hello, partner!', 1400); };
+$('btn-emote-heart').onclick = () => { audio.playClick(); engine.performEmote('heart'); showToast('💗 Sending love!', 1400); };
 $('btn-resume').onclick = () => { audio.playClick(); engine.resume(); showScreen('playing'); };
 $('btn-restart').onclick = () => { audio.playClick(); startGame(currentLevelId, mp.isInRoom()); };
 $('btn-pause-settings').onclick = () => { audio.playClick(); openSettings('pause'); };
