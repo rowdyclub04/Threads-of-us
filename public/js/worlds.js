@@ -448,7 +448,7 @@ function addRealisticTransitDistrict(scene, world, maxX) {
   return movingTrains;
 }
 
-export function populateWorldScenery(scene, world, maxX) {
+export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}) {
   const animated = { trees: [], clouds: [], waterfalls: [], castles: [], trains: [] };
 
   // Sky dome
@@ -469,7 +469,7 @@ export function populateWorldScenery(scene, world, maxX) {
 
   // Stars in Sky / Final Kingdom night-dusk
   if (world.id === 5 || world.id === 4) {
-    const starCount = world.id === 5 ? 280 : 90;
+    const starCount = mobile ? (world.id === 5 ? 110 : 45) : (world.id === 5 ? 280 : 90);
     const sPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       sPos[i * 3] = Math.random() * (maxX + 120) - 50;
@@ -482,9 +482,10 @@ export function populateWorldScenery(scene, world, maxX) {
   }
 
   // Distant layered mountains
-  const mtCount = Math.ceil((maxX + 80) / 14);
+  const mountainSpacing = mobile ? 19 : 14;
+  const mtCount = Math.ceil((maxX + 80) / mountainSpacing);
   for (let i = 0; i < mtCount; i++) {
-    const mx = i * 14 - 30;
+    const mx = i * mountainSpacing - 30;
     const h = 10 + (i % 4) * 5;
     const mtColor = world.id === 1 ? 0x5c9b86 :
       world.id === 2 ? 0x6f89ab :
@@ -508,7 +509,7 @@ export function populateWorldScenery(scene, world, maxX) {
   }
 
   // Biome foreground/midground props
-  for (let x = -18; x < maxX + 18; x += 6.5) {
+  for (let x = -18; x < maxX + 18; x += mobile ? 9.5 : 6.5) {
     const zBack = -7.5 - Math.abs(Math.sin(x)) * 5.5;
     if (world.id === 1) {
       const t = buildForestTree(x, -1.2, zBack, Math.floor(Math.abs(x)));
