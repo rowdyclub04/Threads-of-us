@@ -292,13 +292,10 @@ function buildFallbackCharacter(name, outfitId) {
 }
 
 function applyOutfitMaterials(model, characterName, outfitId) {
-  // The classic look is the original approved GLB appearance. Never recolor or
-  // otherwise alter its authored materials; optional outfits are separate.
-  if (!outfitId || outfitId === 'classic') return;
   const palette = OUTFIT_PALETTES[outfitId];
   const isShizuka = characterName === 'Shizuka';
-  const sigTop = new THREE.Color(CHARACTER_INFO[characterName]?.primaryColor || '#3a8cff').getHex();
-  const sigTop2 = new THREE.Color(CHARACTER_INFO[characterName]?.secondaryColor || '#ffe073').getHex();
+  const sigTop = isShizuka ? 0xff70b8 : 0x2f88ff;
+  const sigTop2 = isShizuka ? 0xffe4f3 : 0xffe066;
   const sigBottom = isShizuka ? 0xff9bd2 : 0x274d8f;
 
   model.traverse(obj => {
