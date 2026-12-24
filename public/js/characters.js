@@ -117,105 +117,134 @@ function buildAccessory(outfitId) {
 }
 
 function buildFallbackCharacter(name, outfitId) {
-  // Build a complete, original low-poly 3D adventurer directly from Three.js geometry.
+  // Original, proportion-focused stylized human adventurers. The smaller head,
+  // shaped torso, separated waist/legs, hands and layered clothing avoid the toy silhouette.
   const info = CHARACTER_INFO[name] || CHARACTER_INFO.Aria;
   const g = new THREE.Group();
-  const mat = (color, roughness=0.68, metalness=0) => new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const skin = mat(0xffd2b4), skinShadow = mat(0xe7a98d);
-  const hair = mat(info.hairColor || '#30243a',0.48);
+  const mat = (color, roughness=0.72, metalness=0) =>
+    new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const skin = mat(0xf0c6a9), skinLight = mat(0xffd9c2), skinShade = mat(0xc98f78);
+  const hair = mat(info.hairColor || '#30243a', 0.58);
   const cloth = mat(OUTFIT_PALETTES[outfitId]?.top ?? info.primaryColor);
   const trim = mat(OUTFIT_PALETTES[outfitId]?.top2 ?? info.secondaryColor);
-  const dark = mat(0x30283b), shoe = mat(info.accentColor,0.42);
-  const white = mat(0xfffaf7), iris = mat(name==='Luna'?0x8b55e8:name==='Zane'?0x48c9ef:0x493b58);
-  const mesh=(geo,material,parent=g,pos=[0,0,0],scale=null)=>{
-    const o=new THREE.Mesh(geo,material); o.position.set(...pos); if(scale)o.scale.set(...scale);
-    o.castShadow=true; o.receiveShadow=true; parent.add(o); return o;
+  const pants = mat(name === 'Mia' || name === 'Aria' || name === 'Luna' ? 0x343044 : 0x293448);
+  const shoe = mat(info.accentColor, 0.5);
+  const sole = mat(0x292631, 0.82);
+  const white = mat(0xfff7f1), iris = mat(
+    name === 'Luna' ? 0x8061b8 : name === 'Zane' ? 0x4aa6c5 : name === 'Mia' ? 0x79533d : 0x51404a
+  );
+  const dark = mat(0x302a35);
+  const mesh = (geo, material, parent=g, pos=[0,0,0], scale=null) => {
+    const o = new THREE.Mesh(geo, material);
+    o.position.set(...pos);
+    if (scale) o.scale.set(...scale);
+    o.castShadow = true; o.receiveShadow = true; parent.add(o);
+    return o;
   };
-  const sphere=(material,parent,pos,scale)=>mesh(new THREE.SphereGeometry(1,20,16),material,parent,pos,scale);
-  const capsule=(material,parent,pos,r=0.12,len=0.3)=>mesh(new THREE.CapsuleGeometry(r,len,6,12),material,parent,pos);
-  // Silhouette and layered outfit
-  const body=sphere(cloth,g,[0,0.88,0],[0.34,0.43,0.23]);
-  const chest=sphere(trim,g,[0,1.02,0.195],[0.23,0.19,0.045]);
-  const belt=mesh(new THREE.TorusGeometry(0.27,0.035,8,24),dark,g,[0,0.66,0]); belt.rotation.x=Math.PI/2;
-  const head=sphere(skin,g,[0,1.58,0.015],[0.34,0.39,0.29]);
-  // Ears, cheeks, nose and expressive eyes
-  sphere(skin,g,[-0.335,1.57,0],[0.07,0.095,0.07]); sphere(skin,g,[0.335,1.57,0],[0.07,0.095,0.07]);
-  sphere(mat(0xf3a5a0),g,[-0.19,1.47,0.252],[0.075,0.045,0.025]); sphere(mat(0xf3a5a0),g,[0.19,1.47,0.252],[0.075,0.045,0.025]);
-  sphere(skinShadow,g,[0,1.55,0.296],[0.045,0.055,0.045]);
-  for(const x of [-0.12,0.12]){
-    sphere(white,g,[x,1.64,0.257],[0.075,0.105,0.045]);
-    sphere(iris,g,[x+0.012,1.635,0.296],[0.039,0.065,0.022]);
-    sphere(dark,g,[x+0.016,1.635,0.315],[0.019,0.042,0.012]);
-    sphere(white,g,[x+0.027,1.67,0.326],[0.012,0.018,0.008]);
-    const brow=mesh(new THREE.BoxGeometry(0.105,0.025,0.025),hair,g,[x,1.77,0.255]); brow.rotation.z=x<0?0.12:-0.12;
+  const sphere = (material,parent,pos,scale) =>
+    mesh(new THREE.SphereGeometry(1,28,20),material,parent,pos,scale);
+  const capsule = (material,parent,pos,r=0.09,len=0.3) =>
+    mesh(new THREE.CapsuleGeometry(r,len,8,16),material,parent,pos);
+
+  // Human-like silhouette: narrow head, neck, shoulders, waist, hips and longer legs.
+  sphere(skin,g,[0,1.64,0],[0.105,0.13,0.105]);
+  const torso = capsule(cloth,g,[0,1.22,0],0.205,0.34);
+  torso.scale.set(1.04,1.0,0.78);
+  sphere(cloth,g,[0,1.40,0],[0.235,0.16,0.17]);
+  sphere(cloth,g,[0,0.96,0],[0.19,0.16,0.135]);
+  // Jacket seams, collar and a subtle waist belt.
+  sphere(trim,g,[0,1.43,0.145],[0.105,0.105,0.025]);
+  const placket = mesh(new THREE.BoxGeometry(0.018,0.39,0.012),trim,g,[0,1.2,0.163]);
+  for (const y of [1.12,1.23,1.34]) sphere(trim,g,[0.035,y,0.174],[0.012,0.012,0.008]);
+  const belt = mesh(new THREE.TorusGeometry(0.17,0.018,8,32),dark,g,[0,0.91,0]);
+  belt.rotation.x=Math.PI/2;
+
+  // Natural-sized head and facial features, all placed on the front (+Z).
+  sphere(skin,g,[0,1.82,0],[0.225,0.285,0.205]);
+  for (const side of [-1,1]) {
+    sphere(skin,g,[side*0.222,1.81,0],[0.047,0.075,0.045]);
+    sphere(skinShade,g,[side*0.236,1.81,0.016],[0.012,0.035,0.018]);
+    sphere(skinLight,g,[side*0.095,1.72,0.177],[0.055,0.025,0.018]);
+    // Soft eyelids, compact eyes, irises and catchlights.
+    sphere(skinShade,g,[side*0.082,1.875,0.176],[0.064,0.074,0.026]);
+    sphere(white,g,[side*0.082,1.879,0.194],[0.052,0.061,0.025]);
+    sphere(iris,g,[side*0.077,1.876,0.216],[0.027,0.039,0.014]);
+    sphere(dark,g,[side*0.077,1.876,0.227],[0.014,0.026,0.009]);
+    sphere(white,g,[side*0.067,1.895,0.235],[0.008,0.011,0.006]);
+    const brow=mesh(new THREE.CapsuleGeometry(0.012,0.065,4,8),hair,g,[side*0.082,1.966,0.181]);
+    brow.rotation.z=side*0.12;
   }
-  // Smile curve
-  const smile=mesh(new THREE.TorusGeometry(0.075,0.012,6,16,Math.PI),skinShadow,g,[0,1.43,0.275]); smile.rotation.z=Math.PI;
-  // Hair silhouette and character-specific styling
-  sphere(hair,g,[0,1.87,-0.015],[0.355,0.19,0.30]);
-  const tuft=(x,y,z,sx,sy,sz,rot=0)=>{const t=mesh(new THREE.ConeGeometry(0.12,0.27,7),hair,g,[x,y,z],[sx,sy,sz]);t.rotation.z=rot;return t;};
-  if(name==='Nobita'){
-    // Original blue-scout hero: swept dark hair, bright collar, yellow neckerchief and utility pocket.
-    for(let i=0;i<6;i++)tuft(-0.27+i*0.105,1.99+(i%3)*0.045,0.035,0.72,1.18,0.82,(i-2.5)*0.16);
-    const collar=mesh(new THREE.ConeGeometry(0.13,0.22,5),mat(0xffdf69),g,[0,1.28,0.17]); collar.rotation.x=Math.PI;
-    const scarf=mesh(new THREE.TorusGeometry(0.205,0.045,8,22),mat(0xffd34f),g,[0,1.28,0]); scarf.rotation.x=Math.PI/2;
-    const pocket=mesh(new THREE.BoxGeometry(0.13,0.14,0.035),mat(0xffe58a),g,[0.2,0.91,0.218]);
-    const shorts=mesh(new THREE.CylinderGeometry(0.29,0.3,0.23,16),mat(0x244b8e),g,[0,0.52,0]);
-    shorts.scale.z=0.78;
-  } else if(name==='Shizuka'){
-    // Original pink adventurer: twin side ponytails, pearl hairband and layered skirt.
-    for(const side of [-1,1]){
-      sphere(hair,g,[side*0.31,1.58,-0.02],[0.12,0.3,0.14]);
-      const tie=sphere(mat(0xff8fc7),g,[side*0.34,1.82,0.02],[0.095,0.075,0.08]);
-      tie.rotation.z=side*0.25;
-      sphere(mat(0xffd5e7),g,[side*0.34,1.82,0.085],[0.035,0.035,0.025]);
-    }
-    const fringe=mesh(new THREE.SphereGeometry(1,16,12),hair,g,[0,1.84,0.22],[0.29,0.13,0.12]);
-    const headband=mesh(new THREE.TorusGeometry(0.29,0.025,8,24,Math.PI),mat(0xffd8eb),g,[0,1.78,0.02]);
-    headband.rotation.x=Math.PI/2;
-    const skirt=mesh(new THREE.ConeGeometry(0.42,0.46,18),cloth,g,[0,0.67,0]);
-    skirt.scale.z=0.78;
-    const hem=mesh(new THREE.TorusGeometry(0.34,0.025,8,24),trim,g,[0,0.45,0]); hem.rotation.x=Math.PI/2;
-    const bow=sphere(mat(0xff8fc7),g,[0,1.27,-0.2],[0.14,0.09,0.07]);
-  } else if(name==='Aria'){
-    for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2; sphere(hair,g,[Math.cos(a)*0.29,1.75+Math.sin(a)*0.09,Math.sin(a)*0.2],[0.11,0.19,0.12]);}
-    const bow=sphere(mat(0xff78b8),g,[0.27,2.02,0.05],[0.16,0.09,0.07]); bow.rotation.z=-0.25;
-    sphere(mat(0xffd5e7),g,[0.27,2.02,0.11],[0.045,0.045,0.025]);
-  } else if(name==='Rex'){
-    for(let i=0;i<5;i++)tuft(-0.22+i*0.11,2.02+(i%2)*0.05,0.03,0.8,1.25,0.85,(i-2)*0.18);
-    const scarf=mesh(new THREE.TorusGeometry(0.22,0.055,8,20),mat(0xffb044),g,[0,1.31,0]);scarf.rotation.x=Math.PI/2;
-    const cape=mesh(new THREE.ConeGeometry(0.34,0.78,4),mat(0xb93235),g,[0,0.88,-0.25]);cape.rotation.x=-0.18;
-  } else if(name==='Luna'){
-    for(let i=0;i<2;i++)sphere(hair,g,[i?0.29:-0.29,1.55,-0.02],[0.13,0.38,0.15]);
-    const hat=mesh(new THREE.ConeGeometry(0.32,0.48,7),mat(0x5834a0),g,[0,2.08,0]);hat.rotation.z=-0.08;
-    const brim=mesh(new THREE.TorusGeometry(0.31,0.045,8,24),mat(0xe7c8ff),g,[0,1.91,0]);brim.rotation.x=Math.PI/2;
-    sphere(mat(0xffdf75,0.3,0.3),g,[0.19,2.18,0.12],[0.065,0.065,0.04]);
-  } else if(name==='Zane'){
-    for(let i=0;i<4;i++)tuft(-0.2+i*0.13,2.0+(i%2)*0.04,0.04,0.72,1.1,0.8,(i-1)*0.15);
-    const visor=mesh(new THREE.BoxGeometry(0.52,0.09,0.08),mat(0x83eaff,0.25,0.45),g,[0,1.68,0.29]);
-    sphere(mat(0xd9faff),g,[0,1.27,0.26],[0.12,0.12,0.05]);
-  } else if(name==='Mia'){
-    sphere(hair,g,[-0.3,1.58,-0.02],[0.13,0.39,0.16]);sphere(hair,g,[0.3,1.58,-0.02],[0.13,0.39,0.16]);
-    const hat=mesh(new THREE.CylinderGeometry(0.28,0.32,0.12,16),mat(0x9a642f),g,[0,1.99,0]);
-    const crown=mesh(new THREE.ConeGeometry(0.19,0.23,12),mat(0xc88a42),g,[0,2.13,0]);
-    const satchel=mesh(new THREE.BoxGeometry(0.22,0.25,0.12),mat(0x80502b),g,[0.29,0.82,0.03]);satchel.rotation.z=-0.2;
-  } else if(name==='Kai'){
-    for(let i=0;i<5;i++)tuft(-0.24+i*0.12,2.0+(i%2)*0.05,0.03,0.75,1.1,0.8,(i-2)*0.16);
-    const hood=sphere(mat(0x27583b),g,[0,1.85,-0.14],[0.4,0.32,0.25]);
-    const leaf=mesh(new THREE.ConeGeometry(0.13,0.35,5),mat(0x6bc879),g,[0.25,2.02,0.02]);leaf.rotation.z=-0.6;
-    const cape=mesh(new THREE.ConeGeometry(0.37,0.8,5),mat(0x276b49),g,[0,0.9,-0.26]);cape.rotation.x=-0.15;
+  // Nose bridge and tip give the face a real profile instead of a flat cartoon mask.
+  sphere(skinLight,g,[0,1.79,0.202],[0.026,0.055,0.035]);
+  sphere(skin,g,[0,1.755,0.224],[0.035,0.027,0.034]);
+  // Small curved smile.
+  const smile=mesh(new THREE.TorusGeometry(0.043,0.006,6,20,Math.PI),skinShade,g,[0,1.685,0.194]);
+  smile.rotation.z=Math.PI;
+
+  // Hair cap plus individually shaped locks; character-specific silhouettes.
+  sphere(hair,g,[0,2.015,-0.018],[0.232,0.145,0.21]);
+  const lock=(x,y,z,sx,sy,sz,rot=0)=>{
+    const o=sphere(hair,g,[x,y,z],[sx,sy,sz]); o.rotation.z=rot; return o;
+  };
+  if (name==='Aria') {
+    lock(-0.12,2.01,0.14,0.12,0.10,0.09); lock(0,2.035,0.16,0.13,0.10,0.09);
+    lock(0.12,2.01,0.14,0.12,0.10,0.09);
+    lock(0.20,1.94,-0.015,0.075,0.18,0.08);
+    const pony= new THREE.Group(); pony.position.set(0.13,2.10,-0.12); g.add(pony);
+    sphere(hair,pony,[0,0.09,-0.05],[0.12,0.16,0.12]);
+    sphere(mat(0xff78b8),g,[0.14,2.13,-0.12],[0.11,0.07,0.075]);
+    sphere(mat(0xffd5e7),g,[0.14,2.13,-0.045],[0.028,0.028,0.018]);
+  } else if (name==='Rex') {
+    for(let i=0;i<5;i++) { const t=mesh(new THREE.ConeGeometry(0.065,0.22,8),hair,g,[-0.16+i*0.08,2.12,0.04]); t.rotation.z=(i-2)*0.18; }
+    const scarf=mesh(new THREE.TorusGeometry(0.19,0.035,8,24),mat(0xffb044),g,[0,1.52,0]); scarf.rotation.x=Math.PI/2;
+    const tail=mesh(new THREE.ConeGeometry(0.18,0.56,8),mat(0xb93235),g,[0,1.12,-0.19]); tail.rotation.x=-0.18;
+  } else if (name==='Luna') {
+    lock(-0.19,1.83,-0.03,0.075,0.24,0.09); lock(0.19,1.83,-0.03,0.075,0.24,0.09);
+    const brim=mesh(new THREE.CylinderGeometry(0.30,0.30,0.035,32),mat(0x5834a0),g,[0,2.105,0]);
+    const hat=mesh(new THREE.ConeGeometry(0.19,0.36,24),mat(0x5834a0),g,[0,2.29,0]);
+    sphere(mat(0xffdf75,0.3,0.3),g,[0.16,2.24,0.12],[0.045,0.045,0.035]);
+  } else if (name==='Zane') {
+    for(let i=0;i<4;i++) { const t=mesh(new THREE.ConeGeometry(0.055,0.16,7),hair,g,[-0.13+i*0.085,2.12,0.035]); t.rotation.z=(i-1.5)*0.12; }
+    const visor=mesh(new THREE.BoxGeometry(0.34,0.045,0.045),mat(0x83eaff,0.25,0.35),g,[0,1.89,0.205]);
+    sphere(mat(0xd9faff),g,[0,1.52,0.16],[0.075,0.075,0.035]);
+  } else if (name==='Mia') {
+    lock(-0.21,1.80,-0.015,0.075,0.25,0.09); lock(0.21,1.80,-0.015,0.075,0.25,0.09);
+    mesh(new THREE.CylinderGeometry(0.23,0.25,0.075,24),mat(0x9a642f),g,[0,2.105,0]);
+    mesh(new THREE.CylinderGeometry(0.16,0.19,0.16,24),mat(0xc88a42),g,[0,2.20,0]);
+    const strap=mesh(new THREE.BoxGeometry(0.035,0.56,0.025),mat(0x80502b),g,[0.17,1.16,0.17]); strap.rotation.z=-0.32;
+    mesh(new THREE.BoxGeometry(0.16,0.19,0.09),mat(0x80502b),g,[0.23,0.98,0.10]);
+  } else if (name==='Kai') {
+    for(let i=0;i<5;i++) { const t=mesh(new THREE.ConeGeometry(0.06,0.18,7),hair,g,[-0.16+i*0.08,2.11,0.04]); t.rotation.z=(i-2)*0.14; }
+    sphere(mat(0x27583b),g,[0,1.99,-0.11],[0.27,0.22,0.16]);
+    const leaf=mesh(new THREE.ConeGeometry(0.075,0.22,7),mat(0x6bc879),g,[0.18,2.12,0.05]); leaf.rotation.z=-0.55;
+    const cape=mesh(new THREE.ConeGeometry(0.25,0.68,8),mat(0x276b49),g,[0,1.10,-0.19]); cape.rotation.x=-0.14;
   }
-  // Jointed arms and legs: these are animated by CharacterRig.update().
+
+  // Longer legs, shaped sleeves, palms and individual fingers. Arms/legs stay rigged.
   const limbs={};
-  for(const side of [-1,1]){
-    const arm=new THREE.Group();arm.position.set(side*0.31,1.13,0);g.add(arm);
-    capsule(skin,arm,[0,-0.13,0],0.09,0.2);
-    capsule(cloth,arm,[0,-0.32,0],0.105,0.19);
-    sphere(skin,arm,[0,-0.47,0.015],[0.09,0.09,0.09]);
-    const leg=new THREE.Group();leg.position.set(side*0.15,0.56,0);g.add(leg);
-    capsule(dark,leg,[0,-0.12,0],0.105,0.22);
-    mesh(new THREE.BoxGeometry(0.18,0.12,0.29),shoe,leg,[0,-0.29,0.07]);
-    limbs[side<0?'leftArm':'rightArm']=arm;limbs[side<0?'leftLeg':'rightLeg']=leg;
+  for (const side of [-1,1]) {
+    const arm=new THREE.Group(); arm.position.set(side*0.235,1.43,0); g.add(arm);
+    const upper=capsule(cloth,arm,[0,-0.16,0],0.075,0.22); upper.rotation.z=side*0.05;
+    capsule(skin,arm,[0,-0.34,0],0.061,0.16);
+    sphere(skin,arm,[0,-0.455,0.018],[0.065,0.075,0.055]);
+    for(let f=0;f<4;f++) {
+      const finger=capsule(skin,arm,[side*(f-1.5)*0.024,-0.51,0.035],0.012,0.045);
+      finger.rotation.z=side*(f-1.5)*0.08;
+    }
+    const leg=new THREE.Group(); leg.position.set(side*0.105,0.84,0); g.add(leg);
+    capsule(pants,leg,[0,-0.20,0],0.078,0.28);
+    sphere(pants,leg,[0,-0.37,0],[0.08,0.09,0.08]);
+    mesh(new THREE.BoxGeometry(0.15,0.085,0.27),shoe,leg,[0,-0.43,0.075]);
+    mesh(new THREE.BoxGeometry(0.155,0.025,0.275),sole,leg,[0,-0.474,0.075]);
+    limbs[side<0?'leftArm':'rightArm']=arm;
+    limbs[side<0?'leftLeg':'rightLeg']=leg;
+  }
+  // Signature outfit details that remain visible from the turntable.
+  if(name==='Aria') {
+    sphere(trim,g,[0,1.23,0.178],[0.07,0.07,0.025]);
+  }
+  if(name==='Rex') {
+    sphere(mat(0xffd15c),g,[0,1.23,0.18],[0.075,0.075,0.025]);
   }
   g.userData.animationRig=limbs;
   return g;
