@@ -1236,3 +1236,31 @@ input::placeholder {
   .touch-btn.jump { width: 50px; height: 50px; }
   .touch-btn.run { width: 42px; height: 42px; }
 }
+
+
+/* Clear primary navigation: Characters + Shop stay visible at every width. */
+.home-top-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.home-top-right { flex-direction:row; align-items:center; }
+.home-main-nav { display:flex; align-items:center; gap:8px; }
+.home-nav-btn { min-height:38px; padding:9px 13px; border:1px solid rgba(145,202,255,.55); background:rgba(49,117,177,.22); color:#e7f5ff; border-radius:12px; font-size:10px; font-weight:950; letter-spacing:.07em; white-space:nowrap; }
+.home-nav-btn.shop-nav-btn { border-color:rgba(255,145,202,.65); background:linear-gradient(110deg,rgba(193,62,135,.38),rgba(255,205,91,.16)); color:#ffe8f4; }
+.hero-creator-credit { margin-top:13px; color:rgba(239,220,244,.72); font-size:9px; letter-spacing:.15em; line-height:1.5; }
+.hero-creator-credit strong { color:#ffe0ef; font-weight:950; }
+#screen-home .home-feature-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:900px) {
+  #screen-home .home-feature-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #screen-home .home-feature:nth-child(n) { display:flex; }
+}
+@media(max-width:640px) {
+  #screen-home .home-top-bar { align-items:flex-start; flex-wrap:wrap; }
+  #screen-home .home-top-right { width:100%; justify-content:space-between; flex-wrap:wrap; flex-direction:row; align-items:center; }
+  #screen-home .home-main-nav { order:0; flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; }
+  #screen-home .home-nav-btn { min-height:44px; font-size:11px; }
+  #screen-home .home-top-right .stat-pills { order:1; }
+  #screen-home .home-top-right .stat-pills:last-child { order:2; }
+  #screen-home .home-feature-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #screen-home .home-feature:nth-child(n) { display:flex; }
+  #screen-home .home-feature strong { white-space:normal; }
+  #screen-home .home-feature small { white-space:normal; }
+  #screen-home .hero-creator-credit { text-align:center; font-size:9px; }
+}
