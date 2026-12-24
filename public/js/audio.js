@@ -48,7 +48,11 @@ export class AudioSystem {
 
   unlock() {
     if (this.unlocked && this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => this.ensureMusicStarted()).catch(() => {});
+      } else {
+        this.ensureMusicStarted();
+      }
       return;
     }
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -78,17 +82,21 @@ export class AudioSystem {
     this.noiseBuffer = buf;
 
     this.applySettings(this.settings);
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     this.unlocked = true;
 
-    // Start the home soundtrack and its gentle world ambience as soon as
-    // the player makes the first browser-approved interaction. Mobile browsers
-    // block autoplay, so unlock() is called from the first real tap/click.
-    if (this.musicTimer === null) {
-      this.currentWorld = this.currentWorld || 1;
-      this.startAmbience(this.currentWorld);
-      this.startMusicLoop(this.currentWorld);
-    }
+    // Browsers require a user gesture before audio can play. Wait until the
+    // AudioContext is actually running before starting the HOME soundtrack.
+    const start = () => this.ensureMusicStarted();
+    if (this.ctx.state === 'suspended') this.ctx.resume().then(start).catch(() => {});
+    else start();
+  }
+
+  ensureMusicStarted() {
+    if (!this.ctx || this.ctx.state !== 'running' || this.musicTimer !== null) return;
+    this.currentWorld = this.currentWorld || 1;
+    this.stepIndex = 0;
+    this.startAmbience(this.currentWorld);
+    this.startMusicLoop(this.currentWorld);
   }
 
   setWorldTheme(worldId) {
@@ -189,7 +197,7 @@ export class AudioSystem {
 
       const dur = worldId === 3 ? 0.9 : 0.45;
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
       env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       osc.connect(env);
@@ -205,7 +213,7 @@ export class AudioSystem {
         bass.type = 'sine';
         bass.frequency.setValueAtTime(bFreq, now);
         bEnv.gain.setValueAtTime(0.0001, now);
-        bEnv.gain.exponentialRampToValueAtTime(0.09, now + 0.08);
+        bEnv.gain.exponentialRampToValueAtTime(0.16, now + 0.08);
         bEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
         bass.connect(bEnv);
         bEnv.connect(this.musicGain);
