@@ -29,8 +29,10 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 64;
+  // Render name labels at 2x texture resolution so names stay readable on
+  // high-density mobile screens without enlarging their on-screen footprint.
+  canvas.width = 512;
+  canvas.height = 128;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -54,10 +56,10 @@ function makeNameTag(text, colorHex) {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text.slice(0, 14), 128, 33);
+  ctx.fillText(text.slice(0, 14), 256, 66);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
