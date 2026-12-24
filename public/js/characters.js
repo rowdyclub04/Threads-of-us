@@ -11,12 +11,12 @@ const templateCache = new Map();
 export const CHARACTER_INFO = {
   Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:null,primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
   Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:null,primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
-  Aria:{name:'Aria',role:'The Dreamer',title:'Heartweaver',primaryColor:'#ff4fa3',secondaryColor:'#ffe0f0',accentColor:'#ff91cb',hairColor:'#75412f',desc:'A joyful heart-powered helper.'},
-  Rex:{name:'Rex',role:'The Brave',title:'Blaze Runner',primaryColor:'#ed493e',secondaryColor:'#ffc15c',accentColor:'#ff8050',hairColor:'#4b261d',desc:'A fearless sprinter in fiery red.'},
-  Luna:{name:'Luna',role:'The Mystic',title:'Starcaller',primaryColor:'#8b55e8',secondaryColor:'#e3c8ff',accentColor:'#bd8cff',hairColor:'#30204f',desc:'A mysterious star mage.'},
-  Zane:{name:'Zane',role:'The Techie',title:'Frost Guardian',primaryColor:'#279be8',secondaryColor:'#c9f4ff',accentColor:'#76dcff',hairColor:'#e6eaf2',desc:'A clever inventor with cool blue energy.'},
-  Mia:{name:'Mia',role:'The Explorer',title:'Trailblazer',primaryColor:'#f2a32e',secondaryColor:'#ffe0a0',accentColor:'#ffd064',hairColor:'#704326',desc:'A curious explorer and treasure finder.'},
-  Kai:{name:'Kai',role:'The Shadow',title:'Forest Phantom',primaryColor:'#35965b',secondaryColor:'#c7f3a2',accentColor:'#79d68c',hairColor:'#202c25',desc:'A quiet forest scout.'}
+  Naman:{name:'Naman',role:'New Hero',title:'Bright Adventurer',file:'/models/Naman.glb',primaryColor:'#4b9de8',secondaryColor:'#e8f4ff',accentColor:'#8bd4ff',hairColor:'#30243a',desc:'A new friend joining the adventure.'},
+  Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
+  Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
+  Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
+  Thanshi:{name:'Thanshi',role:'New Heroine',title:'Cheerful Companion',file:'/models/grab3d-cozy-character (4).glb',primaryColor:'#9a78df',secondaryColor:'#eee5ff',accentColor:'#c9adff',hairColor:'#392b4f',desc:'A cheerful new friend joining the adventure.'},
+  Jyo:{name:'Jyo',role:'New Hero',title:'Joyful Adventurer',file:'/models/jyo.glb',primaryColor:'#e7a83d',secondaryColor:'#fff0c7',accentColor:'#ffd77b',hairColor:'#4b3022',desc:'A joyful new friend joining the adventure.'},
 };
 
 const OUTFIT_PALETTES = {
