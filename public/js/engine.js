@@ -903,14 +903,6 @@ export class GameEngine {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
 
-    // Reduce mobile GPU pressure by limiting rendered frames to ~40 FPS.
-    // Simulation and touch input still update on every animation frame.
-    if (this.isMobileDevice) {
-      const now = performance.now();
-      if (this._lastMobileRender && now - this._lastMobileRender < 25) return;
-      this._lastMobileRender = now;
-    }
-
     // Shared environmental animations
     updateParticleField(this.particleField, dt, elapsed);
     if (this.sceneryAnim) {
