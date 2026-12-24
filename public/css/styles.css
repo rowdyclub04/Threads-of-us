@@ -3612,3 +3612,32 @@ body:has(#screen-home.active) {
     animation:none !important; overflow:hidden; overscroll-behavior:none;
   }
 }
+
+
+/* MOBILE CONTROL SPACING + SHARPER TOUCH GAMEPLAY
+   Keep the five familiar controls, but give each button room for accurate taps. */
+@media (pointer: coarse) and (max-width: 1024px) and (orientation: landscape) {
+  body.mobile-game-active #hud .touch-controls {
+    padding-left: clamp(20px, 3vw, 38px);
+    padding-right: clamp(20px, 3vw, 38px);
+    gap: clamp(28px, 5vw, 64px);
+  }
+  body.mobile-game-active #hud .touch-cluster {
+    gap: clamp(11px, 1.8vw, 17px);
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child {
+    grid-template-columns: repeat(2, clamp(52px, 7.2vw, 68px));
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child {
+    grid-template-columns: repeat(2, clamp(52px, 7.2vw, 68px));
+    column-gap: clamp(12px, 2vw, 20px);
+  }
+  body.mobile-game-active #hud .touch-btn {
+    width: clamp(52px, 7.2vw, 68px);
+    height: clamp(52px, 7.2vw, 68px);
+  }
+  body.mobile-game-active #hud .touch-btn.run {
+    width: clamp(58px, 8vw, 74px);
+    height: clamp(40px, 5.2vw, 48px);
+  }
+}
