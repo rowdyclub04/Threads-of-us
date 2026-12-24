@@ -3651,3 +3651,13 @@ body:has(#screen-home.active) {
     display: none !important;
   }
 }
+
+
+/* MOBILE RUN BUTTON POSITION — move RUN to the right side of the left control cluster. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  body.mobile-game-active #hud .touch-cluster:first-child .touch-btn.run {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+  }
+}
