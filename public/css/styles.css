@@ -3715,3 +3715,48 @@ body:has(#screen-home.active) {
     flex: 0 0 auto !important;
   }
 }
+
+
+/* Mobile gameplay: keep the full HUD/navigation on one top row and place RUN
+   with the right-hand action controls. */
+@media (max-width: 900px) {
+  #hud .hud-top {
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    width:100%;
+  }
+  #hud .hud-top > .hud-group {
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:5px;
+    width:auto;
+    min-width:0;
+  }
+  #hud .hud-top > .hud-group:first-child { flex:1 1 auto; }
+  #hud .hud-top > .hud-group:last-child { flex:0 0 auto; margin-left:auto; }
+  #hud .hud-pill { white-space:nowrap; }
+  #hud .touch-controls { display:flex; flex-direction:row; justify-content:space-between; align-items:flex-end; }
+  #hud .touch-actions { margin-left:auto; justify-content:flex-end; }
+}
+@media (max-width: 640px) {
+  #hud { padding-left:max(5px, env(safe-area-inset-left)); padding-right:max(5px, env(safe-area-inset-right)); }
+  #hud .hud-top { gap:3px; }
+  #hud .hud-top > .hud-group { gap:3px; }
+  #hud .hud-pill { padding:4px 5px; font-size:9px; border-radius:8px; }
+  #hud .air-jump-pill { display:none; }
+  #hud #hud-partner-status { display:none; }
+  #hud .progress-wrap { width:30px; }
+  #hud .stamina-wrap { width:25px; }
+  #hud .camera-toggle { padding:4px 5px; font-size:9px; }
+  #hud .btn.icon:not(.camera-toggle) { min-width:30px; min-height:30px; padding:4px 6px; }
+  #hud .touch-controls { gap:6px; }
+  #hud .touch-cluster { gap:5px; }
+  #hud .touch-btn.run { order:3; }
+}
