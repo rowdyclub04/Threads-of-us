@@ -531,10 +531,6 @@ $('btn-open-mp').onclick = () => {
   showScreen('mp');
 };
 $('btn-open-chars').onclick = openCharScreen;
-$('hero-open-chars').onclick = openCharScreen;
-$('hero-open-store').onclick = openStore;
-$('top-open-chars').onclick = openCharScreen;
-$('top-open-store').onclick = openStore;
 $('btn-open-store').onclick = openStore;
 const btnOpenLevels = $('btn-open-levels');
 if (btnOpenLevels) btnOpenLevels.onclick = openLevelSelect;
