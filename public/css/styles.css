@@ -3522,6 +3522,29 @@ body:has(#screen-home.active) {
 }
 
 
+/* In-game creator signature stays clear without covering movement controls. */
+.hud-creator-credit {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 212, 87, .42);
+  border-radius: 999px;
+  background: rgba(18, 12, 42, .68);
+  color: rgba(255, 235, 196, .82);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hud-creator-credit strong { color: #ffd457; text-shadow: 0 0 10px rgba(255, 212, 87, .35); }
+@media (max-width: 640px) {
+  .hud-creator-credit { bottom: 5px; font-size: 7px; padding: 3px 7px; }
+}
+
 /* FEATURED CREATOR CREDIT — make the creator name clearly stand out on the home screen. */
 #screen-home .hero-creator-credit {
   display: inline-flex;
