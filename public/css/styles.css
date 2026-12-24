@@ -1759,3 +1759,132 @@ input::placeholder {
   #screen-home .world-preview:last-child { grid-column:1 / -1; }
   #screen-home .home-footer { justify-content:center; text-align:center; }
 }
+
+
+/* ================= HOME BUTTON SYSTEM — STORYBOOK RELIC EDITION ================= */
+/* Keep this scoped to the home screen so gameplay and menu controls are untouched. */
+#screen-home button { -webkit-tap-highlight-color:transparent; }
+#screen-home button:focus-visible {
+  outline:2px solid #ffe6ad;
+  outline-offset:3px;
+}
+#screen-home .btn {
+  position:relative;
+  isolation:isolate;
+  min-height:44px;
+  padding:11px 17px;
+  border:1px solid rgba(255,231,190,.27);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(35,47,75,.92),rgba(20,27,49,.94));
+  color:#fff0d8;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.075em;
+  text-shadow:0 1px 2px rgba(0,0,0,.3);
+  box-shadow:0 7px 18px rgba(2,8,20,.28),inset 0 1px rgba(255,255,255,.13);
+  transition:transform .2s ease,filter .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#screen-home .btn::after {
+  content:"";
+  position:absolute;
+  inset:1px;
+  z-index:-1;
+  border-radius:11px;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 48%);
+  pointer-events:none;
+}
+#screen-home .btn:hover {
+  transform:translateY(-3px);
+  filter:brightness(1.13);
+  border-color:rgba(255,229,180,.65);
+  box-shadow:0 11px 24px rgba(2,8,20,.36),0 0 20px rgba(255,213,147,.10),inset 0 1px rgba(255,255,255,.2);
+}
+#screen-home .btn:active { transform:translateY(0) scale(.98); }
+#screen-home .btn.primary,
+#screen-home .hero-play {
+  border:1px solid #ffe7b5;
+  border-radius:14px;
+  background:linear-gradient(180deg,#ffe8ae 0%,#edbd70 52%,#c98b4c 100%);
+  color:#392416;
+  text-shadow:0 1px rgba(255,255,255,.35);
+  box-shadow:0 5px 0 #805333,0 13px 27px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.8);
+}
+#screen-home .btn.primary:hover,
+#screen-home .hero-play:hover {
+  transform:translateY(-3px);
+  filter:brightness(1.08) saturate(1.06);
+  box-shadow:0 8px 0 #805333,0 17px 32px rgba(0,0,0,.36),0 0 25px rgba(255,210,137,.18),inset 0 1px rgba(255,255,255,.9);
+}
+#screen-home .btn.blue,
+#screen-home .hero-coop {
+  border:1px solid rgba(184,218,255,.52);
+  border-radius:14px;
+  background:linear-gradient(145deg,#526f9f 0%,#354b78 55%,#29375f 100%);
+  color:#f1f6ff;
+  box-shadow:0 5px 0 #202e50,0 12px 24px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.22);
+}
+#screen-home .hero-shortcut,
+#screen-home .home-nav-btn {
+  min-height:43px;
+  border:1px solid rgba(236,220,255,.25);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(49,55,84,.82),rgba(23,29,53,.86));
+  color:#f7eddf;
+  box-shadow:0 6px 16px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#screen-home .hero-character,
+#screen-home .home-nav-btn:not(.shop-nav-btn) {
+  border-color:rgba(150,207,255,.45);
+  background:linear-gradient(140deg,rgba(48,91,133,.78),rgba(29,43,72,.88));
+  color:#e7f4ff;
+}
+#screen-home .hero-store,
+#screen-home .home-nav-btn.shop-nav-btn {
+  border-color:rgba(255,207,153,.48);
+  background:linear-gradient(140deg,rgba(131,78,93,.82),rgba(63,43,67,.9));
+  color:#ffe8d0;
+  box-shadow:0 6px 17px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.13);
+}
+#screen-home .hero-shortcut:hover,
+#screen-home .home-nav-btn:hover {
+  transform:translateY(-3px);
+  filter:brightness(1.13);
+  border-color:rgba(255,229,180,.72);
+}
+#screen-home .home-feature {
+  position:relative;
+  border:1px solid rgba(235,214,180,.22);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(39,48,70,.82),rgba(15,24,43,.88));
+  box-shadow:0 8px 20px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.11);
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#screen-home .home-feature:hover {
+  transform:translateY(-4px);
+  border-color:rgba(255,220,165,.62);
+  background:linear-gradient(145deg,rgba(65,66,88,.9),rgba(23,32,53,.94));
+  box-shadow:0 14px 28px rgba(0,0,0,.3),0 0 22px rgba(255,210,145,.09),inset 0 1px rgba(255,255,255,.16);
+}
+#screen-home .feature-icon {
+  border:1px solid rgba(255,229,184,.18);
+  border-radius:11px;
+  background:linear-gradient(145deg,rgba(255,225,173,.18),rgba(255,255,255,.045));
+  box-shadow:inset 0 1px rgba(255,255,255,.14);
+}
+#screen-home .btn.icon {
+  min-width:42px;
+  min-height:42px;
+  padding:8px;
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(49,58,83,.9),rgba(20,29,49,.92));
+}
+@media(max-width:640px) {
+  #screen-home .btn { min-height:42px; }
+  #screen-home .hero-play,#screen-home .hero-coop { min-height:50px; }
+  #screen-home .home-feature { min-height:62px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #screen-home .btn,#screen-home .hero-shortcut,#screen-home .home-nav-btn,#screen-home .home-feature { transition:none; }
+}
