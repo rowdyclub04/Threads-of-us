@@ -349,7 +349,7 @@ export class GameEngine {
 
     // Load local character GLB
     this.localRig = new CharacterRig(this.myCharacter, {
-      label: this.myName,
+      label: this.myCharacter,
       outfitId: this.myOutfit,
       isLocal: true
     });
@@ -710,7 +710,7 @@ export class GameEngine {
       this.remoteState.character = desiredChar;
       this.remoteState.outfit = desiredOutfit;
       this.remoteRig = new CharacterRig(desiredChar, {
-        label: this.remoteState.name,
+        label: desiredChar,
         outfitId: desiredOutfit,
         isLocal: false
       });
