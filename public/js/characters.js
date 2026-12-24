@@ -63,7 +63,8 @@ function makeNameTag(text, colorHex) {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  // Let world geometry occlude the label so it never draws over solid obstacles.\n  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
+  // Let world geometry occlude the label so it never draws over solid obstacles.
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
   sprite.scale.set(2.1, 0.52, 1);
   sprite.position.set(0, 2.75, 0);
   sprite.renderOrder = 10;
