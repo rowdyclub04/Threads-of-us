@@ -199,13 +199,12 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // Mobile uses a fixed 4x render pixel ratio for the sharpest image.
-    // This is demanding on phone GPUs and may reduce frame rate or increase heat.
-    // Phones always use the high-quality graphics preset.
+    // Keep mobile rendering sharp while limiting the GPU workload.
+    // Hardware antialiasing remains enabled in the renderer configuration.
     const effectiveQuality = this.isMobileDevice ? 'high' : (quality || 'high');
     this.quality = effectiveQuality;
     const nativeDpr = window.devicePixelRatio || 1;
-    const dpr = this.isMobileDevice ? 4
+    const dpr = this.isMobileDevice ? Math.min(nativeDpr, 2)
       : effectiveQuality === 'low' ? 1
       : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
       : Math.min(nativeDpr, 2.5);
@@ -901,7 +900,39 @@ export class GameEngine {
     };
   }
 
+  clearInputs() {
+    this.input.left = false;
+    this.input.right = false;
+    this.input.up = false;
+    this.input.run = false;
+    this.input.jumpPressed = false;
+    this.input.interactPressed = false;
+    this.jumpBufferTimer = 0;
+    this.coyoteTimer = 0;
+  }
+
+  suspendRendering() {
+    this.clearInputs();
+    this.renderingSuspended = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  resumeRendering() {
+    if (!this.renderingSuspended) return;
+    this.renderingSuspended = false;
+    this.resize();
+    this.clock.start();
+    if (this.rafId === null) this._loop();
+  }
+
   _loop() {
+    if (this.renderingSuspended || document.hidden) {
+      this.rafId = null;
+      return;
+    }
     this.rafId = requestAnimationFrame(() => this._loop());
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
@@ -1536,7 +1567,9 @@ export class GameEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.rafId);
+    this.renderingSuspended = true;
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
     window.removeEventListener('resize', this.onResizeBound);
     window.removeEventListener('gamepadconnected', this._handleGamepadConnected);
     window.removeEventListener('gamepaddisconnected', this._handleGamepadDisconnected);
