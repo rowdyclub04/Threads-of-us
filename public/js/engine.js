@@ -396,7 +396,7 @@ export class GameEngine {
     this.scene.add(this.threadLine);
 
     const mobileCamera = this.isMobileDevice;
-    this.camera.position.set(this.local.x + (mobileCamera ? 1.6 : 2), this.local.y + (mobileCamera ? 3.9 : 4.4), mobileCamera ? 12.8 : 15);
+    this.camera.position.set(this.local.x + (mobileCamera ? 1.45 : 2), this.local.y + (mobileCamera ? 3.7 : 4.4), mobileCamera ? 11.8 : 15);
     this.camera.lookAt(this.local.x + (mobileCamera ? 1.6 : 2), this.local.y + 1.35, 0);
 
     this.audio.setWorldTheme(this.world.id);
