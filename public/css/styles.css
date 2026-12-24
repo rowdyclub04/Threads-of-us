@@ -3760,3 +3760,44 @@ body:has(#screen-home.active) {
   #hud .touch-cluster { gap:5px; }
   #hud .touch-btn.run { order:3; }
 }
+
+
+/* Final control and desktop home composition refinements */
+@media (max-width: 900px) {
+  #hud .touch-cluster:last-child {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(8px, 2vw, 18px) !important;
+  }
+  #hud .touch-cluster:last-child #touch-jump {
+    order: 3 !important;
+    justify-self: auto !important;
+  }
+  #hud .touch-cluster:last-child #touch-interact { order: 2 !important; }
+  #hud .touch-cluster:last-child #touch-run { order: 1 !important; }
+}
+@media (min-width: 901px) {
+  #screen-home .home-hero {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    gap: clamp(28px, 4vw, 64px);
+  }
+  #screen-home .hero-copy {
+    min-width: 0;
+    max-width: 620px;
+    padding-right: 12px;
+  }
+  #screen-home .hero-logo {
+    max-width: 100%;
+    font-size: clamp(3.2rem, 6.4vw, 6.1rem);
+    line-height: .9;
+    letter-spacing: .015em;
+    overflow-wrap: normal;
+  }
+  #screen-home .hero-art {
+    min-width: 0;
+    transform: scale(.92);
+    transform-origin: center right;
+  }
+}
