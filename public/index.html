@@ -64,7 +64,8 @@
 
     <div class="home-bottom">
       <div class="home-feature-row">
-        <button class="home-feature" id="btn-open-chars"><span class="feature-icon">🧑‍🤝‍🧑</span><span><strong>CHOOSE YOUR HERO</strong><small>Meet all 8 characters</small></span><b>↗</b></button>
+        <button class="home-feature" id="btn-open-chars"><span class="feature-icon">🧑‍🤝‍🧑</span><span><strong>CHOOSE YOUR HERO</strong><small>Meet all 7 characters</small></span><b>↗</b></button>
+        <button class="home-feature store-feature" id="btn-open-store"><span class="feature-icon">🛍️</span><span><strong>ADVENTURE STORE</strong><small>Clothes, crowns & accessories</small></span><b>↗</b></button>
         <button class="home-feature" id="btn-open-levels"><span class="feature-icon">🗺️</span><span><strong>50 LEVELS</strong><small>Discover five worlds</small></span><b>↗</b></button>
         <button class="home-feature" id="btn-open-achievements"><span class="feature-icon">🏆</span><span><strong>ACHIEVEMENTS</strong><small>Earn your legend</small></span><b>↗</b></button>
         <button class="home-feature" id="btn-open-leaderboard"><span class="feature-icon">🥇</span><span><strong>DUO LEADERBOARD</strong><small>Rise together</small></span><b>↗</b></button>
@@ -107,17 +108,31 @@
           <button class="char-card" id="card-punith" data-character="Punith" type="button"><strong>Punith</strong><p class="small-muted">Brave companion</p></button>
           <button class="char-card" id="card-gnan" data-character="Gnan" type="button"><strong>Gnan</strong><p class="small-muted">Clever companion</p></button>
           <button class="char-card" id="card-reyanshi" data-character="Reyanshi" type="button"><strong>Reyanshi</strong><p class="small-muted">Kind adventurer</p></button>
-          <button class="char-card" id="card-thanshi" data-character="Thanshi" type="button"><strong>Thanshi</strong><p class="small-muted">Cheerful companion</p></button>
           <button class="char-card" id="card-jyo" data-character="Jyo" type="button"><strong>Jyo</strong><p class="small-muted">Joyful adventurer</p></button>
 
           <div style="margin-top:6px;">
-            <strong style="font-size:13px;">Unlockable Outfits (🪙 <span id="outfit-coins">0</span>)</strong>
+            <strong style="font-size:13px;">Quick Outfit Preview (🪙 <span id="outfit-coins">0</span>)</strong>
             <div class="outfit-list" id="outfit-list"></div>
           </div>
 
           <button class="btn primary" id="btn-confirm-char" style="margin-top:8px;">✓ Select Character & Continue</button>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- ================= ADVENTURE STORE ================= -->
+  <section id="screen-store" class="screen overlay">
+    <div class="panel store-panel">
+      <div class="panel-header">
+        <div><h2 class="panel-title">🛍️ Adventure Store</h2><p class="small-muted">Dress your hero with magical outfits and collectible accessories.</p></div>
+        <button class="btn" data-close="home">← Back</button>
+      </div>
+      <div class="store-wallet">YOUR COINS <strong>🪙 <span id="store-coins">0</span></strong></div>
+      <div class="store-intro"><span>✨</span><div><strong>THE THREADKEEPER'S BOUTIQUE</strong><p>Every set includes a fresh clothing style and a matching magical accessory. Buy once, equip anytime.</p></div></div>
+      <div class="store-grid" id="store-grid"></div>
+      <p class="small-muted store-footnote">Coins are earned by completing levels. Purchases are saved on this device.</p>
     </div>
   </section>
 
@@ -169,7 +184,7 @@
         <input type="text" id="mp-name" placeholder="Enter your name (e.g. Nobita or Shizuka)" maxlength="18" />
       </div>
 
-      <div class="mp-character-picks" id="mp-character-picks"><button class="btn selected" id="mp-pick-nobita" data-mp-character="Nobita">Nobita</button><button class="btn" id="mp-pick-shizuka" data-mp-character="Shizuka">Shizuka</button><button class="btn" data-mp-character="Joe">Joe</button><button class="btn" data-mp-character="Punith">Punith</button><button class="btn" data-mp-character="Gnan">Gnan</button><button class="btn" data-mp-character="Reyanshi">Reyanshi</button><button class="btn" data-mp-character="Thanshi">Thanshi</button><button class="btn" data-mp-character="Jyo">Jyo</button></div>
+      <div class="mp-character-picks" id="mp-character-picks"><button class="btn selected" id="mp-pick-nobita" data-mp-character="Nobita">Nobita</button><button class="btn" id="mp-pick-shizuka" data-mp-character="Shizuka">Shizuka</button><button class="btn" data-mp-character="Joe">Joe</button><button class="btn" data-mp-character="Punith">Punith</button><button class="btn" data-mp-character="Gnan">Gnan</button><button class="btn" data-mp-character="Reyanshi">Reyanshi</button><button class="btn" data-mp-character="Jyo">Jyo</button></div>
 
       <div class="mp-grid">
         <div class="mp-box">
