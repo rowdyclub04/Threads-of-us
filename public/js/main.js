@@ -260,8 +260,16 @@ function openCharScreen() {
 }
 
 function syncCharCards() {
-  document.querySelectorAll('#screen-chars [data-character]').forEach(card => card.classList.toggle('active', card.dataset.character === save.selectedCharacter));
-  document.querySelectorAll('[data-mp-character]').forEach(btn => btn.classList.toggle('selected', btn.dataset.mpCharacter === save.selectedCharacter));
+  document.querySelectorAll('#screen-chars [data-character]').forEach(card => {
+    const selected = card.dataset.character === save.selectedCharacter;
+    card.classList.toggle('active', selected);
+    card.setAttribute('aria-pressed', String(selected));
+  });
+  document.querySelectorAll('[data-mp-character]').forEach(btn => {
+    const selected = btn.dataset.mpCharacter === save.selectedCharacter;
+    btn.classList.toggle('selected', selected);
+    btn.setAttribute('aria-pressed', String(selected));
+  });
 }
 
 function renderOutfits() {
@@ -560,7 +568,7 @@ document.querySelectorAll('#screen-chars [data-character]').forEach(card => {
   card.addEventListener('click', () => chooseCharacter(card.dataset.character));
 });
 document.querySelectorAll('[data-mp-character]').forEach(btn => btn.addEventListener('click', () => {
-  audio.playClick(); save.selectedCharacter = btn.dataset.mpCharacter; persistSave(save); syncCharCards();
+  chooseCharacter(btn.dataset.mpCharacter);
 }));
 $('btn-rot-left').onclick = () => charPreview?.rotateBy(-0.55);
 $('btn-rot-right').onclick = () => charPreview?.rotateBy(0.55);
@@ -570,19 +578,7 @@ $('btn-confirm-char').onclick = () => {
   showScreen('home');
 };
 
-// Multiplayer
-$('mp-pick-nobita').onclick = () => {
-  audio.playClick();
-  save.selectedCharacter = 'Nobita';
-  persistSave(save);
-  syncCharCards();
-};
-$('mp-pick-shizuka').onclick = () => {
-  audio.playClick();
-  save.selectedCharacter = 'Shizuka';
-  persistSave(save);
-  syncCharCards();
-};
+// Multiplayer character buttons are handled by the shared seven-hero selection path above.
 $('btn-create-room').onclick = () => {
   audio.unlock();
   audio.playClick();
