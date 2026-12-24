@@ -299,12 +299,10 @@ async function loadRawTemplate(characterName) {
   if (!info.file) throw new Error('Procedural character model');
   if (templateCache.has(info.file)) return templateCache.get(info.file);
 
-  const modelUrl = new URL(info.file, document.baseURI);
-  const promise = fetch(modelUrl.href, { cache: 'force-cache' }).then(async response => {
-    if (!response.ok) throw new Error(`Model request failed: ${response.status} ${response.statusText} (${modelUrl.pathname})`);
-    const bytes = await response.arrayBuffer();
-    if (bytes.byteLength < 20) throw new Error(`Model file is empty or truncated: ${modelUrl.pathname}`);
-    return loader.parseAsync(bytes, new URL('.', modelUrl.href).href);
+  // Use the same GLTFLoader URL-loading path as the original working hero models.
+  // This avoids fetch/parse path differences and preserves the original Nobita/Shizuka assets.
+  const promise = new Promise((resolve, reject) => {
+    loader.load(info.file, resolve, undefined, reject);
   });
   templateCache.set(info.file, promise);
   return promise;
