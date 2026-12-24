@@ -3641,3 +3641,11 @@ body:has(#screen-home.active) {
     height: clamp(40px, 5.2vw, 48px);
   }
 }
+
+
+/* MOBILE ONLY: hide the homepage promotional tagline without changing desktop. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  #screen-home .home-footer > span:first-child {
+    display: none !important;
+  }
+}
