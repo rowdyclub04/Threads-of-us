@@ -199,17 +199,16 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // Use the same graphics preset and pixel-density cap on every device.
-    // This keeps lighting, shadows, scenery detail and rendering quality
-    // consistent between PC and mobile while avoiding excessive phone DPR.
-    // Phones always use the maximum-quality profile; saved Low/Medium settings
-    // must not silently downgrade the mobile image.
+    // Mobile uses a fixed 4x render pixel ratio for the sharpest image.
+    // This is demanding on phone GPUs and may reduce frame rate or increase heat.
+    // Phones always use the high-quality graphics preset.
     const effectiveQuality = this.isMobileDevice ? 'high' : (quality || 'high');
     this.quality = effectiveQuality;
     const nativeDpr = window.devicePixelRatio || 1;
-    const dpr = effectiveQuality === 'low' ? 1
+    const dpr = this.isMobileDevice ? 4
+      : effectiveQuality === 'low' ? 1
       : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
-      : Math.min(nativeDpr, this.isMobileDevice ? 3 : 2.5);
+      : Math.min(nativeDpr, 2.5);
     this.renderer.setPixelRatio(dpr);
     this.renderer.shadowMap.enabled = effectiveQuality !== 'low';
   }
