@@ -796,12 +796,17 @@ document.addEventListener('visibilitychange', () => {
 
 function bindTouchHold(id, inputKey) {
   const btn = $(id);
-  const start = e => { e.preventDefault(); audio.unlock(); engine.setInput(inputKey, true); };
+  const start = e => {
+    e.preventDefault();
+    audio.unlock();
+    try { btn.setPointerCapture(e.pointerId); } catch {}
+    engine.setInput(inputKey, true);
+  };
   const stop = () => engine.setInput(inputKey, false);
   btn.addEventListener('pointerdown', start);
   btn.addEventListener('pointerup', stop);
-  btn.addEventListener('pointerleave', stop);
   btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('lostpointercapture', stop);
 }
 
 bindTouchHold('touch-left', 'left');
