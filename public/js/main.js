@@ -502,7 +502,8 @@ $('hero-open-store').onclick = openStore;
 $('top-open-chars').onclick = openCharScreen;
 $('top-open-store').onclick = openStore;
 $('btn-open-store').onclick = openStore;
-$('btn-open-levels').onclick = openLevelSelect;
+const btnOpenLevels = $('btn-open-levels');
+if (btnOpenLevels) btnOpenLevels.onclick = openLevelSelect;
 $('btn-open-achievements').onclick = () => {
   audio.playClick();
   renderAchievements();
