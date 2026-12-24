@@ -202,15 +202,17 @@ export class GameEngine {
     const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
     const effectiveQuality = mobile ? 'low' : quality;
     this.quality = effectiveQuality;
-    // Scale with the phone's native pixel density, but keep a sensible
-    // pixel budget for thermals and battery on long gameplay sessions.
+    // Render mobile gameplay closer to the phone's native display density.
+    // Use the actual game canvas/container dimensions so landscape and the
+    // portrait-rotation fallback receive the same sharpness without guessing
+    // from the browser's outer viewport dimensions.
     const nativeDpr = window.devicePixelRatio || 1;
-    // Use a higher mobile render resolution to reduce the soft/upscaled look.
-    // The pixel budget still limits GPU load on longer gameplay sessions.
-    const mobilePixelBudget = 4_500_000;
-    const mobilePixelCap = Math.sqrt(mobilePixelBudget / Math.max(1, window.innerWidth * window.innerHeight));
+    const renderWidth = this.container?.clientWidth || window.innerWidth;
+    const renderHeight = this.container?.clientHeight || window.innerHeight;
+    const mobilePixelBudget = 8_000_000;
+    const mobilePixelCap = Math.sqrt(mobilePixelBudget / Math.max(1, renderWidth * renderHeight));
     const dpr = mobile
-      ? Math.min(nativeDpr, 2.25, Math.max(1.5, mobilePixelCap))
+      ? Math.min(nativeDpr, 3, Math.max(2, mobilePixelCap))
       : effectiveQuality === 'low' ? 1
       : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
       : Math.min(nativeDpr, 1.75);
