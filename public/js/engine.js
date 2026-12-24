@@ -388,8 +388,9 @@ export class GameEngine {
     this.threadLine = createThreadLine();
     this.scene.add(this.threadLine);
 
-    this.camera.position.set(this.local.x + 2, this.local.y + 4.4, 15);
-    this.camera.lookAt(this.local.x + 2, this.local.y + 1.5, 0);
+    const mobileCamera = this.isMobileDevice;
+    this.camera.position.set(this.local.x + (mobileCamera ? 1.6 : 2), this.local.y + (mobileCamera ? 3.9 : 4.4), mobileCamera ? 12.8 : 15);
+    this.camera.lookAt(this.local.x + (mobileCamera ? 1.6 : 2), this.local.y + 1.35, 0);
 
     this.audio.setWorldTheme(this.world.id);
     this.mode = 'playing';
@@ -1489,9 +1490,12 @@ export class GameEngine {
       targetY = Math.max(2.5, p.y + 5.2 + Math.sin(this.cameraOrbit * 0.7) * 0.8);
       targetZ = Math.cos(this.cameraOrbit) * 10 + 3;
     } else {
-      targetX = p.x + p.facing * 2.4;
-      targetY = Math.max(1.8, p.y + 3.7);
-      targetZ = 14.5;
+      // A closer mobile follow camera makes the hero and nearby hazards easier
+      // to read on a phone; desktop framing remains unchanged.
+      const mobileZoom = this.isMobileDevice;
+      targetX = p.x + p.facing * (mobileZoom ? 1.9 : 2.4);
+      targetY = Math.max(1.8, p.y + (mobileZoom ? 3.15 : 3.7));
+      targetZ = mobileZoom ? 12.2 : 14.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
