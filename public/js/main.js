@@ -224,12 +224,12 @@ function startGame(levelId, isCoop = false) {
   showScreen('playing');
   applyTouchControlPref();
   const perkMessages = {
-    Aria:'Heartweaver: +1 heart for this adventure.',
-    Rex:'Blaze Runner: 10% faster movement.',
-    Luna:'Starcaller: one extra mid-air jump.',
-    Zane:'Frost Guardian: stamina drains slower and recovers faster.',
-    Mia:'Trailblazer: collect double coins.',
-    Kai:'Forest Phantom: longer protection after taking a hit.'
+    Naman:'Bright Adventurer: your journey begins!',
+    Punith:'Brave Companion: ready to run into adventure!',
+    Gnan:'Clever Companion: ready to solve every challenge!',
+    Reyanshi:'Kind Adventurer: bring heart to the journey!',
+    Thanshi:'Cheerful Companion: bring joy to every world!',
+    Jyo:'Joyful Adventurer: let the adventure begin!'
   };
   if (perkMessages[save.selectedCharacter]) showToast(perkMessages[save.selectedCharacter], 3600);
   engine.loadLevel(levelId, {
