@@ -3348,3 +3348,47 @@ html,body{min-height:100%;min-height:100dvh}
   button,.touch-btn{touch-action:manipulation}
   #hud .touch-btn{touch-action:none}
 }
+
+
+/* MOBILE LANDSCAPE GAMEPLAY ONLY — desktop layout remains unchanged.
+   The home screen and menus stay usable in portrait; gameplay asks phones to rotate. */
+@media (max-width: 760px) and (orientation: portrait) and (pointer: coarse) {
+  body.mobile-game-active::before {
+    content: "↻";
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding-bottom: 105px;
+    color: #ffe4a1;
+    font-size: 76px;
+    background: radial-gradient(ellipse at center, #1b3260 0%, #090e27 72%);
+    animation: mobileRotateHint 1.8s ease-in-out infinite;
+  }
+  body.mobile-game-active::after {
+    content: "PLEASE ROTATE YOUR PHONE\A Play Threads of Us horizontally";
+    white-space: pre-line;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 100px 24px 0;
+    text-align: center;
+    color: #fff4d8;
+    font-size: 19px;
+    line-height: 1.8;
+    font-weight: 800;
+    letter-spacing: .06em;
+    pointer-events: none;
+  }
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active #hud { visibility: hidden; }
+}
+@keyframes mobileRotateHint {
+  0%,100% { transform: rotate(0deg); }
+  50% { transform: rotate(-90deg); }
+}
