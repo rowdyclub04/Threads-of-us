@@ -1,7 +1,6 @@
-// Real 3D character loader & animation controller for nobita.glb & shizuka.glb
-// Both GLB files are CC0-1.0 from Grab3D Character Mixer with animations: idle, walk, run, wave, jump.
-// Includes material outfit customization, 3D unlockable accessories, expressive squash/stretch,
-// floating name tag sprite, and clean procedural fallback if a model ever fails to load.
+// Original procedural 3D character builder and animation controller for Threads of Us.
+// The two lead heroes are created entirely in Three.js geometry; no external model downloads.
+// Includes outfit customization, unlockable accessories, expressive movement and name tags.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -10,8 +9,8 @@ const loader = new GLTFLoader();
 const templateCache = new Map();
 
 export const CHARACTER_INFO = {
-  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
-  Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
+  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:null,primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
+  Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:null,primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
   Aria:{name:'Aria',role:'The Dreamer',title:'Heartweaver',primaryColor:'#ff4fa3',secondaryColor:'#ffe0f0',accentColor:'#ff91cb',hairColor:'#75412f',desc:'A joyful heart-powered helper.'},
   Rex:{name:'Rex',role:'The Brave',title:'Blaze Runner',primaryColor:'#ed493e',secondaryColor:'#ffc15c',accentColor:'#ff8050',hairColor:'#4b261d',desc:'A fearless sprinter in fiery red.'},
   Luna:{name:'Luna',role:'The Mystic',title:'Starcaller',primaryColor:'#8b55e8',secondaryColor:'#e3c8ff',accentColor:'#bd8cff',hairColor:'#30204f',desc:'A mysterious star mage.'},
@@ -118,8 +117,7 @@ function buildAccessory(outfitId) {
 }
 
 function buildFallbackCharacter(name, outfitId) {
-  // Distinct stylized 3D adventurer models for the six original Threads of Us heroes.
-  // Nobita and Shizuka use their authored GLB models; this builder is for the new roster.
+  // Build a complete, original low-poly 3D adventurer directly from Three.js geometry.
   const info = CHARACTER_INFO[name] || CHARACTER_INFO.Aria;
   const g = new THREE.Group();
   const mat = (color, roughness=0.68, metalness=0) => new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -156,7 +154,30 @@ function buildFallbackCharacter(name, outfitId) {
   // Hair silhouette and character-specific styling
   sphere(hair,g,[0,1.87,-0.015],[0.355,0.19,0.30]);
   const tuft=(x,y,z,sx,sy,sz,rot=0)=>{const t=mesh(new THREE.ConeGeometry(0.12,0.27,7),hair,g,[x,y,z],[sx,sy,sz]);t.rotation.z=rot;return t;};
-  if(name==='Aria'){
+  if(name==='Nobita'){
+    // Original blue-scout hero: swept dark hair, bright collar, yellow neckerchief and utility pocket.
+    for(let i=0;i<6;i++)tuft(-0.27+i*0.105,1.99+(i%3)*0.045,0.035,0.72,1.18,0.82,(i-2.5)*0.16);
+    const collar=mesh(new THREE.ConeGeometry(0.13,0.22,5),mat(0xffdf69),g,[0,1.28,0.17]); collar.rotation.x=Math.PI;
+    const scarf=mesh(new THREE.TorusGeometry(0.205,0.045,8,22),mat(0xffd34f),g,[0,1.28,0]); scarf.rotation.x=Math.PI/2;
+    const pocket=mesh(new THREE.BoxGeometry(0.13,0.14,0.035),mat(0xffe58a),g,[0.2,0.91,0.218]);
+    const shorts=mesh(new THREE.CylinderGeometry(0.29,0.3,0.23,16),mat(0x244b8e),g,[0,0.52,0]);
+    shorts.scale.z=0.78;
+  } else if(name==='Shizuka'){
+    // Original pink adventurer: twin side ponytails, pearl hairband and layered skirt.
+    for(const side of [-1,1]){
+      sphere(hair,g,[side*0.31,1.58,-0.02],[0.12,0.3,0.14]);
+      const tie=sphere(mat(0xff8fc7),g,[side*0.34,1.82,0.02],[0.095,0.075,0.08]);
+      tie.rotation.z=side*0.25;
+      sphere(mat(0xffd5e7),g,[side*0.34,1.82,0.085],[0.035,0.035,0.025]);
+    }
+    const fringe=mesh(new THREE.SphereGeometry(1,16,12),hair,g,[0,1.84,0.22],[0.29,0.13,0.12]);
+    const headband=mesh(new THREE.TorusGeometry(0.29,0.025,8,24,Math.PI),mat(0xffd8eb),g,[0,1.78,0.02]);
+    headband.rotation.x=Math.PI/2;
+    const skirt=mesh(new THREE.ConeGeometry(0.42,0.46,18),cloth,g,[0,0.67,0]);
+    skirt.scale.z=0.78;
+    const hem=mesh(new THREE.TorusGeometry(0.34,0.025,8,24),trim,g,[0,0.45,0]); hem.rotation.x=Math.PI/2;
+    const bow=sphere(mat(0xff8fc7),g,[0,1.27,-0.2],[0.14,0.09,0.07]);
+  } else if(name==='Aria'){
     for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2; sphere(hair,g,[Math.cos(a)*0.29,1.75+Math.sin(a)*0.09,Math.sin(a)*0.2],[0.11,0.19,0.12]);}
     const bow=sphere(mat(0xff78b8),g,[0.27,2.02,0.05],[0.16,0.09,0.07]); bow.rotation.z=-0.25;
     sphere(mat(0xffd5e7),g,[0.27,2.02,0.11],[0.045,0.045,0.025]);
