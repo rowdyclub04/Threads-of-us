@@ -2228,3 +2228,98 @@ input::placeholder {
 @media(prefers-reduced-motion:reduce) {
   #screen-home .hero-emblem { animation:none; }
 }
+
+
+/* FINAL HOME POLISH — luminous arcade buttons and premium game landing layout */
+#screen-home .home-hero {
+  position:relative;
+  width:min(100%,1480px);
+  padding:clamp(20px,3vw,42px) clamp(8px,2vw,26px);
+}
+#screen-home .hero-copy { max-width:660px; }
+#screen-home .hero-logo { filter:drop-shadow(0 8px 28px rgba(255,169,96,.24)); }
+#screen-home .hero-cta { align-items:center; }
+#screen-home .hero-cta .btn {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-width:230px;
+  min-height:64px;
+  font-size:clamp(12px,1vw,15px);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+#screen-home .hero-cta .btn::before {
+  content:"";
+  position:absolute;
+  top:-60%;left:-45%;
+  width:35%;height:220%;
+  transform:rotate(25deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:homeButtonShine 4.8s ease-in-out infinite;
+  pointer-events:none;
+}
+#screen-home .hero-cta .hero-coop::before { animation-delay:1.3s; }
+@keyframes homeButtonShine {
+  0%,55% { left:-50%;opacity:0; }
+  65% { opacity:.8; }
+  100% { left:130%;opacity:0; }
+}
+#screen-home .hero-play span { margin-left:10px;font-size:20px; }
+#screen-home .hero-game-facts {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:18px 0 10px;
+  color:#c7dcf5;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.13em;
+}
+#screen-home .hero-game-facts span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 12px;
+  border:1px solid rgba(142,207,255,.25);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(22,47,79,.78),rgba(22,27,61,.82));
+  box-shadow:inset 0 1px rgba(255,255,255,.1),0 5px 14px rgba(0,0,0,.2);
+}
+#screen-home .hero-game-facts b { color:#ffdc98;font-size:14px; }
+#screen-home .hero-game-facts i { color:#ffce82;font-style:normal; }
+#screen-home .hero-shortcuts .btn { min-height:46px; }
+#screen-home .home-feature {
+  position:relative;
+  overflow:hidden;
+  text-align:left;
+}
+#screen-home .home-feature::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 42%);
+  opacity:.7;
+}
+#screen-home .world-preview {
+  transform:translateZ(0);
+}
+#screen-home .world-preview .world-symbol {
+  filter:drop-shadow(0 0 12px rgba(255,226,165,.38));
+}
+#screen-home .world-preview:hover .world-symbol { transform:translateY(-4px) scale(1.08); }
+#screen-home .world-symbol { transition:transform .25s ease; }
+@media(max-width:900px) {
+  #screen-home .hero-game-facts { justify-content:center; }
+}
+@media(max-width:640px) {
+  #screen-home .hero-cta .btn { min-width:0;min-height:56px; }
+  #screen-home .hero-game-facts { justify-content:center;gap:6px; }
+  #screen-home .hero-game-facts span { padding:7px 9px;font-size:8px; }
+  #screen-home .hero-game-facts i { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #screen-home .hero-cta .btn::before { animation:none; }
+}
