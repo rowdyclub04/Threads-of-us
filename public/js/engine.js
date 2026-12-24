@@ -175,6 +175,14 @@ export class GameEngine {
 
     this.container.innerHTML = '';
     this.container.appendChild(this.renderer.domElement);
+
+    // The mobile portrait fallback rotates #canvas-root to landscape dimensions.
+    // Observe the actual container box so Three.js updates its drawing buffer and
+    // camera aspect after that CSS rotation (window resize alone is not sufficient).
+    if (typeof ResizeObserver !== 'undefined') {
+      this.containerResizeObserver = new ResizeObserver(() => this.resize());
+      this.containerResizeObserver.observe(this.container);
+    }
   }
 
   applyQuality(quality) {
