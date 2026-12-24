@@ -3436,3 +3436,34 @@ html,body{min-height:100%;min-height:100dvh}
     padding: 10px;
   }
 }
+
+
+/* HOME PAGE SCROLL FIX — keep the home menu vertically scrollable on touch
+   devices while leaving gameplay's immersive viewport rules untouched. */
+html:has(#screen-home.active),
+body:has(#screen-home.active) {
+  overflow: hidden;
+}
+#screen-home.active {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  justify-content: flex-start;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+}
+#screen-home.active > * {
+  flex-shrink: 0;
+}
+@media (pointer: coarse) {
+  #screen-home.active {
+    touch-action: pan-y;
+    overscroll-behavior-y: auto;
+  }
+}
