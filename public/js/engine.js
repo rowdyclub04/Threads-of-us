@@ -699,7 +699,7 @@ export class GameEngine {
     this.remoteState.downed = Boolean(data.downed);
     this.remoteState.name = data.name || 'Partner';
 
-    const desiredChar = ['Nobita','Shizuka','Naman','Joe','Punith','Gnan','Reyanshi'].includes(data.character) ? data.character : 'Nobita';
+    const desiredChar = ['Nobita','Shizuka','Naman','Jyo','Punith','Gnan','Reyanshi'].includes(data.character) ? data.character : 'Nobita';
     const desiredOutfit = data.outfit || 'classic';
 
     if (!this.remoteRig || this.remoteRig.characterName !== desiredChar) {
