@@ -229,7 +229,6 @@ function startGame(levelId, isCoop = false) {
     Punith:'Brave Companion: ready to run into adventure!',
     Gnan:'Clever Companion: ready to solve every challenge!',
     Reyanshi:'Kind Adventurer: bring heart to the journey!',
-    Jyo:'Joyful Adventurer: let the adventure begin!'
   };
   if (perkMessages[save.selectedCharacter]) showToast(perkMessages[save.selectedCharacter], 3600);
   engine.loadLevel(levelId, {
@@ -558,7 +557,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all eight heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Nobita","Shizuka","Naman","Joe","Punith","Gnan","Reyanshi","Jyo"].includes(name)) return;
+  if (!["Nobita","Shizuka","Naman","Joe","Punith","Gnan","Reyanshi"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
