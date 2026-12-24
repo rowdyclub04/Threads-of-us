@@ -118,6 +118,46 @@ function buildAccessory(outfitId) {
 }
 
 function buildFallbackCharacter(name, outfitId) {
+  // Preserve the original Nobita and Shizuka fallback appearance from the
+  // two-character version of Threads of Us. The original GLB models remain
+  // the primary visuals; this is only shown if a GLB cannot be loaded.
+  if (name === 'Nobita' || name === 'Shizuka') {
+    const info = CHARACTER_INFO[name];
+    const g = new THREE.Group();
+    const topColor = OUTFIT_PALETTES[outfitId]?.top ?? new THREE.Color(info.primaryColor).getHex();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd7b8, roughness: 0.65 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1a24, roughness: 0.55 });
+    const clothMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.55 });
+
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.5, 8, 16), clothMat);
+    body.position.y = 0.85;
+    body.castShadow = true;
+    g.add(body);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 16), skinMat);
+    head.position.y = 1.56;
+    head.castShadow = true;
+    g.add(head);
+
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hair.position.y = 1.61;
+    g.add(hair);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1c1421 });
+    const eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+    const eR = eL.clone();
+    eL.position.set(-0.12, 1.56, 0.31);
+    eR.position.set(0.12, 1.56, 0.31);
+    g.add(eL, eR);
+
+    const shoeMat = new THREE.MeshStandardMaterial({ color: name === 'Shizuka' ? 0xff7ec3 : 0x264488 });
+    const fL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.34), shoeMat);
+    const fR = fL.clone();
+    fL.position.set(-0.16, 0.08, 0.04);
+    fR.position.set(0.16, 0.08, 0.04);
+    g.add(fL, fR);
+    return g;
+  }
   // Original, proportion-focused stylized human adventurers. The smaller head,
   // shaped torso, separated waist/legs, hands and layered clothing avoid the toy silhouette.
   const info = CHARACTER_INFO[name] || CHARACTER_INFO.Aria;
