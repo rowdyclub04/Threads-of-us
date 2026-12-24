@@ -3350,45 +3350,33 @@ html,body{min-height:100%;min-height:100dvh}
 }
 
 
-/* MOBILE LANDSCAPE GAMEPLAY ONLY — desktop layout remains unchanged.
-   The home screen and menus stay usable in portrait; gameplay asks phones to rotate. */
+/* MOBILE GAMEPLAY: render the game sideways when a phone stays in portrait.
+   Real landscape orientation is preferred; this CSS fallback rotates the full game view.
+   Desktop and portrait home/menu screens are not changed. */
 @media (max-width: 760px) and (orientation: portrait) and (pointer: coarse) {
-  body.mobile-game-active::before {
-    content: "↻";
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: grid;
-    place-items: center;
-    padding-bottom: 105px;
-    color: #ffe4a1;
-    font-size: 76px;
-    background: radial-gradient(ellipse at center, #1b3260 0%, #090e27 72%);
-    animation: mobileRotateHint 1.8s ease-in-out infinite;
-  }
-  body.mobile-game-active::after {
-    content: "PLEASE ROTATE YOUR PHONE\A Play Threads of Us horizontally";
-    white-space: pre-line;
-    position: fixed;
-    inset: 0;
-    z-index: 10001;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 100px 24px 0;
-    text-align: center;
-    color: #fff4d8;
-    font-size: 19px;
-    line-height: 1.8;
-    font-weight: 800;
-    letter-spacing: .06em;
-    pointer-events: none;
-  }
   body.mobile-game-active #canvas-root,
-  body.mobile-game-active #hud { visibility: hidden; }
-}
-@keyframes mobileRotateHint {
-  0%,100% { transform: rotate(0deg); }
-  50% { transform: rotate(-90deg); }
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    position: fixed;
+    width: 100dvh;
+    height: 100vw;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    inset: auto;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+  body.mobile-game-active #canvas-root {
+    overflow: hidden;
+  }
+  body.mobile-game-active #canvas-root canvas {
+    width: 100%;
+    height: 100%;
+  }
+  body.mobile-game-active #hud {
+    padding: 10px 14px;
+  }
 }
