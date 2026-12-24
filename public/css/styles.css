@@ -3618,6 +3618,8 @@ body:has(#screen-home.active) {
    Keep the five familiar controls, but give each button room for accurate taps. */
 @media (pointer: coarse) and (max-width: 1024px) and (orientation: landscape) {
   body.mobile-game-active #hud .touch-controls {
+    /* Lift the control clusters slightly so thumbs do not sit on the screen edge. */
+    bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
     padding-left: clamp(20px, 3vw, 38px);
     padding-right: clamp(20px, 3vw, 38px);
     gap: clamp(28px, 5vw, 64px);
