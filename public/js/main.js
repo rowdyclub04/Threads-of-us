@@ -225,7 +225,7 @@ function startGame(levelId, isCoop = false) {
   applyTouchControlPref();
   const perkMessages = {
     Naman:'Bright Adventurer: your journey begins!',
-    Joe:'Joe is back: your adventure continues!',
+    Jyo:'Joyful Adventurer: let the adventure begin!',
     Punith:'Brave Companion: ready to run into adventure!',
     Gnan:'Clever Companion: ready to solve every challenge!',
     Reyanshi:'Kind Adventurer: bring heart to the journey!',
@@ -557,7 +557,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all eight heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Nobita","Shizuka","Naman","Joe","Punith","Gnan","Reyanshi"].includes(name)) return;
+  if (!["Nobita","Shizuka","Naman","Jyo","Punith","Gnan","Reyanshi"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
