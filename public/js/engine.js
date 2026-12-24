@@ -165,9 +165,11 @@ export class GameEngine {
     this.camera.position.set(0, 4.5, 16);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: !this.isMobileDevice,
+      // Mobile gets hardware antialiasing too; resolution is capped separately
+      // so edges stay clean without rendering an unlimited number of pixels.
+      antialias: true,
       alpha: false,
-      powerPreference: this.isMobileDevice ? 'low-power' : 'high-performance',
+      powerPreference: 'high-performance',
       stencil: false,
       depth: true
     });
@@ -200,13 +202,16 @@ export class GameEngine {
     const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
     const effectiveQuality = mobile ? 'low' : quality;
     this.quality = effectiveQuality;
-    // Render touch devices at a higher drawing-buffer density for sharper
-    // characters and scenery, while capping DPR to protect mobile GPUs.
+    // Scale with the phone's native pixel density, but keep a sensible
+    // pixel budget for thermals and battery on long gameplay sessions.
+    const nativeDpr = window.devicePixelRatio || 1;
+    const mobilePixelBudget = 2_400_000;
+    const mobilePixelCap = Math.sqrt(mobilePixelBudget / Math.max(1, window.innerWidth * window.innerHeight));
     const dpr = mobile
-      ? Math.min(window.devicePixelRatio || 1, 1.5)
+      ? Math.min(nativeDpr, 1.8, Math.max(1.25, mobilePixelCap))
       : effectiveQuality === 'low' ? 1
-      : effectiveQuality === 'medium' ? Math.min(window.devicePixelRatio || 1, 1.4)
-      : Math.min(window.devicePixelRatio || 1, 1.75);
+      : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
+      : Math.min(nativeDpr, 1.75);
     this.renderer.setPixelRatio(dpr);
     this.renderer.shadowMap.enabled = effectiveQuality !== 'low';
   }
@@ -284,7 +289,7 @@ export class GameEngine {
     this.world = world;
     this._setupLighting(world);
     this.sceneryAnim = populateWorldScenery(this.scene, world, 42);
-    this.particleField = createParticleField(1, this.isMobileDevice ? 35 : 180, 42);
+    this.particleField = createParticleField(1, this.isMobileDevice ? 22 : 180, 42);
     this.scene.add(this.particleField);
 
     // Floating green meadow island + castle silhouette in distance
@@ -363,8 +368,8 @@ export class GameEngine {
     this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
 
     this._setupLighting(this.world);
-    this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 35 : 220, this.level.maxX);
+    this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX, { mobile: this.isMobileDevice });
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 22 : 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
