@@ -489,6 +489,8 @@ $('btn-open-mp').onclick = () => {
   showScreen('mp');
 };
 $('btn-open-chars').onclick = openCharScreen;
+$('hero-open-chars').onclick = openCharScreen;
+$('hero-open-store').onclick = openStore;
 $('btn-open-store').onclick = openStore;
 $('btn-open-levels').onclick = openLevelSelect;
 $('btn-open-achievements').onclick = () => {
