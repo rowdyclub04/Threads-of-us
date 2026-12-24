@@ -1113,21 +1113,35 @@ export class GameEngine {
       p.vy = Math.max(-22, p.vy);
     }
 
-    // 7. Integrate X + block against closed doors
+    // 7. Integrate X and stop the character at solid obstacle edges.
     const nextX = Math.max(lvl.minX, Math.min(lvl.maxX, p.x + p.vx * dt));
-    let blockedX = false;
-    for (const d of this.doorObjs) {
-      if (d.openProgress >= 0.85) continue;
-      if (p.y + PLAYER_HEIGHT > d.data.y && p.y < d.data.y + d.data.h) {
-        if (nextX + PLAYER_HALF_W > d.data.x && nextX - PLAYER_HALF_W < d.data.x + d.data.w) {
-          blockedX = true;
-          break;
-        }
-      }
-    }
-    if (!blockedX) p.x = nextX;
+    let resolvedX = nextX;
+    const overlapsVertically = (bottom, top) =>
+      p.y + PLAYER_HEIGHT > bottom + 0.025 && p.y < top - 0.025;
+    const blockHorizontal = (x, y, width, height) => {
+      if (!overlapsVertically(y, y + height)) return;
+      if (resolvedX + PLAYER_HALF_W <= x || resolvedX - PLAYER_HALF_W >= x + width) return;
+      if (p.vx > 0) resolvedX = Math.min(resolvedX, x - PLAYER_HALF_W);
+      else if (p.vx < 0) resolvedX = Math.max(resolvedX, x + width + PLAYER_HALF_W);
+    };
 
-    // 8. Integrate Y & resolve solids / slopes / moving / collapsing
+    for (const s of lvl.solids) {
+      if (s.kind === 'slope') continue;
+      blockHorizontal(s.x, s.y, s.w, s.h);
+    }
+    for (const mp of this.movingObjs) {
+      blockHorizontal(mp.curX, mp.curY, mp.data.w, mp.data.h);
+    }
+    for (const cb of this.collapsingObjs) {
+      if (cb.state !== 'gone') blockHorizontal(cb.data.x, cb.data.y, cb.data.w, cb.data.h);
+    }
+    for (const d of this.doorObjs) {
+      if (d.openProgress < 0.85) blockHorizontal(d.data.x, d.data.y, d.data.w, d.data.h);
+    }
+    p.x = resolvedX;
+    if (Math.abs(p.x - nextX) > 0.0001) p.vx = 0;
+
+    // 8. Integrate Y and resolve floors, platform sides, and overhead collisions.
     const prevY = p.y;
     const wasGrounded = p.grounded;
     p.y += p.vy * dt;
@@ -1163,7 +1177,15 @@ export class GameEngine {
           this.coyoteTimer = COYOTE_TIME;
         }
       } else {
-        tryLandOnTop(s.y + s.h);
+        const surfaceY = s.y + s.h;
+        if (p.vy > 0 && prevY + PLAYER_HEIGHT <= s.y + 0.025 &&
+            p.y + PLAYER_HEIGHT >= s.y && p.x + PLAYER_HALF_W > s.x &&
+            p.x - PLAYER_HALF_W < s.x + s.w) {
+          p.y = s.y - PLAYER_HEIGHT;
+          p.vy = 0;
+        } else {
+          tryLandOnTop(surfaceY);
+        }
       }
     }
 
