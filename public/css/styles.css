@@ -3673,3 +3673,45 @@ body:has(#screen-home.active) {
     gap: clamp(36px, 6vw, 76px) !important;
   }
 }
+
+
+/* FINAL MOBILE CONTROL LAYOUT: RUN sits to the RIGHT of LEFT/RIGHT, with
+   generous, reliable spacing. Use grid because the controls are not flex items. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  body.mobile-game-active #hud .touch-controls {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    gap: clamp(42px, 7vw, 88px) !important;
+    padding-left: clamp(8px, 2vw, 24px) !important;
+    padding-right: clamp(8px, 2vw, 24px) !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child {
+    display: grid !important;
+    grid-template-columns: 62px 62px 62px !important;
+    grid-template-rows: 62px !important;
+    align-items: center !important;
+    justify-items: center !important;
+    gap: clamp(14px, 2.4vw, 24px) !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-left {
+    grid-column: 1 !important; grid-row: 1 !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-right {
+    grid-column: 2 !important; grid-row: 1 !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-run {
+    grid-column: 3 !important; grid-row: 1 !important;
+    width: 62px !important; height: 62px !important;
+    align-self: center !important; justify-self: center !important;
+    font-size: 13px !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: clamp(18px, 3vw, 30px) !important;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child .touch-btn {
+    flex: 0 0 auto !important;
+  }
+}
