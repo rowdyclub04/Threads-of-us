@@ -12,8 +12,8 @@ const templateCache = new Map();
 export const CHARACTER_INFO = {
   Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
   Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
-  Naman:{name:'Naman',role:'Original Hero',title:'Original Adventurer',file:'/models/Naman.glb',primaryColor:'#e7a83d',secondaryColor:'#fff0c7',accentColor:'#ffd77b',hairColor:'#4b3022',desc:'Naman is back as a separate character.'},
-  Joe:{name:'Joe',role:'New Hero',title:'Bright Adventurer',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4b9de8',secondaryColor:'#e8f4ff',accentColor:'#8bd4ff',hairColor:'#30243a',desc:'A new friend joining the adventure.'},
+  Naman:{name:'Naman',role:'New Hero',title:'Bright Adventurer',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4b9de8',secondaryColor:'#e8f4ff',accentColor:'#8bd4ff',hairColor:'#30243a',desc:'A new friend joining the adventure.'},
+  Joe:{name:'Joe',role:'Original Hero',title:'Original Adventurer',file:'/models/Naman.glb',primaryColor:'#e7a83d',secondaryColor:'#fff0c7',accentColor:'#ffd77b',hairColor:'#4b3022',desc:'Joe is back as a separate character.'},
   Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
   Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-character (4).glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
   Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
