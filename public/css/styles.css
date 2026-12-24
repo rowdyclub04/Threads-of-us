@@ -3520,3 +3520,35 @@ body:has(#screen-home.active) {
     z-index: 30 !important;
   }
 }
+
+
+/* FEATURED CREATOR CREDIT — make the creator name clearly stand out on the home screen. */
+#screen-home .hero-creator-credit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 8px;
+  margin-top: 16px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 211, 112, .58);
+  border-radius: 999px;
+  color: #ffe7a8;
+  background: linear-gradient(100deg, rgba(91, 55, 19, .48), rgba(37, 47, 77, .58));
+  box-shadow: 0 0 12px rgba(255, 190, 76, .22), inset 0 0 12px rgba(255, 220, 145, .08);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .16em;
+  text-shadow: 0 0 10px rgba(255, 205, 112, .35);
+}
+#screen-home .hero-creator-credit strong {
+  color: #fff2c2;
+  font-size: 1.12em;
+  font-weight: 1000;
+  letter-spacing: .12em;
+  text-shadow: 0 0 7px rgba(255, 221, 140, .72), 0 0 18px rgba(255, 177, 70, .42);
+}
+#screen-home .home-footer .footer-credit {
+  color: #ffe3a1;
+  text-shadow: 0 0 10px rgba(255, 190, 76, .42);
+}
