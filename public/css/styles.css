@@ -3661,3 +3661,15 @@ body:has(#screen-home.active) {
     justify-self: end !important;
   }
 }
+
+
+/* MOBILE CONTROL COMFORT — add more thumb room between every gameplay button. */
+@media (pointer: coarse) and (max-width: 1024px) and (orientation: landscape) {
+  body.mobile-game-active #hud .touch-cluster {
+    row-gap: clamp(15px, 2.4vw, 22px) !important;
+    column-gap: clamp(14px, 2.2vw, 22px) !important;
+  }
+  body.mobile-game-active #hud .touch-controls {
+    gap: clamp(36px, 6vw, 76px) !important;
+  }
+}
