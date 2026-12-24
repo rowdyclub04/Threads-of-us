@@ -17,7 +17,6 @@ export const CHARACTER_INFO = {
   Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
   Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-character (4).glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
   Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
-  Jyo:{name:'Jyo',role:'New Hero',title:'Joyful Adventurer',file:'/models/jyo.glb',primaryColor:'#e7a83d',secondaryColor:'#fff0c7',accentColor:'#ffd77b',hairColor:'#4b3022',desc:'A joyful new friend joining the adventure.'},
 };
 
 const OUTFIT_PALETTES = {
