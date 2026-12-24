@@ -7,7 +7,7 @@ const DEFAULT_SAVE = {
   selectedCharacter: 'Nobita',
   selectedOutfit: {
     Nobita: 'classic',
-    Shizuka: 'classic', Joe:'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic', Thanshi:'classic', Jyo:'classic'
+    Shizuka: 'classic', Joe:'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic', Jyo:'classic'
   },
   unlockedOutfits: ['classic'],
   unlockedLevel: 1,
@@ -32,10 +32,10 @@ const DEFAULT_SAVE = {
 
 export const OUTFITS = [
   { id: 'classic', name: 'Classic Explorer', cost: 0, color: '#58b4ff', accent: '#ffe184', desc: 'Original friendship attire.' },
-  { id: 'golden', name: 'Golden Thread', cost: 40, color: '#ffd34f', accent: '#fff4c2', desc: 'Radiant cape woven from golden stars.' },
-  { id: 'emerald', name: 'Forest Spirit', cost: 80, color: '#45d490', accent: '#b7ffe0', desc: 'Enchanted emerald scarf & leaf aura.' },
-  { id: 'crystal', name: 'Frost Crystal', cost: 130, color: '#7be8ff', accent: '#e0faff', desc: 'Shimmering snowflake halo & icy trail.' },
-  { id: 'royal', name: 'Royal Crown', cost: 200, color: '#c48bff', accent: '#ffd34f', desc: 'Crowned champion of the Final Kingdom.' }
+  { id: 'golden', name: 'Golden Thread Set', cost: 40, color: '#ffd34f', accent: '#fff4c2', desc: 'Golden explorer clothes + floating halo accessory.' },
+  { id: 'emerald', name: 'Forest Spirit Set', cost: 80, color: '#45d490', accent: '#b7ffe0', desc: 'Forest-green adventurer clothes + enchanted scarf.' },
+  { id: 'crystal', name: 'Frost Crystal Set', cost: 130, color: '#7be8ff', accent: '#e0faff', desc: 'Ice-blue crystal clothes + orbiting frost ring.' },
+  { id: 'royal', name: 'Royal Champion Set', cost: 200, color: '#c48bff', accent: '#ffd34f', desc: 'Royal purple-and-gold clothes + a wearable crown.' }
 ];
 
 function cloneDefault() {
@@ -48,7 +48,7 @@ function mergeSave(parsed) {
   return {
     ...base,
     ...parsed,
-    selectedCharacter: ['Nobita','Shizuka','Joe','Punith','Gnan','Reyanshi','Thanshi','Jyo'].includes(parsed.selectedCharacter) ? parsed.selectedCharacter : base.selectedCharacter,
+    selectedCharacter: ['Nobita','Shizuka','Joe','Punith','Gnan','Reyanshi','Jyo'].includes(parsed.selectedCharacter) ? parsed.selectedCharacter : base.selectedCharacter,
     selectedOutfit: { ...base.selectedOutfit, ...(parsed.selectedOutfit || {}) },
     unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length
       ? Array.from(new Set(['classic', ...parsed.unlockedOutfits]))
