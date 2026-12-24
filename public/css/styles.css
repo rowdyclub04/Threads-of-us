@@ -1081,3 +1081,13 @@ input::placeholder {
 .store-buy:disabled { opacity:.8; cursor:default; }
 .store-footnote { margin-top:16px; text-align:center; }
 @media(max-width:600px) { .store-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .store-item-art { height:105px; } .store-item-copy { padding:10px; } .store-item-copy h3 { font-size:13px; } .store-item-copy p { font-size:10px; } .store-buy { padding:7px 9px; } }
+
+
+/* Primary home shortcuts: keep Characters and Store visible without scrolling. */
+.hero-shortcuts { display:flex; flex-wrap:wrap; gap:10px; margin-top:13px; }
+.hero-shortcut { min-height:48px; padding:12px 17px; border-radius:13px; font-size:12px; font-weight:900; letter-spacing:.07em; border:1px solid rgba(255,220,240,.42); background:rgba(255,255,255,.10); backdrop-filter:blur(12px); }
+.hero-character { color:#dff4ff; border-color:rgba(103,194,255,.62); background:linear-gradient(110deg,rgba(42,132,202,.34),rgba(255,255,255,.08)); }
+.hero-store { color:#ffe4f2; border-color:rgba(255,130,196,.68); background:linear-gradient(110deg,rgba(190,65,135,.38),rgba(255,212,87,.12)); box-shadow:0 0 22px rgba(255,130,196,.12); }
+.hero-shortcut:hover { transform:translateY(-2px); filter:brightness(1.16); }
+#screen-home .world-showcase { margin-top:18px; }
+@media(max-width:640px) { .hero-shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .hero-shortcut { padding:11px 8px; font-size:10px; } }
