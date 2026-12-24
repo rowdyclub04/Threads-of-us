@@ -284,7 +284,7 @@ export class GameEngine {
     this.world = world;
     this._setupLighting(world);
     this.sceneryAnim = populateWorldScenery(this.scene, world, 42);
-    this.particleField = createParticleField(1, 180, 42);
+    this.particleField = createParticleField(1, this.isMobileDevice ? 35 : 180, 42);
     this.scene.add(this.particleField);
 
     // Floating green meadow island + castle silhouette in distance
@@ -364,7 +364,7 @@ export class GameEngine {
 
     this._setupLighting(this.world);
     this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 70 : 220, this.level.maxX);
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 35 : 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
@@ -902,6 +902,14 @@ export class GameEngine {
     this.rafId = requestAnimationFrame(() => this._loop());
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
+
+    // Reduce mobile GPU pressure by limiting rendered frames to ~40 FPS.
+    // Simulation and touch input still update on every animation frame.
+    if (this.isMobileDevice) {
+      const now = performance.now();
+      if (this._lastMobileRender && now - this._lastMobileRender < 25) return;
+      this._lastMobileRender = now;
+    }
 
     // Shared environmental animations
     updateParticleField(this.particleField, dt, elapsed);
