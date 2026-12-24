@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://threads-of-us.onrender.com/sitemap.xml
