@@ -285,7 +285,7 @@ export class GameEngine {
     this.world = world;
     this._setupLighting(world);
     this.sceneryAnim = populateWorldScenery(this.scene, world, 42);
-    this.particleField = createParticleField(1, this.isMobileDevice ? 22 : 180, 42);
+    this.particleField = createParticleField(1, 180, 42);
     this.scene.add(this.particleField);
 
     // Floating green meadow island + castle silhouette in distance
