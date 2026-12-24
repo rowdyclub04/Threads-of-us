@@ -46,7 +46,7 @@ function cleanName(val, fallback) {
 }
 
 function cleanCharacter(val) {
-  return ['Nobita','Shizuka','Aria','Rex','Luna','Zane','Mia','Kai'].includes(val) ? val : 'Nobita';
+  return ['Nobita','Shizuka','Naman','Punith','Gnan','Reyanshi','Thanshi','Jyo'].includes(val) ? val : 'Nobita';
 }
 
 function cleanOutfit(val) {
