@@ -3467,3 +3467,37 @@ body:has(#screen-home.active) {
     overscroll-behavior-y: auto;
   }
 }
+
+
+/* HOME SCROLL STABILITY — use a definite viewport-sized scroll container.
+   The previous auto-height fixed panel could be recalculated during touch
+   scrolling on mobile, producing a sticky/juddering scroll. */
+#screen-home.active {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: auto;
+  touch-action: pan-y;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+#screen-home.active > * {
+  flex: 0 0 auto;
+}
+@media (pointer: coarse) {
+  #screen-home.active {
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+}
