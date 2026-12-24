@@ -31,7 +31,7 @@ export class GameEngine {
     this.rafId = null;
 
     this.mode = 'showcase'; // 'showcase' | 'playing' | 'paused' | 'cinematic' | 'victory' | 'gameover'
-    this.quality = 'high';
+    // Start mobile devices in a conservative GPU mode to avoid WebGL tab crashes.\n    this.isMobileDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;\n    this.quality = this.isMobileDevice ? 'low' : 'high';
     this.cameraShakeEnabled = true;
     this.cameraModes = ['side', 'behind', 'front', 'cinematic'];
     this.cameraMode = 'side';
@@ -162,7 +162,7 @@ export class GameEngine {
     this.camera = new THREE.PerspectiveCamera(52, w / h, 0.1, 320);
     this.camera.position.set(0, 4.5, 16);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({\n      antialias: !this.isMobileDevice,\n      alpha: false,\n      powerPreference: this.isMobileDevice ? 'low-power' : 'high-performance',\n      stencil: false,\n      depth: true\n    });
     this.renderer.setSize(w, h);
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound, false);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound, false);
@@ -189,7 +189,7 @@ export class GameEngine {
     this.quality = quality;
     if (!this.renderer) return;
     // Cap render resolution to keep long 3D levels responsive on mid-range phones.
-    const mobile = window.matchMedia?.('(max-width: 760px)').matches || false;
+    const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
     const dpr = quality === 'low' ? 1
       : quality === 'medium' ? Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.4)
       : Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.75);
