@@ -2693,3 +2693,124 @@ input[type="text"]:focus {
 @media(max-width:900px){#screen-home .hero-art.world-art{height:360px;min-height:360px}}
 @media(max-width:640px){#screen-home .hero-art.world-art{height:285px;min-height:285px}.treehouse-cabin{transform:scale(.9)}}
 @media(prefers-reduced-motion:reduce){#screen-home .tree-lantern,#screen-home .tree-firefly{animation:none!important}}
+
+
+/* TREEHOUSE ONLY — GRAND ENCHANTED TREE PALACE UPGRADE
+   Keeps the homepage layout, copy and buttons untouched. */
+#screen-home .ancient-tree-scene{
+  transform:scale(1.08);
+  transform-origin:50% 58%;
+  filter:drop-shadow(0 26px 28px rgba(0,0,0,.48));
+}
+#screen-home .tree-canopy{
+  border:1px solid rgba(210,255,202,.24);
+  box-shadow:inset -20px -22px 30px rgba(5,30,42,.42),inset 12px 10px 22px rgba(224,255,194,.15),0 0 38px rgba(92,238,177,.24);
+}
+#screen-home .canopy-back{
+  background:
+    radial-gradient(ellipse at 22% 35%,rgba(238,255,180,.75) 0 2%,transparent 3%),
+    radial-gradient(ellipse at 68% 22%,rgba(255,231,151,.65) 0 1.5%,transparent 3%),
+    radial-gradient(ellipse at 35% 27%,#d7efa8 0%,#80c78e 25%,#347c68 62%,#153c4b 100%);
+}
+#screen-home .canopy-left,#screen-home .canopy-right{
+  background:radial-gradient(ellipse at 35% 24%,#d6efa9 0%,#76bb83 25%,#34745f 59%,#173d49 100%);
+}
+#screen-home .tree-trunk{
+  width:22%;left:39%;top:29%;height:68%;
+  background:linear-gradient(90deg,#29283d 0%,#654238 17%,#b47a4d 35%,#e0ad69 49%,#966044 67%,#382d40 100%);
+  filter:drop-shadow(8px 8px 8px rgba(0,0,0,.28));
+}
+#screen-home .tree-trunk::before{
+  content:"";position:absolute;inset:8% 18%;
+  background:repeating-linear-gradient(97deg,transparent 0 13px,rgba(255,220,157,.17) 14px 16px,transparent 17px 28px);
+  clip-path:polygon(35% 0,70% 0,100% 100%,0 100%);
+}
+#screen-home .treehouse-platform{
+  left:18%;top:57%;width:65%;height:8%;
+  background:linear-gradient(180deg,#ffe0a1 0%,#b8794e 25%,#633e42 75%,#30283d 100%);
+  clip-path:polygon(8% 0,92% 0,100% 52%,89% 100%,11% 100%,0 52%);
+  box-shadow:0 10px 20px rgba(0,0,0,.4);
+}
+#screen-home .treehouse-cabin{
+  left:27%;top:23%;width:47%;height:43%;
+  filter:drop-shadow(0 14px 16px rgba(0,0,0,.5));
+}
+#screen-home .cabin-wall{
+  left:7%;right:7%;top:29%;bottom:0;
+  border:4px solid #f0c58a;border-radius:9px 9px 4px 4px;
+  background:
+    repeating-linear-gradient(90deg,rgba(55,32,42,.18) 0 3px,transparent 4px 24px),
+    linear-gradient(100deg,#704653,#d49a61 42%,#986044 72%,#563a4b);
+  box-shadow:inset 0 0 0 5px rgba(255,231,174,.2),inset 0 -14px 22px rgba(45,25,42,.28);
+}
+#screen-home .cabin-roof{
+  top:-2%;height:53%;
+  background:linear-gradient(155deg,#fff0b6 0%,#d99b61 25%,#9b4f58 58%,#4d3b5d 100%);
+  clip-path:polygon(50% 0,100% 80%,94% 100%,50% 34%,6% 100%,0 80%);
+  filter:drop-shadow(0 8px 8px rgba(0,0,0,.5));
+}
+#screen-home .cabin-roof::after{
+  content:"";position:absolute;left:48%;top:8%;width:4%;height:78%;
+  background:rgba(255,239,186,.72);transform:rotate(39deg);filter:blur(2px);
+}
+#screen-home .cabin-window{
+  top:19%;width:17%;height:35%;
+  border:4px solid #ffe3a5;border-radius:48% 48% 8px 8px;
+  background:radial-gradient(circle at 50% 38%,#fffde0 0%,#ffe38a 28%,#ffad4e 57%,#9b4b4a 100%);
+  box-shadow:0 0 10px #fff0a9,0 0 28px #ffbd61,0 0 48px rgba(255,170,75,.7);
+}
+#screen-home .window-one{left:15%}#screen-home .window-two{right:15%}
+#screen-home .cabin-door{
+  left:41%;width:18%;height:58%;
+  border:3px solid #f3cb8a;border-radius:48% 48% 2px 2px;
+  background:linear-gradient(90deg,#3e3047,#a46b4d 48%,#4a3547);
+  box-shadow:inset 0 0 12px rgba(255,209,128,.2),0 0 12px rgba(255,195,111,.25);
+}
+#screen-home .cabin-door::after{
+  content:"";position:absolute;right:13%;top:54%;width:5px;height:5px;border-radius:50%;
+  background:#ffe9a5;box-shadow:0 0 8px #ffd36e;
+}
+#screen-home .cabin-balcony{
+  left:-5%;right:-5%;bottom:-8%;height:20%;
+  border:4px solid #f3cf91;border-top-width:5px;border-radius:5px;
+  background:repeating-linear-gradient(90deg,transparent 0 9%,#e2b477 10% 12%,transparent 13% 22%);
+  box-shadow:0 8px 13px rgba(0,0,0,.4),inset 0 0 0 2px rgba(87,48,48,.4);
+}
+#screen-home .cabin-balcony::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,#fff0b5,#bd8052,#fff0b5);
+}
+#screen-home .treehouse-cabin::before{
+  content:"";position:absolute;z-index:4;left:2%;right:2%;top:27%;height:7%;
+  background:linear-gradient(180deg,#ffe0a2,#a86c4c);
+  clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);
+}
+#screen-home .tree-lantern{
+  font-size:27px;color:#fff8c8;
+  text-shadow:0 0 8px #fff2a6,0 0 20px #ffc45b,0 0 38px #ff9c45;
+}
+#screen-home .lantern-one{left:23%;top:47%}
+#screen-home .lantern-two{right:18%;top:43%}
+#screen-home .tree-waterfall{
+  width:6%;top:62%;height:32%;
+  background:linear-gradient(90deg,transparent,rgba(92,211,255,.42),#efffff 48%,rgba(88,207,255,.75),transparent);
+  box-shadow:0 0 15px #80e8ff,0 0 34px rgba(89,201,255,.7);
+}
+#screen-home .crystal-bridge{
+  left:3%;right:3%;bottom:7%;height:16px;
+  border-top:5px solid #e4fbff;
+  box-shadow:0 -5px 16px #9beaff,0 -12px 34px rgba(105,218,255,.7);
+}
+#screen-home .tree-root{
+  height:22%;top:76%;
+  background:linear-gradient(180deg,#bb8053,#67444a 45%,#302b42);
+  box-shadow:inset 0 5px 8px rgba(255,218,153,.22),0 12px 18px rgba(0,0,0,.3);
+}
+#screen-home .tree-firefly{font-size:16px;color:#fff4b9;text-shadow:0 0 9px #fff0a2,0 0 22px #ffd66c}
+@media(max-width:900px){
+  #screen-home .ancient-tree-scene{transform:scale(1.02);transform-origin:50% 58%}
+}
+@media(max-width:640px){
+  #screen-home .ancient-tree-scene{transform:scale(1.04);transform-origin:50% 58%}
+  #screen-home .treehouse-cabin{transform:scale(.96)}
+}
