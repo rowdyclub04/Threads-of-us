@@ -177,57 +177,64 @@ export class AudioSystem {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
     }
-    if (!this.ctx) return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
+
+    // Original layered adventure score: melody, warm chord pads, bass and a
+    // gentle repeating arpeggio. All notes are synthesized locally.
     const scale = WORLD_SCALES[worldId] || WORLD_SCALES[1];
-    const tempo = worldId === 5 ? 360 : worldId === 3 ? 520 : worldId === 2 ? 430 : 390;
-    const melodyPattern = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 6, 5, 4, 2, 1, 2];
-    const bassPattern = [0, 0, 3, 3, 4, 4, 2, 2];
+    const tempo = worldId === 5 ? 420 : worldId === 3 ? 560 : worldId === 2 ? 470 : 440;
+    const melody = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 6, 5, 4, 2, 1, 2];
+    const chords = worldId === 2 || worldId === 5
+      ? [[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 1]]
+      : [[0, 2, 4], [4, 6, 1], [5, 7, 2], [3, 5, 0]];
+
+    const voice = (frequency, type, peak, duration, when, destination = this.musicGain) => {
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, when);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), when + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      osc.connect(env);
+      env.connect(destination);
+      osc.start(when);
+      osc.stop(when + duration + 0.06);
+    };
 
     this.musicTimer = setInterval(() => {
       if (!this.ctx || this.settings.muted || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
-      const idx = this.stepIndex % melodyPattern.length;
-      const freq = scale[melodyPattern[idx] % scale.length];
+      const step = this.stepIndex++;
+      const note = scale[melody[step % melody.length] % scale.length];
 
-      // Harp/music-box lead note
-      const osc = this.ctx.createOscillator();
-      const env = this.ctx.createGain();
-      osc.type = worldId === 3 ? 'sine' : worldId === 5 ? 'triangle' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
+      // Soft bell-like lead melody.
+      voice(note, 'sine', 0.115, 0.62, now);
+      voice(note * 2, 'triangle', 0.022, 0.24, now + 0.018);
 
-      const dur = worldId === 3 ? 0.9 : 0.45;
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      osc.connect(env);
-      env.connect(this.musicGain);
-      osc.start(now);
-      osc.stop(now + dur + 0.04);
-
-      // Warm pad bass every 2 beats
-      if (this.stepIndex % 2 === 0) {
-        const bFreq = scale[bassPattern[(this.stepIndex / 2) % bassPattern.length]] * 0.5;
-        const bass = this.ctx.createOscillator();
-        const bEnv = this.ctx.createGain();
-        bass.type = 'sine';
-        bass.frequency.setValueAtTime(bFreq, now);
-        bEnv.gain.setValueAtTime(0.0001, now);
-        bEnv.gain.exponentialRampToValueAtTime(0.16, now + 0.08);
-        bEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-        bass.connect(bEnv);
-        bEnv.connect(this.musicGain);
-        bass.start(now);
-        bass.stop(now + 1.0);
+      // Sustained three-note harmony, changing every four beats.
+      if (step % 4 === 0) {
+        const chord = chords[Math.floor(step / 4) % chords.length];
+        chord.forEach((degree, i) => {
+          const hz = scale[degree % scale.length] * (i === 0 ? 0.5 : 1);
+          voice(hz, 'sine', i === 0 ? 0.075 : 0.035, 1.72, now);
+        });
       }
 
-      // Soft forest bird chirp / underwater bubble / sky sparkle occasionally
-      if (this.stepIndex % 8 === 4 && Math.random() > 0.35) {
+      // Rounded bass pulse and quiet high arpeggio keep the track moving.
+      if (step % 2 === 0) {
+        const bassNote = scale[chords[Math.floor(step / 4) % chords.length][0] % scale.length] * 0.5;
+        voice(bassNote, 'triangle', 0.095, 0.72, now);
+      }
+      if (step % 2 === 1) {
+        const arp = scale[(melody[(step + 5) % melody.length] + 2) % scale.length] * 2;
+        voice(arp, 'sine', 0.025, 0.20, now + 0.06);
+      }
+
+      if (step % 8 === 4 && Math.random() > 0.4) {
         if (worldId === 1) this._birdChirp();
         else if (worldId === 3) this._bubble();
       }
-
-      this.stepIndex++;
     }, tempo);
   }
 
