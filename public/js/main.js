@@ -36,6 +36,7 @@ function showScreen(name) {
   }
   const inGame = name === 'playing' || name === 'pause' || name === 'victory' || name === 'gameover' || name === 'ending';
   $('hud').classList.toggle('active', inGame && name === 'playing');
+  document.body.classList.toggle('mobile-game-active', name === 'playing');
 
   if (name !== 'chars' && charPreview) {
     charPreview.stop();
@@ -215,6 +216,10 @@ function finishLevel(snap, isFinalEnding) {
 
 function startGame(levelId, isCoop = false) {
   audio.unlock();
+  // Request landscape orientation on supported mobile browsers; CSS provides a rotate prompt otherwise.
+  if (window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) {
+    try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch (_) {}
+  }
   currentLevelId = levelId;
   const partner = isCoop ? mp.getPartner() : null;
   $('hud-partner-status').textContent = isCoop
