@@ -36,11 +36,11 @@ function makeNameTag(text, colorHex) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Pill background
-  ctx.fillStyle = 'rgba(20, 14, 42, 0.72)';
+  // Center the nameplate across the canvas so the text sits inside it.
+  ctx.fillStyle = 'rgba(20, 14, 42, 0.82)';
   ctx.strokeStyle = colorHex;
   ctx.lineWidth = 4;
-  const x = 18, y = 12, w = 220, h = 40, r = 20;
+  const x = 18, y = 24, w = 476, h = 80, r = 40;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -56,14 +56,14 @@ function makeNameTag(text, colorHex) {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 44px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text.slice(0, 14), 256, 66);
+  ctx.fillText(text.slice(0, 14), 256, 64);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  // Let world geometry occlude the label so it never draws over solid obstacles.\n  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
   sprite.scale.set(2.1, 0.52, 1);
   sprite.position.set(0, 2.75, 0);
   sprite.renderOrder = 10;
