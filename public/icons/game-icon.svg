@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#09243b"/><stop offset="1" stop-color="#07101f"/></linearGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2a8"/><stop offset=".52" stop-color="#ffc64c"/><stop offset="1" stop-color="#f18a45"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#39e8d2" stop-opacity=".55"/><stop offset="1" stop-color="#39e8d2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="238" r="190" fill="url(#glow)"/>
+  <path d="M112 142c104-74 184 76 288 0M112 370c104 74 184-76 288 0" fill="none" stroke="#53e4d2" stroke-width="13" stroke-linecap="round" opacity=".8"/>
+  <path d="M156 174c0 112 200 52 200 164M356 174c0 112-200 52-200 164" fill="none" stroke="url(#thread)" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="34" fill="#fff1b4" stroke="#ffc64c" stroke-width="12"/>
+  <path d="M256 72l13 34 35 13-35 13-13 34-13-34-35-13 35-13z" fill="#fff0ad"/>
+  <text x="256" y="454" text-anchor="middle" fill="#f8e9bd" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="5">THREADS OF US</text>
+</svg>
