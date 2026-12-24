@@ -228,7 +228,6 @@ function startGame(levelId, isCoop = false) {
     Punith:'Brave Companion: ready to run into adventure!',
     Gnan:'Clever Companion: ready to solve every challenge!',
     Reyanshi:'Kind Adventurer: bring heart to the journey!',
-    Thanshi:'Cheerful Companion: bring joy to every world!',
     Jyo:'Joyful Adventurer: let the adventure begin!'
   };
   if (perkMessages[save.selectedCharacter]) showToast(perkMessages[save.selectedCharacter], 3600);
@@ -302,6 +301,57 @@ function renderOutfits() {
     };
     container.appendChild(chip);
   });
+}
+
+
+function renderStore() {
+  const grid = $('store-grid');
+  if (!grid) return;
+  $('store-coins').textContent = save.totalCoins;
+  grid.innerHTML = '';
+  const current = save.selectedOutfit[save.selectedCharacter] || 'classic';
+  OUTFITS.forEach(item => {
+    const owned = save.unlockedOutfits.includes(item.id);
+    const equipped = current === item.id;
+    const card = document.createElement('article');
+    card.className = 'store-item' + (equipped ? ' equipped' : '');
+    card.innerHTML = `
+      <div class="store-item-art" style="--item-color:${item.color};--item-accent:${item.accent}">
+        <span class="store-item-spark">✦</span><span class="store-item-icon">${item.id === 'classic' ? '👕' : item.id === 'golden' ? '👑' : item.id === 'emerald' ? '🧣' : item.id === 'crystal' ? '💠' : '👑'}</span>
+        <span class="store-item-tag">${item.id === 'classic' ? 'STARTER' : 'OUTFIT + ACCESSORY'}</span>
+      </div>
+      <div class="store-item-copy"><h3>${item.name}</h3><p>${item.desc}</p>
+      <div class="store-item-bottom"><strong>${owned ? 'OWNED' : '🪙 ' + item.cost}</strong>
+      <button class="btn ${equipped ? '' : 'primary'} store-buy" type="button">${equipped ? '✓ EQUIPPED' : owned ? 'EQUIP' : 'UNLOCK'}</button></div></div>`;
+    const button = card.querySelector('button');
+    button.disabled = equipped;
+    button.onclick = () => {
+      audio.playClick();
+      if (owned) {
+        save.selectedOutfit[save.selectedCharacter] = item.id;
+        persistSave(save);
+        charPreview?.setOutfit(item.id);
+        showToast(item.name + ' equipped!');
+      } else {
+        const result = unlockOutfit(save, item.id);
+        if (!result.ok) { showToast(`You need ${item.cost - save.totalCoins} more coins.`); return; }
+        save.selectedOutfit[save.selectedCharacter] = item.id;
+        persistSave(save);
+        charPreview?.setOutfit(item.id);
+        audio.playChest();
+        showToast(item.name + ' unlocked and equipped!');
+      }
+      renderStore();
+      refreshHomeStats();
+      renderOutfits();
+    };
+    grid.appendChild(card);
+  });
+}
+function openStore() {
+  audio.playClick();
+  renderStore();
+  showScreen('store');
 }
 
 // ---------- LEVEL SELECT UI ----------
@@ -439,6 +489,7 @@ $('btn-open-mp').onclick = () => {
   showScreen('mp');
 };
 $('btn-open-chars').onclick = openCharScreen;
+$('btn-open-store').onclick = openStore;
 $('btn-open-levels').onclick = openLevelSelect;
 $('btn-open-achievements').onclick = () => {
   audio.playClick();
@@ -493,7 +544,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all eight heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Nobita","Shizuka","Joe","Punith","Gnan","Reyanshi","Thanshi","Jyo"].includes(name)) return;
+  if (!["Nobita","Shizuka","Joe","Punith","Gnan","Reyanshi","Jyo"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
