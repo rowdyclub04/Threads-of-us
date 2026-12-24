@@ -3801,3 +3801,11 @@ body:has(#screen-home.active) {
     transform-origin: center right;
   }
 }
+
+
+/* Nudge the left/right movement pad slightly inward from the screen edge. */
+@media (max-width: 900px) {
+  body.mobile-game-active #hud .touch-cluster:first-child {
+    transform: translateX(12px);
+  }
+}
