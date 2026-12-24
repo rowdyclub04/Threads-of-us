@@ -986,3 +986,71 @@ input::placeholder {
   #screen-home::before,.hero-logo span,.hero-play::before,.hero-art::before,.orbit-one,.orbit-two,.hero-emblem { animation:none!important; }
   .home-feature,.btn { transition:none!important; }
 }
+
+
+/* ================== WORLD-CLASS ADVENTURE HOME EXPERIENCE ================== */
+#screen-home { position:relative; min-height:100%; overflow-x:hidden; overflow-y:auto; }
+#screen-home .home-top-bar, #screen-home .home-hero, #screen-home .world-showcase, #screen-home .home-bottom { position:relative; z-index:1; }
+#screen-home::before { opacity:.62; background-size:330px 270px; }
+#screen-home::after { opacity:.10; }
+#screen-home .home-hero { min-height:clamp(350px,48vh,570px); margin-top:clamp(8px,2vh,22px); margin-bottom:clamp(8px,2vh,22px); }
+#screen-home .hero-copy { padding-left:clamp(0px,2.5vw,38px); }
+#screen-home .hero-eyebrow { color:#ffe1ef; letter-spacing:.17em; }
+#screen-home .hero-logo { font-size:clamp(4.2rem,9.4vw,9rem); letter-spacing:-.065em; line-height:.78; }
+#screen-home .hero-logo span { filter:drop-shadow(0 0 25px rgba(255,165,215,.18)); }
+#screen-home .hero-tagline { font-size:clamp(15px,1.55vw,21px); max-width:540px; }
+#screen-home .hero-art { min-height:390px; height:min(54vh,570px); }
+#screen-home .hero-emblem { width:clamp(220px,25vw,340px); }
+#screen-home .emblem-thread { font-size:clamp(140px,17vw,220px); }
+#screen-home .hero-orbit { filter:drop-shadow(0 0 12px rgba(255,196,228,.16)); }
+#screen-home .hero-world-tag { right:0; bottom:8%; }
+#screen-home .hero-play { min-height:58px; border-radius:16px; font-weight:950; letter-spacing:.08em; }
+#screen-home .hero-coop { min-height:58px; border-radius:16px; font-weight:900; }
+.world-showcase { width:100%; max-width:1360px; margin:0 auto clamp(12px,2vh,22px); }
+.world-showcase-heading { display:flex; align-items:center; gap:10px; margin:0 2px 10px; color:#ffe5b7; font-size:10px; font-weight:950; letter-spacing:.2em; }
+.world-showcase-heading i { color:#ff9fd1; font-style:normal; }
+.world-showcase-heading small { margin-left:auto; color:rgba(226,214,245,.58); font-size:8px; letter-spacing:.15em; }
+.world-showcase-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+.world-preview { --world-glow:rgba(119,220,166,.22); position:relative; min-height:104px; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; padding:12px 13px; border:1px solid rgba(255,255,255,.17); border-radius:15px; background:linear-gradient(145deg,rgba(28,66,62,.9),rgba(12,19,39,.94)); box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.12); transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+.world-preview::before { content:""; position:absolute; z-index:-1; inset:0; opacity:.9; background:radial-gradient(ellipse at 78% 12%,var(--world-glow),transparent 58%),linear-gradient(120deg,transparent 35%,rgba(255,255,255,.06)); }
+.world-preview::after { content:""; position:absolute; z-index:-1; width:120px; height:120px; right:-34px; top:-48px; border:1px solid rgba(255,255,255,.16); border-radius:50%; box-shadow:0 0 0 13px rgba(255,255,255,.025),0 0 0 28px rgba(255,255,255,.018); }
+.world-preview:hover { transform:translateY(-4px); border-color:rgba(255,220,174,.55); box-shadow:0 18px 36px rgba(0,0,0,.26),0 0 24px var(--world-glow); }
+.world-preview .world-symbol { position:absolute; right:14px; top:12px; font-size:27px; filter:drop-shadow(0 5px 12px rgba(0,0,0,.35)); }
+.world-preview b { color:#fff4e8; font-size:9px; letter-spacing:.09em; }
+.world-preview small { margin-top:4px; color:rgba(239,229,248,.72); font-size:9px; }
+.world-preview em { position:absolute; left:12px; top:12px; color:rgba(255,255,255,.7); font-size:8px; font-style:normal; letter-spacing:.12em; }
+.world-preview.crystal { --world-glow:rgba(111,197,255,.28); background:linear-gradient(145deg,#183e67,#10172f 80%); }
+.world-preview.sky { --world-glow:rgba(164,177,255,.30); background:linear-gradient(145deg,#39416f,#151a39 80%); }
+.world-preview.ember { --world-glow:rgba(255,133,89,.28); background:linear-gradient(145deg,#673a38,#24172e 80%); }
+.world-preview.starlight { --world-glow:rgba(193,137,255,.3); background:linear-gradient(145deg,#44336e,#15142f 80%); }
+#screen-home .home-feature-row { gap:9px; }
+#screen-home .home-feature { min-height:66px; }
+#screen-home .home-footer { padding-top:10px; }
+@media(max-width:900px) {
+ #screen-home .home-hero { min-height:350px; }
+ .world-showcase-grid { grid-template-columns:repeat(5,minmax(145px,1fr)); overflow-x:auto; padding:2px 2px 9px; scrollbar-width:thin; }
+ .world-showcase-heading small { display:none; }
+}
+@media(max-width:640px) {
+ #screen-home { padding:10px 11px 12px; }
+ #screen-home .home-hero { min-height:0; margin:18px auto 12px; }
+ #screen-home .hero-logo { font-size:clamp(3.55rem,17.5vw,5.7rem); }
+ #screen-home .hero-art { min-height:155px; height:160px; }
+ #screen-home .hero-emblem { width:128px; }
+ #screen-home .emblem-thread { font-size:82px; }
+ #screen-home .hero-play,#screen-home .hero-coop { min-height:47px; }
+ .world-showcase { margin:4px 0 14px; }
+ .world-showcase-heading { font-size:9px; margin-bottom:8px; }
+ .world-showcase-grid { grid-template-columns:repeat(5,155px); gap:8px; }
+ .world-preview { min-height:94px; padding:10px; }
+ .world-preview b { font-size:8px; }
+ .world-preview small { font-size:8px; }
+ #screen-home .home-feature-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #screen-home .home-footer { margin-top:9px; }
+}
+@media(max-height:760px) and (min-width:641px) {
+ #screen-home .home-hero { min-height:300px; margin:4px auto 8px; }
+ #screen-home .hero-art { min-height:280px; height:38vh; }
+ .world-preview { min-height:86px; }
+}
+@media(prefers-reduced-motion:reduce) { .world-preview { transition:none; } }
