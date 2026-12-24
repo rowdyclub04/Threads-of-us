@@ -31,9 +31,11 @@ export class GameEngine {
     this.rafId = null;
 
     this.mode = 'showcase'; // 'showcase' | 'playing' | 'paused' | 'cinematic' | 'victory' | 'gameover'
-    // Start mobile devices in a conservative GPU mode to avoid WebGL tab crashes.
+    // Keep the same high visual-quality profile on desktop and mobile.
+    // Mobile resolution remains capped to the same high-quality DPR as desktop
+    // to balance visual consistency with phone GPU limits.
     this.isMobileDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
-    this.quality = this.isMobileDevice ? 'low' : 'high';
+    this.quality = 'high';
     this.cameraShakeEnabled = true;
     this.cameraModes = ['side', 'behind', 'front', 'cinematic'];
     this.cameraMode = 'side';
@@ -197,23 +199,13 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // Always enforce the lightweight profile on touch devices, even if a saved
-    // desktop graphics preference was previously set to High.
-    const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
-    const effectiveQuality = mobile ? 'low' : quality;
+    // Use the same graphics preset and pixel-density cap on every device.
+    // This keeps lighting, shadows, scenery detail and rendering quality
+    // consistent between PC and mobile while avoiding excessive phone DPR.
+    const effectiveQuality = quality || 'high';
     this.quality = effectiveQuality;
-    // Render mobile gameplay closer to the phone's native display density.
-    // Use the actual game canvas/container dimensions so landscape and the
-    // portrait-rotation fallback receive the same sharpness without guessing
-    // from the browser's outer viewport dimensions.
     const nativeDpr = window.devicePixelRatio || 1;
-    const renderWidth = this.container?.clientWidth || window.innerWidth;
-    const renderHeight = this.container?.clientHeight || window.innerHeight;
-    const mobilePixelBudget = 8_000_000;
-    const mobilePixelCap = Math.sqrt(mobilePixelBudget / Math.max(1, renderWidth * renderHeight));
-    const dpr = mobile
-      ? Math.min(nativeDpr, 3, Math.max(2, mobilePixelCap))
-      : effectiveQuality === 'low' ? 1
+    const dpr = effectiveQuality === 'low' ? 1
       : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
       : Math.min(nativeDpr, 1.75);
     this.renderer.setPixelRatio(dpr);
@@ -372,8 +364,8 @@ export class GameEngine {
     this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
 
     this._setupLighting(this.world);
-    this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX, { mobile: this.isMobileDevice });
-    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 22 : 220, this.level.maxX);
+    this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
+    this.particleField = createParticleField(this.world.id, 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
