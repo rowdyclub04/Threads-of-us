@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Threads of Us",
+  "short_name": "Threads of Us",
+  "description": "A magical 3D adventure through five worlds and 50 levels. Play solo or with a friend.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "background_color": "#071b2c",
+  "theme_color": "#071b2c",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/game-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
