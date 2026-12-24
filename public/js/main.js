@@ -776,16 +776,21 @@ window.addEventListener('keyup', e => {
 });
 
 window.addEventListener('blur', () => {
-  engine.setInput('left', false);
-  engine.setInput('right', false);
-  engine.setInput('up', false);
-  engine.setInput('run', false);
+  engine.clearInputs();
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && engine.mode === 'playing') {
-    pauseGame();
-    showToast('Adventure paused while this tab was hidden.', 3200);
+  if (document.hidden) {
+    if (engine.mode === 'playing') {
+      pauseGame();
+      showToast('Adventure paused while this tab was hidden.', 3200);
+    }
+    engine.suspendRendering();
+  } else {
+    // Rebuild the drawing size and restart the frame clock without a huge
+    // catch-up delta. Gameplay stays paused until the player taps Resume.
+    engine.resumeRendering();
+    engine.clearInputs();
   }
 });
 
