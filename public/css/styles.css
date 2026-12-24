@@ -3552,3 +3552,63 @@ body:has(#screen-home.active) {
   color: #ffe3a1;
   text-shadow: 0 0 10px rgba(255, 190, 76, .42);
 }
+
+
+/* ANDROID LANDSCAPE FIX — many phones report a CSS width above 760px
+   after rotation. Keep touch-device gameplay in the mobile layout anyway. */
+@media (pointer: coarse) and (max-width: 1024px) and (orientation: landscape) {
+  html, body { width:100%; height:100%; overflow:hidden; }
+  body.mobile-game-active {
+    position:fixed; inset:0; width:100vw; height:100dvh;
+    overflow:hidden; touch-action:none;
+  }
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    position:fixed; inset:0; width:100vw; height:100dvh;
+    max-width:none; max-height:none; transform:none !important;
+  }
+  body.mobile-game-active #canvas-root { overflow:hidden; z-index:1; }
+  body.mobile-game-active #canvas-root canvas {
+    display:block; width:100% !important; height:100% !important;
+  }
+  body.mobile-game-active .vignette { pointer-events:none; }
+  body.mobile-game-active #hud {
+    z-index:30 !important; padding: max(6px,env(safe-area-inset-top)) 10px max(7px,env(safe-area-inset-bottom));
+    pointer-events:none !important;
+  }
+  body.mobile-game-active #hud .hud-top,
+  body.mobile-game-active #hud .coop-emotes,
+  body.mobile-game-active #hud .touch-controls,
+  body.mobile-game-active #hud .touch-cluster,
+  body.mobile-game-active #hud .touch-btn { pointer-events:auto !important; }
+  body.mobile-game-active #hud .hud-top { flex-direction:row; align-items:flex-start; }
+  body.mobile-game-active #hud .touch-controls {
+    position:fixed; left:0; right:0; bottom:max(7px,env(safe-area-inset-bottom));
+    display:flex; justify-content:space-between; align-items:flex-end;
+    width:100%; padding:0 14px; z-index:31;
+  }
+  body.mobile-game-active #hud .touch-cluster { display:grid; gap:7px; }
+  body.mobile-game-active #hud .touch-cluster:first-child {
+    grid-template-columns:repeat(2,clamp(48px,7vw,64px));
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child .touch-btn.run {
+    grid-column:1/3; grid-row:1; justify-self:center;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-left { grid-column:1; grid-row:2; }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-right { grid-column:2; grid-row:2; }
+  body.mobile-game-active #hud .touch-cluster:last-child {
+    grid-template-columns:repeat(2,clamp(48px,7vw,64px)); align-items:end;
+  }
+  body.mobile-game-active #hud .touch-btn {
+    position:relative; z-index:32; touch-action:none;
+    width:clamp(48px,7vw,64px); height:clamp(48px,7vw,64px);
+  }
+  body.mobile-game-active #hud .touch-btn.run {
+    width:clamp(54px,8vw,70px); height:clamp(38px,5vw,46px);
+  }
+  body.mobile-game-active .screen.active {
+    animation:none !important; overflow:hidden; overscroll-behavior:none;
+  }
+}
