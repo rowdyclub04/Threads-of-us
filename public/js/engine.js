@@ -199,17 +199,14 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // Keep mobile rendering sharp while limiting the GPU workload.
-    // Hardware antialiasing remains enabled in the renderer configuration.
-    const effectiveQuality = this.isMobileDevice ? 'high' : (quality || 'high');
+    // ULTRA pixel profile: render at the display's full native device-pixel ratio.
+    // No 2x/2.5x cap: high-density phone and desktop screens get their full
+    // available backing resolution. Hardware antialiasing stays enabled.
+    const effectiveQuality = 'high';
     this.quality = effectiveQuality;
-    const nativeDpr = window.devicePixelRatio || 1;
-    const dpr = this.isMobileDevice ? Math.min(nativeDpr, 2)
-      : effectiveQuality === 'low' ? 1
-      : effectiveQuality === 'medium' ? Math.min(nativeDpr, 1.4)
-      : Math.min(nativeDpr, 2.5);
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.shadowMap.enabled = effectiveQuality !== 'low';
+    const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
+    this.renderer.setPixelRatio(nativeDpr);
+    this.renderer.shadowMap.enabled = true;
   }
 
   setCameraShake(enabled) {
