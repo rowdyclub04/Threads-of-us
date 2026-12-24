@@ -199,6 +199,7 @@ export class GameEngine {
     const h = this.container.clientHeight || window.innerHeight;
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
+    this.updateCamera();
     this.renderer.setSize(w, h);
   }
 
@@ -1526,22 +1527,63 @@ export class CharacterPreview {
 
     this.rig = null;
     this.rotationY = 0;
-    this.autoSpin = true;
+    this.autoSpin = false; // Let the player inspect the hero manually.
+    this.cameraDistance = 4.4;
+    this.cameraHeight = 1.45;
     this.clock = new THREE.Clock();
     this.active = false;
     this.raf = null;
 
-    // Pointer drag to rotate character
-    let dragging = false, lastX = 0;
+    // Grab and drag the actual 3D preview to inspect every side yourself.
     const dom = this.renderer.domElement;
     dom.style.touchAction = 'none';
-    dom.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; this.autoSpin = false; });
-    window.addEventListener('pointerup', () => { dragging = false; });
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      this.rotationY += (e.clientX - lastX) * 0.015;
+    dom.style.cursor = 'grab';
+    let pointerId = null, lastX = 0, lastY = 0;
+    dom.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      pointerId = e.pointerId;
       lastX = e.clientX;
+      lastY = e.clientY;
+      this.autoSpin = false;
+      dom.style.cursor = 'grabbing';
+      dom.setPointerCapture?.(pointerId);
+      e.preventDefault();
     });
+    dom.addEventListener('pointermove', e => {
+      if (pointerId === null || e.pointerId !== pointerId) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      this.rotationY += dx * 0.012;
+      this.cameraHeight = THREE.MathUtils.clamp(this.cameraHeight + dy * 0.008, 0.85, 2.35);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      this.updateCamera();
+    });
+    const releasePointer = e => {
+      if (pointerId === null || (e.pointerId !== undefined && e.pointerId !== pointerId)) return;
+      try { dom.releasePointerCapture?.(pointerId); } catch {}
+      pointerId = null;
+      dom.style.cursor = 'grab';
+    };
+    dom.addEventListener('pointerup', releasePointer);
+    dom.addEventListener('pointercancel', releasePointer);
+    dom.addEventListener('lostpointercapture', releasePointer);
+    dom.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.cameraDistance = THREE.MathUtils.clamp(this.cameraDistance + Math.sign(e.deltaY) * 0.25, 2.7, 6.5);
+      this.updateCamera();
+    }, { passive: false });
+    dom.addEventListener('dblclick', () => {
+      this.rotationY = 0;
+      this.cameraHeight = 1.45;
+      this.cameraDistance = 4.4;
+      this.updateCamera();
+    });
+  }
+
+  updateCamera() {
+    this.camera.position.set(0, this.cameraHeight, this.cameraDistance);
+    this.camera.lookAt(0, 1.1, 0);
   }
 
   async show(characterName, outfitId) {
