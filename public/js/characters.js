@@ -1,4 +1,5 @@
 // Original procedural 3D character builder and animation controller for Threads of Us.
+// Character model assignments corrected for the eight-character roster.
 // The two lead heroes are created entirely in Three.js geometry; no external model downloads.
 // Includes outfit customization, unlockable accessories, expressive movement and name tags.
 
