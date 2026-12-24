@@ -224,8 +224,8 @@ function startGame(levelId, isCoop = false) {
   showScreen('playing');
   applyTouchControlPref();
   const perkMessages = {
-    Naman:'Naman is back: your adventure continues!',
-    Joe:'Bright Adventurer: your journey begins!',
+    Naman:'Bright Adventurer: your journey begins!',
+    Joe:'Joe is back: your adventure continues!',
     Punith:'Brave Companion: ready to run into adventure!',
     Gnan:'Clever Companion: ready to solve every challenge!',
     Reyanshi:'Kind Adventurer: bring heart to the journey!',
