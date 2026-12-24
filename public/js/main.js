@@ -214,20 +214,40 @@ function finishLevel(snap, isFinalEnding) {
   showScreen('victory');
 }
 
-function startGame(levelId, isCoop = false) {
-  audio.unlock();
-  // Enter fullscreen before requesting a real landscape lock (supported on Android browsers).
-  // If the browser cannot lock orientation (for example, some iPhones), CSS rotates the game view.
-  if (window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) {
+function enterMobileImmersiveMode() {
+  if (!window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) return;
+
+  // This runs directly from the Play/Level button gesture. Android Chrome can then
+  // hide its browser bars; installed PWA mode is already standalone/fullscreen.
+  let fullscreenRequest = Promise.resolve();
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
     try {
-      const fullscreen = document.fullscreenElement
-        ? Promise.resolve()
-        : (document.documentElement.requestFullscreen
-            ? document.documentElement.requestFullscreen().catch(() => null)
-            : Promise.resolve(null));
-      fullscreen.then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+      fullscreenRequest = document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+        .catch(() => document.documentElement.requestFullscreen().catch(() => null));
     } catch (_) {}
   }
+
+  // Try the orientation lock while the original tap is still active, then retry
+  // after fullscreen has settled. CSS below remains the fallback on iOS/unsupported browsers.
+  try {
+    const lock = screen.orientation?.lock?.('landscape');
+    lock?.catch?.(() => {});
+  } catch (_) {}
+  Promise.resolve(fullscreenRequest)
+    .then(() => screen.orientation?.lock?.('landscape'))
+    .catch(() => {});
+}
+
+function exitMobileImmersiveMode() {
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  try { screen.orientation?.unlock?.(); } catch (_) {}
+}
+
+function startGame(levelId, isCoop = false) {
+  audio.unlock();
+  enterMobileImmersiveMode();
   currentLevelId = levelId;
   const partner = isCoop ? mp.getPartner() : null;
   $('hud-partner-status').textContent = isCoop
@@ -255,6 +275,7 @@ function startGame(levelId, isCoop = false) {
 
 function returnHome() {
   audio.playClick();
+  exitMobileImmersiveMode();
   audio.setWorldTheme(1);
   engine.enterShowcase();
   showScreen('home');
