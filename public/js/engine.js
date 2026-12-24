@@ -1495,9 +1495,9 @@ export class GameEngine {
       // A closer mobile follow camera makes the hero and nearby hazards easier
       // to read on a phone; desktop framing remains unchanged.
       const mobileZoom = this.isMobileDevice;
-      targetX = p.x + p.facing * (mobileZoom ? 1.9 : 2.4);
-      targetY = Math.max(1.8, p.y + (mobileZoom ? 3.15 : 3.7));
-      targetZ = mobileZoom ? 12.2 : 14.5;
+      targetX = p.x + p.facing * (mobileZoom ? 1.5 : 1.9);
+      targetY = Math.max(1.8, p.y + (mobileZoom ? 2.9 : 3.35));
+      targetZ = mobileZoom ? 10.8 : 12.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
