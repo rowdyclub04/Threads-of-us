@@ -1264,3 +1264,75 @@ input::placeholder {
   #screen-home .home-feature small { white-space:normal; }
   #screen-home .hero-creator-credit { text-align:center; font-size:9px; }
 }
+
+
+/* Character picker: make every hero a real, accessible button and keep the
+   complete picker reachable on short phone screens. */
+#screen-chars .char-card {
+  display:block;
+  width:100%;
+  min-width:0;
+  color:var(--text);
+  font:inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-appearance:none;
+  appearance:none;
+}
+#screen-chars .char-card strong,
+#screen-chars .char-card p { pointer-events:none; }
+#screen-chars .char-card:focus-visible {
+  outline:3px solid var(--gold);
+  outline-offset:2px;
+}
+@media(max-width:640px) {
+  #screen-chars.screen.overlay {
+    align-items:stretch;
+    justify-content:flex-start;
+    overflow-y:auto;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+  }
+  #screen-chars > .panel {
+    width:100%;
+    max-height:calc(100dvh - 18px);
+    max-height:calc(100vh - 18px);
+    margin:0;
+    padding:12px;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #screen-chars .char-grid {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  #screen-chars .char-preview-box { height:170px; min-height:170px; }
+  #screen-chars .char-cards {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  #screen-chars .char-cards > div[style*="margin-top"] ,
+  #screen-chars #btn-confirm-char {
+    grid-column:1 / -1;
+  }
+  #screen-chars .char-card {
+    min-height:66px;
+    padding:10px;
+    border-radius:12px;
+  }
+  #screen-chars .char-card strong { font-size:13px; }
+  #screen-chars .char-card p { margin:5px 0 0; font-size:10px; line-height:1.3; }
+  #screen-chars #btn-confirm-char {
+    position:sticky;
+    bottom:0;
+    z-index:3;
+    width:100%;
+    min-height:48px;
+    margin-top:4px !important;
+    box-shadow:0 -8px 18px rgba(12,7,28,.65);
+  }
+  #screen-chars .outfit-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
