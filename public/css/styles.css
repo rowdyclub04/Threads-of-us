@@ -2323,3 +2323,94 @@ input::placeholder {
 @media(prefers-reduced-motion:reduce) {
   #screen-home .hero-cta .btn::before { animation:none; }
 }
+
+
+/* HOMEPAGE ART REDESIGN — floating adventure islands, no magnetic/ring emblem */
+#screen-home .hero-art.world-art {
+  position:relative;
+  isolation:isolate;
+  min-height:390px;
+  height:min(54vh,570px);
+  overflow:visible;
+  perspective:900px;
+}
+#screen-home .hero-art.world-art::before {
+  content:"";
+  position:absolute;
+  width:88%;height:76%;
+  left:6%;top:12%;
+  border-radius:48%;
+  background:radial-gradient(ellipse,rgba(66,160,255,.18),rgba(125,92,219,.10) 42%,transparent 72%);
+  filter:blur(22px);
+  pointer-events:none;
+}
+#screen-home .hero-art.world-art::after { display:none; }
+#screen-home .hero-art.world-art .hero-orbit,
+#screen-home .hero-art.world-art .hero-emblem,
+#screen-home .hero-art.world-art .hero-spark { display:none!important; }
+#screen-home .sky-glow {
+  position:absolute;inset:8% 4% 10%;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,213,139,.13),transparent 42%),
+    radial-gradient(ellipse at 28% 55%,rgba(71,179,255,.14),transparent 35%),
+    radial-gradient(ellipse at 78% 35%,rgba(172,112,255,.16),transparent 38%);
+  filter:blur(12px);
+}
+#screen-home .thread-bridge {
+  position:absolute;z-index:1;left:14%;right:12%;top:53%;height:5px;
+  border-radius:10px;
+  background:linear-gradient(90deg,transparent,#8ce7ff 18%,#fff0b2 50%,#ffb7dc 82%,transparent);
+  box-shadow:0 0 12px #8bdcff,0 0 28px rgba(255,210,139,.65);
+  transform:rotate(-9deg);
+}
+#screen-home .thread-bridge::before {
+  content:"";position:absolute;inset:-8px 0;
+  background:inherit;filter:blur(10px);opacity:.7;
+}
+#screen-home .floating-world {
+  position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;width:clamp(112px,13vw,170px);height:clamp(125px,15vw,190px);
+  color:#fff4d8;text-align:center;
+  clip-path:polygon(9% 18%,27% 7%,47% 12%,69% 4%,91% 21%,98% 55%,78% 75%,65% 94%,34% 87%,12% 72%,2% 43%);
+  background:linear-gradient(155deg,rgba(111,183,225,.95),rgba(42,73,120,.98) 42%,rgba(25,35,70,.98) 72%);
+  border:0;
+  filter:drop-shadow(0 18px 18px rgba(0,0,0,.36));
+  animation:worldIslandFloat 6s ease-in-out infinite;
+}
+#screen-home .floating-world::before {
+  content:"";position:absolute;left:8%;right:8%;top:12%;height:38%;
+  background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0));
+  clip-path:polygon(0 25%,50% 0,100% 28%,78% 100%,20% 85%);
+}
+#screen-home .floating-world::after {
+  content:"";position:absolute;bottom:0;left:24%;width:52%;height:27%;
+  background:linear-gradient(180deg,rgba(108,209,255,.55),rgba(45,95,160,.05));
+  filter:blur(5px);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);
+}
+#screen-home .floating-world span {position:relative;z-index:1;font-size:clamp(32px,4vw,52px);filter:drop-shadow(0 5px 8px rgba(0,0,0,.35));}
+#screen-home .floating-world b {position:relative;z-index:1;font-size:8px;letter-spacing:.14em;text-shadow:0 2px 8px #101a36;}
+#screen-home .floating-world i {position:absolute;bottom:15%;width:45%;height:3px;background:#a7eaff;box-shadow:0 0 12px #6edcff;}
+#screen-home .world-left {left:2%;top:35%;transform:rotate(-9deg) scale(.88);animation-delay:-1.8s;}
+#screen-home .world-center {left:35%;top:12%;width:clamp(145px,17vw,210px);height:clamp(160px,19vw,230px);background:linear-gradient(155deg,#a7c8ec,#5a6399 45%,#25284f 78%);animation-delay:-.7s;}
+#screen-home .world-right {right:0;top:42%;transform:rotate(9deg) scale(.86);background:linear-gradient(155deg,#a8e5e9,#477da4 45%,#263d68 78%);animation-delay:-3s;}
+#screen-home .world-star {position:absolute;z-index:3;color:#ffe7a6;text-shadow:0 0 14px #ffc76b;font-size:22px;animation:worldStarPulse 3s ease-in-out infinite;}
+#screen-home .star-a {left:19%;top:15%;}
+#screen-home .star-b {right:17%;top:18%;animation-delay:-1s;}
+#screen-home .star-c {left:52%;bottom:12%;font-size:15px;animation-delay:-2s;}
+#screen-home .hero-world-tag {z-index:4;right:0;bottom:3%;}
+@keyframes worldIslandFloat {0%,100%{translate:0 0}50%{translate:0 -13px}}
+@keyframes worldStarPulse {0%,100%{opacity:.55;scale:.85}50%{opacity:1;scale:1.2}}
+@media(max-width:900px) {
+  #screen-home .hero-art.world-art {height:340px;min-height:340px;}
+}
+@media(max-width:640px) {
+  #screen-home .hero-art.world-art {height:270px;min-height:270px;}
+  #screen-home .floating-world {width:104px;height:116px;}
+  #screen-home .world-center {width:132px;height:148px;left:34%;}
+  #screen-home .floating-world span {font-size:30px;}
+  #screen-home .floating-world b {font-size:7px;}
+  #screen-home .hero-world-tag {right:0;bottom:-2%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #screen-home .floating-world,#screen-home .world-star {animation:none!important;}
+}
