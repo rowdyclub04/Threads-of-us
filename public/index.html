@@ -9,6 +9,14 @@
   <meta name="author" content="Chinnikrishna Yeadumalla" />
   <meta name="keywords" content="Threads of Us, free 3D adventure game, online co-op game, multiplayer adventure, browser game, two player game" />
   <link rel="canonical" href="https://threads-of-us.onrender.com/" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#071b2c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Threads of Us" />
+  <link rel="icon" href="/icons/game-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/game-icon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Threads of Us" />
   <meta property="og:title" content="Threads of Us – Free 3D Co-op Adventure Game" />
@@ -443,6 +451,16 @@
   }
   </script>
 
+  <script>
+    // Register the lightweight app shell so browsers can offer installation.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(error => {
+          console.warn('Threads of Us offline/app setup unavailable:', error);
+        });
+      });
+    }
+  </script>
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>
