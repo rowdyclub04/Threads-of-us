@@ -194,15 +194,17 @@ export class GameEngine {
   }
 
   applyQuality(quality) {
-    this.quality = quality;
     if (!this.renderer) return;
-    // Cap render resolution to keep long 3D levels responsive on mid-range phones.
+    // Always enforce the lightweight profile on touch devices, even if a saved
+    // desktop graphics preference was previously set to High.
     const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
-    const dpr = quality === 'low' ? 1
-      : quality === 'medium' ? Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.4)
-      : Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.75);
+    const effectiveQuality = mobile ? 'low' : quality;
+    this.quality = effectiveQuality;
+    const dpr = effectiveQuality === 'low' ? 1
+      : effectiveQuality === 'medium' ? Math.min(window.devicePixelRatio || 1, 1.4)
+      : Math.min(window.devicePixelRatio || 1, 1.75);
     this.renderer.setPixelRatio(dpr);
-    this.renderer.shadowMap.enabled = quality !== 'low';
+    this.renderer.shadowMap.enabled = effectiveQuality !== 'low';
   }
 
   setCameraShake(enabled) {
@@ -358,7 +360,7 @@ export class GameEngine {
 
     this._setupLighting(this.world);
     this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    this.particleField = createParticleField(this.world.id, 220, this.level.maxX);
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 70 : 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
