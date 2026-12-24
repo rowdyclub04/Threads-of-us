@@ -260,7 +260,7 @@ function openCharScreen() {
 }
 
 function syncCharCards() {
-  document.querySelectorAll('[id^="card-"]').forEach(card => card.classList.toggle('active', card.id === 'card-' + save.selectedCharacter.toLowerCase()));
+  document.querySelectorAll('#screen-chars [data-character]').forEach(card => card.classList.toggle('active', card.dataset.character === save.selectedCharacter));
   document.querySelectorAll('[data-mp-character]').forEach(btn => btn.classList.toggle('selected', btn.dataset.mpCharacter === save.selectedCharacter));
 }
 
@@ -556,8 +556,8 @@ function chooseCharacter(name) {
   renderOutfits();
   charPreview?.show(name, save.selectedOutfit[name] || 'classic');
 }
-document.querySelectorAll('[id^="card-"]').forEach(card => {
-  card.addEventListener('click', () => chooseCharacter(card.id.replace('card-','').replace(/^./,x=>x.toUpperCase())));
+document.querySelectorAll('#screen-chars [data-character]').forEach(card => {
+  card.addEventListener('click', () => chooseCharacter(card.dataset.character));
 });
 document.querySelectorAll('[data-mp-character]').forEach(btn => btn.addEventListener('click', () => {
   audio.playClick(); save.selectedCharacter = btn.dataset.mpCharacter; persistSave(save); syncCharCards();
