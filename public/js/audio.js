@@ -81,8 +81,13 @@ export class AudioSystem {
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     this.unlocked = true;
 
+    // Start the home soundtrack and its gentle world ambience as soon as
+    // the player makes the first browser-approved interaction. Mobile browsers
+    // block autoplay, so unlock() is called from the first real tap/click.
     if (this.musicTimer === null) {
-      this.startMusicLoop(this.currentWorld || 1);
+      this.currentWorld = this.currentWorld || 1;
+      this.startAmbience(this.currentWorld);
+      this.startMusicLoop(this.currentWorld);
     }
   }
 
