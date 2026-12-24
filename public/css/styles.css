@@ -3380,3 +3380,59 @@ html,body{min-height:100%;min-height:100dvh}
     padding: 10px 14px;
   }
 }
+
+
+/* FINAL MOBILE IMMERSIVE GAMEPLAY OVERRIDES
+   Keep the actual game surface edge-to-edge and prevent the screen fade animation
+   from temporarily replacing the landscape rotation transform. */
+@media (max-width: 760px) and (pointer: coarse) {
+  html, body {
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body.mobile-game-active {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    max-width: none;
+    max-height: none;
+  }
+  body.mobile-game-active .screen.active {
+    animation: none !important;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.mobile-game-active #canvas-root canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+:root:fullscreen {
+  background: #07101f;
+}
+:fullscreen body {
+  background: #07101f;
+}
+@media (max-width: 760px) and (orientation: portrait) and (pointer: coarse) {
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    width: 100dvh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+  }
+  body.mobile-game-active .screen.active {
+    padding: 10px;
+  }
+}
