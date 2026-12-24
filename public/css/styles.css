@@ -1962,3 +1962,269 @@ input::placeholder {
       linear-gradient(180deg,rgba(86,103,145,.08),rgba(11,27,42,.22));
   }
 }
+
+
+/* ================= HOME SCREEN REFORGE — FANTASY GAME PORTAL ================= */
+/* A deliberately bolder visual identity: illustrated realm, luminous portal, game-grade controls. */
+#screen-home {
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 78% 30%,rgba(255,153,83,.22),transparent 24%),
+    radial-gradient(ellipse at 18% 72%,rgba(37,199,205,.18),transparent 32%),
+    radial-gradient(ellipse at 52% 4%,rgba(119,93,226,.25),transparent 38%),
+    linear-gradient(145deg,#090f25 0%,#151b3c 43%,#202047 68%,#09172c 100%);
+}
+#screen-home::before {
+  opacity:.92;
+  background:
+    radial-gradient(circle at 7% 19%,#fff5d7 0 1px,transparent 2px),
+    radial-gradient(circle at 17% 43%,#b8dfff 0 1px,transparent 2px),
+    radial-gradient(circle at 28% 13%,#fff5d7 0 1px,transparent 2px),
+    radial-gradient(circle at 46% 25%,#fff5d7 0 1px,transparent 2px),
+    radial-gradient(circle at 64% 10%,#b8dfff 0 1px,transparent 2px),
+    radial-gradient(circle at 91% 28%,#fff5d7 0 1px,transparent 2px),
+    radial-gradient(ellipse at 78% 34%,rgba(255,175,103,.25),transparent 25%),
+    linear-gradient(180deg,transparent 0 53%,rgba(5,15,32,.08) 54%,rgba(4,13,27,.7) 100%);
+  pointer-events:none;
+}
+#screen-home .home-top-bar {
+  border:1px solid rgba(144,207,255,.24);
+  border-radius:18px;
+  background:linear-gradient(105deg,rgba(7,16,39,.94),rgba(35,30,75,.88));
+  box-shadow:0 16px 42px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter:blur(18px);
+}
+#screen-home .home-brand-mark {
+  color:#fff1d6;
+  text-shadow:0 0 22px rgba(255,197,113,.24);
+}
+#screen-home .brand-thread { color:#ffd27d; text-shadow:0 0 15px rgba(255,195,99,.8); }
+#screen-home .stat-pills .pill {
+  border:1px solid rgba(134,204,255,.2);
+  border-radius:999px;
+  background:rgba(8,20,46,.76);
+  color:#e9f5ff;
+  box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+#screen-home .home-hero {
+  max-width:1420px;
+  min-height:clamp(470px,66vh,690px);
+  align-items:center;
+  gap:clamp(20px,4vw,70px);
+}
+#screen-home .hero-copy { position:relative; z-index:4; }
+#screen-home .hero-eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 14px;
+  border:1px solid rgba(255,207,132,.38);
+  border-radius:999px;
+  background:rgba(12,22,49,.72);
+  color:#ffdfaa;
+  box-shadow:0 0 25px rgba(255,185,100,.12);
+  letter-spacing:.17em;
+}
+#screen-home .live-dot { box-shadow:0 0 12px #70ffcf,0 0 25px rgba(112,255,207,.8); }
+#screen-home .hero-logo {
+  margin-top:23px;
+  font-size:clamp(4.8rem,9.4vw,9.3rem);
+  line-height:.78;
+  letter-spacing:-.075em;
+  color:#fff2d7;
+  text-shadow:0 5px 0 rgba(63,43,66,.8),0 13px 32px rgba(0,0,0,.48);
+}
+#screen-home .hero-logo span {
+  background:linear-gradient(180deg,#fff4ce 5%,#ffd078 48%,#f08c63 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 5px 0 rgba(80,39,47,.35)) drop-shadow(0 0 26px rgba(255,165,99,.18));
+}
+#screen-home .hero-tagline {
+  max-width:510px;
+  color:#dce9ff;
+  font-size:clamp(15px,1.45vw,19px);
+  line-height:1.75;
+  text-shadow:0 3px 15px rgba(0,0,0,.8);
+}
+#screen-home .hero-art {
+  position:relative;
+  min-height:clamp(390px,55vh,600px);
+  height:clamp(390px,55vh,600px);
+  border-radius:48% 48% 24% 24%;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,188,111,.2),transparent 44%),
+    radial-gradient(ellipse at 50% 80%,rgba(52,217,220,.16),transparent 52%);
+  filter:drop-shadow(0 28px 40px rgba(0,0,0,.32));
+}
+#screen-home .hero-art::before {
+  inset:7% -3% 0;
+  background:
+    radial-gradient(ellipse at 52% 28%,rgba(255,231,183,.98) 0 1.4%,rgba(255,186,117,.32) 4%,transparent 18%),
+    linear-gradient(155deg,transparent 0 40%,rgba(54,87,108,.95) 40% 58%,transparent 58%),
+    linear-gradient(205deg,transparent 0 43%,rgba(29,60,82,.98) 43% 65%,transparent 65%),
+    linear-gradient(180deg,transparent 0 59%,rgba(7,27,47,.98) 59% 100%);
+  clip-path:polygon(0 39%,12% 23%,24% 39%,36% 10%,49% 34%,61% 17%,74% 38%,87% 19%,100% 37%,100% 100%,0 100%);
+}
+#screen-home .hero-art::after {
+  left:3%;right:0;bottom:0;height:42%;
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(255,173,94,.38),transparent 56%),
+    linear-gradient(150deg,transparent 0 40%,rgba(7,22,41,.98) 40% 100%);
+  clip-path:polygon(0 65%,16% 38%,34% 56%,51% 12%,68% 47%,84% 29%,100% 58%,100% 100%,0 100%);
+}
+#screen-home .hero-emblem {
+  width:clamp(230px,28vw,360px);
+  aspect-ratio:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border:2px solid rgba(255,224,161,.72);
+  border-radius:50%;
+  background:
+    radial-gradient(circle,rgba(255,229,173,.2) 0 25%,rgba(56,92,133,.25) 46%,rgba(11,22,51,.72) 70%),
+    linear-gradient(145deg,rgba(255,255,255,.13),rgba(17,26,59,.3));
+  box-shadow:0 0 0 9px rgba(255,210,138,.07),0 0 0 18px rgba(106,206,235,.06),0 0 55px rgba(255,183,103,.35),inset 0 0 45px rgba(255,211,145,.18);
+  animation:floatSlow 6s ease-in-out infinite;
+}
+#screen-home .emblem-thread {
+  font-size:clamp(145px,19vw,245px);
+  line-height:.9;
+  color:#ffe1a1;
+  background:linear-gradient(145deg,#fff8d9,#ffcb75 54%,#ef8d65);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 22px rgba(255,190,105,.65));
+}
+#screen-home .emblem-caption { margin-top:8px;color:#fff0cc;font-weight:900;letter-spacing:.22em; }
+#screen-home .hero-world-tag {
+  right:-2%;bottom:7%;
+  padding:14px 17px;
+  border:1px solid rgba(130,220,255,.42);
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(11,35,62,.96),rgba(36,35,78,.96));
+  box-shadow:0 15px 38px rgba(0,0,0,.42),0 0 24px rgba(81,198,231,.15);
+}
+#screen-home .hero-world-tag strong { color:#ffe0a5; }
+#screen-home .hero-world-tag small { color:#c8e6ff; }
+#screen-home .hero-cta { gap:14px; }
+#screen-home .btn,
+#screen-home .hero-shortcut,
+#screen-home .home-nav-btn {
+  min-height:48px;
+  border:1px solid rgba(174,214,255,.42);
+  border-radius:13px;
+  background:linear-gradient(145deg,#344b79,#1a2a50);
+  color:#f2f7ff;
+  font-weight:950;
+  letter-spacing:.075em;
+  box-shadow:0 5px 0 #101d3b,0 12px 24px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.2);
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+#screen-home .btn:hover,
+#screen-home .hero-shortcut:hover,
+#screen-home .home-nav-btn:hover {
+  transform:translateY(-3px);
+  filter:brightness(1.18);
+  box-shadow:0 8px 0 #101d3b,0 17px 30px rgba(0,0,0,.4),0 0 22px rgba(117,202,255,.2);
+}
+#screen-home .hero-play,
+#screen-home .btn.primary {
+  min-height:62px;
+  padding:15px 25px;
+  border:1px solid #fff0b8;
+  border-radius:15px;
+  background:linear-gradient(180deg,#fff0a9 0%,#ffc45f 48%,#ed814e 100%);
+  color:#382039;
+  text-shadow:0 1px rgba(255,255,255,.5);
+  box-shadow:0 6px 0 #8f4e43,0 15px 30px rgba(0,0,0,.4),0 0 28px rgba(255,181,91,.2),inset 0 1px rgba(255,255,255,.9);
+}
+#screen-home .hero-play:hover,
+#screen-home .btn.primary:hover {
+  box-shadow:0 9px 0 #8f4e43,0 19px 36px rgba(0,0,0,.45),0 0 35px rgba(255,181,91,.32),inset 0 1px white;
+}
+#screen-home .hero-coop,
+#screen-home .btn.blue {
+  min-height:58px;
+  border:1px solid #9df3ff;
+  border-radius:15px;
+  background:linear-gradient(180deg,#63e7ed 0%,#269ebd 52%,#24618f 100%);
+  color:#071e3b;
+  text-shadow:0 1px rgba(255,255,255,.3);
+  box-shadow:0 6px 0 #174466,0 14px 28px rgba(0,0,0,.38),0 0 24px rgba(65,213,237,.2),inset 0 1px rgba(255,255,255,.72);
+}
+#screen-home .hero-character,
+#screen-home .home-nav-btn:not(.shop-nav-btn) {
+  border-color:rgba(135,211,255,.7);
+  background:linear-gradient(145deg,#356caa,#243d70);
+  color:#effaff;
+}
+#screen-home .hero-store,
+#screen-home .home-nav-btn.shop-nav-btn {
+  border-color:rgba(255,185,139,.72);
+  background:linear-gradient(145deg,#b45b69,#653d70);
+  color:#fff0e6;
+}
+#screen-home .hero-shortcuts { gap:10px; }
+#screen-home .hero-shortcut { min-height:44px;padding:10px 15px; }
+#screen-home .hero-note { color:#b9d9f4;letter-spacing:.16em; }
+#screen-home .hero-creator-credit { color:#a9bedc; }
+#screen-home .hero-creator-credit strong { color:#ffdca1; }
+#screen-home .home-feature {
+  min-height:94px;
+  border:1px solid rgba(132,203,255,.26);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(36,54,91,.9),rgba(10,23,48,.94));
+  box-shadow:0 12px 26px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.12);
+}
+#screen-home .home-feature:nth-child(2) { border-color:rgba(255,177,143,.36);background:linear-gradient(145deg,rgba(104,54,85,.88),rgba(35,25,59,.95)); }
+#screen-home .home-feature:nth-child(3) { border-color:rgba(255,215,125,.32); }
+#screen-home .home-feature:nth-child(4) { border-color:rgba(112,226,211,.3); }
+#screen-home .home-feature:nth-child(5) { border-color:rgba(194,155,255,.32); }
+#screen-home .feature-icon {
+  width:46px;height:46px;
+  border:1px solid rgba(255,225,174,.28);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(255,221,163,.2),rgba(106,174,225,.1));
+  color:#ffe0a6;
+}
+#screen-home .home-feature strong { color:#fff0d2;font-size:10px; }
+#screen-home .home-feature small { color:#b8cce6; }
+#screen-home .home-feature>b { color:#ffd18a; }
+#screen-home .world-showcase-heading { color:#ffe0a5; }
+#screen-home .world-preview {
+  min-height:145px;
+  border:1px solid rgba(160,211,255,.28);
+  border-radius:17px;
+  box-shadow:0 14px 28px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.15);
+}
+#screen-home .world-preview.forest { --world-scene:linear-gradient(145deg,#5ca57a,#24564e 58%,#102c39); }
+#screen-home .world-preview.crystal { --world-scene:linear-gradient(145deg,#a3a7e6,#5966a7 58%,#242d5c); }
+#screen-home .world-preview.sky { --world-scene:linear-gradient(145deg,#a8d8f2,#538db4 58%,#25456d); }
+#screen-home .world-preview.ember { --world-scene:linear-gradient(145deg,#f1a16a,#a64e54 58%,#4a2948); }
+#screen-home .world-preview.starlight { --world-scene:linear-gradient(145deg,#a28ae4,#514b91 58%,#20234d); }
+#screen-home .world-preview b { color:#fff3dc;font-size:11px;text-shadow:0 2px 8px #071426; }
+#screen-home .world-preview small { color:#d7e6f7; }
+#screen-home .home-footer { color:rgba(198,219,243,.6); }
+#screen-home .home-footer .footer-credit { color:#ffdca1; }
+@media(max-width:900px) {
+  #screen-home .home-hero { min-height:0; }
+  #screen-home .hero-art { height:390px;min-height:390px; }
+}
+@media(max-width:640px) {
+  #screen-home .home-top-bar { border-radius:14px; }
+  #screen-home .hero-logo { font-size:clamp(4rem,18vw,5.8rem); }
+  #screen-home .hero-art { height:290px;min-height:290px; }
+  #screen-home .hero-emblem { width:205px; }
+  #screen-home .emblem-thread { font-size:150px; }
+  #screen-home .hero-world-tag { right:0;bottom:0; }
+  #screen-home .hero-cta { display:flex;flex-direction:column;align-items:stretch; }
+  #screen-home .hero-play,#screen-home .hero-coop { width:100%; }
+  #screen-home .home-feature { min-height:76px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #screen-home .hero-emblem { animation:none; }
+}
