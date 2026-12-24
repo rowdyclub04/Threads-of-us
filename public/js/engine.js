@@ -31,7 +31,9 @@ export class GameEngine {
     this.rafId = null;
 
     this.mode = 'showcase'; // 'showcase' | 'playing' | 'paused' | 'cinematic' | 'victory' | 'gameover'
-    // Start mobile devices in a conservative GPU mode to avoid WebGL tab crashes.\n    this.isMobileDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;\n    this.quality = this.isMobileDevice ? 'low' : 'high';
+    // Start mobile devices in a conservative GPU mode to avoid WebGL tab crashes.
+    this.isMobileDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
+    this.quality = this.isMobileDevice ? 'low' : 'high';
     this.cameraShakeEnabled = true;
     this.cameraModes = ['side', 'behind', 'front', 'cinematic'];
     this.cameraMode = 'side';
@@ -162,7 +164,13 @@ export class GameEngine {
     this.camera = new THREE.PerspectiveCamera(52, w / h, 0.1, 320);
     this.camera.position.set(0, 4.5, 16);
 
-    this.renderer = new THREE.WebGLRenderer({\n      antialias: !this.isMobileDevice,\n      alpha: false,\n      powerPreference: this.isMobileDevice ? 'low-power' : 'high-performance',\n      stencil: false,\n      depth: true\n    });
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: !this.isMobileDevice,
+      alpha: false,
+      powerPreference: this.isMobileDevice ? 'low-power' : 'high-performance',
+      stencil: false,
+      depth: true
+    });
     this.renderer.setSize(w, h);
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound, false);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound, false);
