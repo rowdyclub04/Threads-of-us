@@ -2658,3 +2658,38 @@ input[type="text"]:focus {
 @media(prefers-reduced-motion:reduce) {
   .btn,.char-card,.level-card,.touch-btn { transition:none!important; }
 }
+
+
+/* THE FRIENDSHIP TREEHOUSE — signature homepage landmark */
+#screen-home .hero-art.world-art{overflow:hidden;min-height:430px;height:min(58vh,590px);isolation:isolate}
+#screen-home .hero-art.world-art::before{width:100%;height:100%;left:0;top:0;background:radial-gradient(ellipse at 50% 52%,rgba(255,197,105,.2),rgba(80,174,255,.12) 38%,transparent 72%);filter:blur(24px)}
+#screen-home .ancient-tree-scene{position:absolute;inset:3% 3% 0;z-index:2;filter:drop-shadow(0 22px 25px rgba(0,0,0,.4))}
+#screen-home .tree-trunk{position:absolute;z-index:2;left:43%;top:31%;width:18%;height:62%;background:linear-gradient(90deg,#392b42,#85543e 28%,#c18a58 48%,#684039 78%,#34283b);clip-path:polygon(35% 0,69% 0,76% 23%,65% 45%,83% 100%,12% 100%,31% 55%,21% 28%);border-radius:40%}
+#screen-home .tree-trunk::after{content:"";position:absolute;inset:12% 38%;background:linear-gradient(180deg,rgba(255,220,147,.65),transparent);filter:blur(5px)}
+#screen-home .tree-canopy{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 35% 27%,#b9e5a0 0%,#5da879 28%,#28665f 62%,#183d4b 100%);box-shadow:inset -14px -18px 24px rgba(8,32,48,.38),0 0 30px rgba(103,221,180,.2)}
+#screen-home .canopy-back{width:65%;height:48%;left:17%;top:1%;background:radial-gradient(ellipse at 40% 30%,#b9d99a,#4c9677 45%,#1e5960 100%)}
+#screen-home .canopy-left{width:43%;height:39%;left:7%;top:18%}
+#screen-home .canopy-right{width:44%;height:40%;right:5%;top:17%}
+#screen-home .canopy-top{width:44%;height:37%;left:29%;top:0;background:radial-gradient(ellipse at 40% 25%,#d1eaa6,#6ebd8a 42%,#286a65 100%)}
+#screen-home .treehouse-platform{position:absolute;z-index:4;left:23%;top:54%;width:57%;height:7%;background:linear-gradient(180deg,#e7b77a,#80523f 55%,#392b3d);clip-path:polygon(8% 0,92% 0,100% 60%,0 60%);filter:drop-shadow(0 8px 4px rgba(0,0,0,.35))}
+#screen-home .treehouse-cabin{position:absolute;z-index:5;left:34%;top:28%;width:34%;height:34%;filter:drop-shadow(0 9px 12px rgba(0,0,0,.4))}
+#screen-home .cabin-wall{position:absolute;left:8%;right:8%;top:32%;bottom:0;border:3px solid #9a624c;border-radius:7px 7px 3px 3px;background:linear-gradient(110deg,#8b604f,#d5a06a 48%,#704a4a);box-shadow:inset 0 0 0 4px rgba(255,218,151,.16)}
+#screen-home .cabin-roof{position:absolute;z-index:2;left:0;right:0;top:0;height:48%;background:linear-gradient(160deg,#e9bd79,#a35f50 55%,#583e59);clip-path:polygon(50% 0,100% 82%,88% 100%,50% 38%,12% 100%,0 82%);filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+#screen-home .cabin-window{position:absolute;top:22%;width:19%;height:31%;border:3px solid #f0c98c;border-radius:50% 50% 5px 5px;background:radial-gradient(circle,#fff6b0 0%,#ffc86b 40%,#b96b43 100%);box-shadow:0 0 17px #ffd47a}
+#screen-home .window-one{left:13%}#screen-home .window-two{right:13%}
+#screen-home .cabin-door{position:absolute;bottom:0;left:42%;width:18%;height:54%;border:2px solid #e4b47b;border-radius:40% 40% 0 0;background:linear-gradient(90deg,#543c48,#9b654b)}
+#screen-home .cabin-balcony{position:absolute;z-index:3;left:0;right:0;bottom:-5%;height:17%;border:3px solid #e8bd83;border-top-width:4px;border-radius:5px;background:repeating-linear-gradient(90deg,transparent 0 12%,#c58b60 13% 15%,transparent 16% 27%);box-shadow:0 6px 10px rgba(0,0,0,.28)}
+#screen-home .tree-root{position:absolute;z-index:1;top:77%;width:34%;height:18%;background:linear-gradient(180deg,#85543f,#332d45);border-radius:50%;filter:blur(1px)}
+#screen-home .root-left{left:17%;transform:rotate(16deg)}#screen-home .root-right{right:15%;transform:rotate(-16deg)}
+#screen-home .tree-waterfall{position:absolute;z-index:3;top:61%;height:31%;width:5%;background:linear-gradient(90deg,transparent,rgba(125,231,255,.9),rgba(220,250,255,.8),transparent);filter:blur(2px);box-shadow:0 0 18px rgba(100,220,255,.65)}
+#screen-home .waterfall-left{left:25%;transform:skewY(12deg)}#screen-home .waterfall-right{right:22%;height:25%;transform:skewY(-12deg)}
+#screen-home .crystal-bridge{position:absolute;z-index:4;left:5%;right:5%;bottom:8%;height:10px;border-radius:50%;border-top:4px solid #a8f0ff;box-shadow:0 -5px 22px rgba(111,225,255,.8);transform:rotate(-4deg)}
+#screen-home .tree-lantern{position:absolute;z-index:6;color:#fff0a6;font-size:22px;text-shadow:0 0 9px #ffc75d,0 0 22px #ffb94f;animation:treeGlow 2.8s ease-in-out infinite}
+#screen-home .lantern-one{left:29%;top:44%}#screen-home .lantern-two{right:23%;top:38%;animation-delay:-1.3s}
+#screen-home .tree-firefly{position:absolute;z-index:7;color:#fff0b0;text-shadow:0 0 12px #ffe08a;animation:fireflyDrift 5s ease-in-out infinite}
+#screen-home .firefly-one{left:12%;top:27%}#screen-home .firefly-two{right:13%;top:22%;animation-delay:-1.5s}#screen-home .firefly-three{left:78%;top:66%;animation-delay:-3s}#screen-home .firefly-four{left:19%;top:70%;animation-delay:-2s}
+#screen-home .world-star{z-index:8}
+@keyframes treeGlow{50%{opacity:.55;transform:scale(.8)}}@keyframes fireflyDrift{0%,100%{translate:0 0;opacity:.5}50%{translate:10px -16px;opacity:1}}
+@media(max-width:900px){#screen-home .hero-art.world-art{height:360px;min-height:360px}}
+@media(max-width:640px){#screen-home .hero-art.world-art{height:285px;min-height:285px}.treehouse-cabin{transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){#screen-home .tree-lantern,#screen-home .tree-firefly{animation:none!important}}
