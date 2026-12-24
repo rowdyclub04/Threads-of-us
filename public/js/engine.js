@@ -200,7 +200,11 @@ export class GameEngine {
     const mobile = this.isMobileDevice || window.matchMedia?.('(max-width: 760px)').matches || false;
     const effectiveQuality = mobile ? 'low' : quality;
     this.quality = effectiveQuality;
-    const dpr = effectiveQuality === 'low' ? 1
+    // Render touch devices at a higher drawing-buffer density for sharper
+    // characters and scenery, while capping DPR to protect mobile GPUs.
+    const dpr = mobile
+      ? Math.min(window.devicePixelRatio || 1, 1.5)
+      : effectiveQuality === 'low' ? 1
       : effectiveQuality === 'medium' ? Math.min(window.devicePixelRatio || 1, 1.4)
       : Math.min(window.devicePixelRatio || 1, 1.75);
     this.renderer.setPixelRatio(dpr);
