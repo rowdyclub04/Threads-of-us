@@ -29,17 +29,17 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // 4K-wide nameplate texture keeps player names crisp on high-density displays.
-  canvas.width = 4096;
-  canvas.height = 1024;
+  // 6K-wide nameplate texture for crisp player names on high-density displays.
+  canvas.width = 6144;
+  canvas.height = 1536;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Center the nameplate across the canvas so the text sits inside it.
   ctx.fillStyle = 'rgba(20, 14, 42, 0.82)';
   ctx.strokeStyle = colorHex;
-  ctx.lineWidth = 32;
-  const x = 144, y = 192, w = 3808, h = 640, r = 320;
+  ctx.lineWidth = 48;
+  const x = 216, y = 288, w = 5712, h = 960, r = 480;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -55,10 +55,10 @@ function makeNameTag(text, colorHex) {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 352px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 528px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text.slice(0, 14), 2048, 512);
+  ctx.fillText(text.slice(0, 14), 3072, 768);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
