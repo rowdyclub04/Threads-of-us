@@ -19,6 +19,7 @@ let currentLevelId = save.lastPlayedLevel || 1;
 let returnScreenFromSettings = 'home';
 let charPreview = null;
 let toastTimer = null;
+let mobileGameHistoryEntry = false;
 
 function showToast(msg, duration = 2600) {
   const el = $('toast');
@@ -255,6 +256,9 @@ function startGame(levelId, isCoop = false) {
     : 'Solo Mode';
 
   showScreen('playing');
+  if (window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) {
+    try { history.pushState({ threadsOfUsGame: true }, '', location.href); mobileGameHistoryEntry = true; } catch (_) {}
+  }
   applyTouchControlPref();
   const perkMessages = {
     Thanshi:'Gentle Adventurer: your journey begins!',
@@ -273,12 +277,34 @@ function startGame(levelId, isCoop = false) {
 }
 
 function returnHome() {
+  if (document.getElementById('screen-home')?.classList.contains('active')) return;
   audio.playClick();
+  mobileGameHistoryEntry = false;
+  showScreen('home'); // Remove mobile gameplay layout before browser bars/orientation change.
   exitMobileImmersiveMode();
   audio.setWorldTheme(1);
   engine.enterShowcase();
-  showScreen('home');
+  requestAnimationFrame(() => engine.resize());
 }
+
+
+// Android/browser Back should return from the active game instead of leaving a
+// half-rotated fullscreen canvas behind when fullscreen is dismissed.
+window.addEventListener('popstate', () => {
+  if (document.body.classList.contains('mobile-game-active')) {
+    mobileGameHistoryEntry = false;
+    returnHome();
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('mobile-game-active')) {
+    returnHome();
+  }
+  requestAnimationFrame(() => engine.resize());
+});
+window.addEventListener('orientationchange', () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => engine.resize()));
+});
 
 // ---------- CHARACTER SELECTION UI ----------
 function openCharScreen() {
