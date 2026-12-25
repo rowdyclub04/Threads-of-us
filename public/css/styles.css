@@ -4542,3 +4542,48 @@ body:has(#screen-home.active) {
   #screen-home .world-preview b { font-size:9px; }
   #screen-home .world-preview small { font-size:8px; }
 }
+
+
+/* MOBILE PORTRAIT FINAL DESIGN — scale the complete homepage for readable,
+   comfortable touch use while retaining every existing section and artwork. */
+@media (pointer:coarse) and (max-width:1024px) and (orientation:portrait) {
+  #screen-home {
+    min-height:100dvh !important; height:auto !important; max-height:none !important;
+    overflow-x:hidden !important; overflow-y:auto !important;
+    padding: max(18px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom)) !important;
+    gap:16px !important;
+  }
+  #screen-home .home-top-bar { padding:13px !important; gap:10px !important; }
+  #screen-home .home-brand-mark { font-size:15px !important; }
+  #screen-home .home-top-right .pill { font-size:12px !important; padding:9px 10px !important; }
+  #screen-home .home-nav-btn { min-height:50px !important; font-size:12px !important; }
+  #screen-home .hero-copy { padding:12px 6px !important; }
+  #screen-home .hero-eyebrow { font-size:11px !important; padding:9px 13px !important; }
+  #screen-home .hero-logo { font-size:clamp(2.8rem,10vw,4rem) !important; line-height:1.02 !important; letter-spacing:.01em !important; }
+  #screen-home .hero-tagline { max-width:520px !important; font-size:14px !important; line-height:1.5 !important; margin:12px auto 14px !important; }
+  #screen-home .hero-cta { gap:11px !important; margin-top:12px !important; }
+  #screen-home .hero-cta .btn, #screen-home .hero-play, #screen-home .hero-coop {
+    min-height:54px !important; padding:12px 10px !important; font-size:13px !important; line-height:1.25 !important;
+  }
+  #screen-home .hero-game-facts { gap:9px !important; margin-top:13px !important; }
+  #screen-home .hero-game-facts span { padding:8px 10px !important; font-size:10px !important; }
+  #screen-home .hero-game-facts b { font-size:14px !important; }
+  #screen-home .hero-note, #screen-home .hero-creator-credit { margin-top:9px !important; font-size:10px !important; }
+  #screen-home .hero-art.world-art { height:clamp(210px,30svh,290px) !important; min-height:210px !important; max-height:290px !important; }
+  #screen-home .home-feature-row { gap:11px !important; grid-auto-rows:minmax(88px,auto) !important; }
+  #screen-home .home-feature, #screen-home .home-feature:nth-child(n) {
+    min-height:88px !important; padding:12px !important; gap:10px !important; border-radius:15px !important;
+  }
+  #screen-home .feature-icon { width:38px !important; height:38px !important; flex-basis:38px !important; font-size:21px !important; }
+  #screen-home .home-feature strong { font-size:12px !important; line-height:1.3 !important; }
+  #screen-home .home-feature small { font-size:10px !important; line-height:1.4 !important; }
+  #screen-home .home-footer { gap:8px !important; padding:12px 5px !important; font-size:10px !important; }
+  #screen-home .world-showcase { padding:14px !important; margin-bottom:12px !important; }
+  #screen-home .world-showcase-heading { margin-bottom:11px !important; font-size:12px !important; }
+  #screen-home .world-showcase-heading small { font-size:10px !important; }
+  #screen-home .world-showcase-grid { gap:11px !important; padding-bottom:12px !important; }
+  #screen-home .world-showcase-grid .world-preview { flex-basis:190px !important; min-height:112px !important; padding:12px !important; }
+  #screen-home .world-preview .world-symbol { font-size:23px !important; }
+  #screen-home .world-preview b { font-size:11px !important; }
+  #screen-home .world-preview small { font-size:10px !important; }
+}
