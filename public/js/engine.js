@@ -853,7 +853,7 @@ export class GameEngine {
         outfitId: desiredOutfit,
         isLocal: false
       });
-      this.remoteRig.root.position.set(this.remoteState.x, this.remoteState.y, 0);
+      this.remoteRig.root.position.set(this.remoteState.x, this.remoteState.y, this.isMobileDevice ? 0.65 : 0);
       this.scene.add(this.remoteRig.root);
       this.remoteRig.load();
     } else if (this.remoteState.outfit !== desiredOutfit) {
