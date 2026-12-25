@@ -243,8 +243,19 @@ export class GameEngine {
   }
 
   _clearScene() {
-    if (this.localRig) { this.localRig.dispose(); this.localRig = null; }
-    if (this.remoteRig) { this.remoteRig.dispose(); this.remoteRig = null; }
+    // CharacterRig owns its cloned materials, nameplates and accessory resources.
+    // Remove its roots before the general scene sweep; GLB geometry and image
+    // textures are shared with the cached source template and must stay alive.
+    if (this.localRig) {
+      this.localRig.dispose();
+      this.scene.remove(this.localRig.root);
+      this.localRig = null;
+    }
+    if (this.remoteRig) {
+      this.remoteRig.dispose();
+      this.scene.remove(this.remoteRig.root);
+      this.remoteRig = null;
+    }
 
     // Dispose every level-owned GPU resource before rebuilding the next scene.
     // Removing meshes alone leaves WebGL buffers/materials alive and causes
@@ -253,7 +264,9 @@ export class GameEngine {
     const materials = new Set();
     const textures = new Set();
     this.scene.traverse(object => {
-      if (object.geometry && !geometries.has(object.geometry)) {
+      if (object.geometry &&
+          !object.geometry.userData?.sharedCharacterTemplate &&
+          !geometries.has(object.geometry)) {
         geometries.add(object.geometry);
         object.geometry.dispose();
       }
@@ -263,7 +276,9 @@ export class GameEngine {
         if (!material || materials.has(material)) continue;
         materials.add(material);
         for (const value of Object.values(material)) {
-          if (value?.isTexture && !textures.has(value)) {
+          if (value?.isTexture &&
+              !value.userData?.sharedCharacterTemplate &&
+              !textures.has(value)) {
             textures.add(value);
             value.dispose();
           }
@@ -271,7 +286,9 @@ export class GameEngine {
         if (material.uniforms) {
           for (const uniform of Object.values(material.uniforms)) {
             const value = uniform?.value;
-            if (value?.isTexture && !textures.has(value)) {
+            if (value?.isTexture &&
+                !value.userData?.sharedCharacterTemplate &&
+                !textures.has(value)) {
               textures.add(value);
               value.dispose();
             }
