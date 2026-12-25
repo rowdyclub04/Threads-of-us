@@ -29,13 +29,18 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // 6K-wide nameplate texture for crisp player names on high-density displays.
-  canvas.width = 6144;
-  canvas.height = 1536;
+  // Keep the 6K nameplate on desktop, but use a much smaller texture on phones.
+  // Many mobile GPUs are limited to 4096px textures and have tight graphics memory.
+  const isSmallDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
+  const scale = isSmallDevice ? 1 / 3 : 1;
+  canvas.width = Math.round(6144 * scale);
+  canvas.height = Math.round(1536 * scale);
   const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(scale, scale);
 
-  // Center the nameplate across the canvas so the text sits inside it.
   ctx.fillStyle = 'rgba(20, 14, 42, 0.82)';
   ctx.strokeStyle = colorHex;
   ctx.lineWidth = 48;
@@ -53,19 +58,18 @@ function makeNameTag(text, colorHex) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 528px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text.slice(0, 14), 3072, 768);
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
-  // Let world geometry occlude the label so it never draws over solid obstacles.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
   sprite.scale.set(4.0, 1.0, 1);
   sprite.position.set(0, 3.05, 0);
