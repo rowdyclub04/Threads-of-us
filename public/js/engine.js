@@ -1665,7 +1665,7 @@ export class GameEngine {
       const mobileZoom = this.isMobileDevice;
       targetX = p.x + p.facing * (mobileZoom ? 0.35 : 1.9);
       targetY = Math.max(1.8, p.y + (mobileZoom ? 3.8 : 3.35));
-      targetZ = mobileZoom ? 14.5 : 12.5;
+      targetZ = mobileZoom ? 12.8 : 12.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
