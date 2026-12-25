@@ -7,6 +7,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
+let maxNameTagTextureSize = 6144;
+
+// Set from the active renderer so labels never exceed the phone GPU's texture limit.
+export function setNameTagMaxTextureSize(limit) {
+  if (Number.isFinite(limit) && limit > 0) maxNameTagTextureSize = limit;
+}
 const templateCache = new Map();
 
 export const CHARACTER_INFO = {
@@ -29,10 +35,11 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // Keep the 6K nameplate on desktop, but use a much smaller texture on phones.
-  // Many mobile GPUs are limited to 4096px textures and have tight graphics memory.
+  // Aim for a crisp 5K nameplate on phones and 6K on desktop,
+  // but never exceed the active GPU's maximum texture dimension.
   const isSmallDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
-  const scale = isSmallDevice ? 1 / 3 : 1;
+  const targetWidth = isSmallDevice ? 5120 : 6144;
+  const scale = Math.min(1, maxNameTagTextureSize / 6144, targetWidth / 6144);
   canvas.width = Math.round(6144 * scale);
   canvas.height = Math.round(1536 * scale);
   const ctx = canvas.getContext('2d');
