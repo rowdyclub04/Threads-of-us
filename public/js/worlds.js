@@ -298,7 +298,7 @@ function buildCloud(x, y, z, scale = 1, tint = 0xffffff) {
   return g;
 }
 
-function addRealisticTransitDistrict(scene, world, maxX) {
+function addRealisticTransitDistrict(scene, world, maxX, { mobile = false } = {}) {
   const movingTrains = [];
   // A grounded railway-side city backdrop: rails, sleepers, platforms,
   // overhead power lines, station furniture, metro cars and buildings.
@@ -317,6 +317,51 @@ function addRealisticTransitDistrict(scene, world, maxX) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
     mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
   };
+
+  // Phones retain the railway landmark and layered city silhouette, but use a
+  // compact mesh budget. The full desktop district creates hundreds of tiny
+  // meshes per level, which can exhaust mobile GPU memory on long worlds.
+  if (mobile) {
+    addBox(maxX + 50, 0.24, 12, groundMat, maxX / 2, -2.35, -13);
+    for (const z of [-15.1, -10.9]) addBox(maxX + 45, 0.16, 0.18, railMat, maxX / 2, -1.86, z);
+    for (let x = -18; x < maxX + 20; x += 5.5) {
+      addBox(0.3, 0.13, 5.8, darkMat, x, -1.98, -13);
+    }
+
+    const compactFacade = new THREE.MeshStandardMaterial({
+      color: snow ? 0x8795a2 : underwater ? 0x315c69 : 0x78858c,
+      roughness: 0.88
+    });
+    for (let x = -10, index = 0; x < maxX + 24; x += 42, index++) {
+      const height = 12 + (index % 3) * 3;
+      addBox(12, height, 5.5, compactFacade, x, height / 2 - 1.8, -29);
+      for (const wx of [-3, 3]) {
+        for (const wy of [height / 2, height / 2 + 3]) {
+          addBox(1.5, 1.4, 0.08, windowMat, x + wx, wy, -26.15);
+        }
+      }
+      addBox(13, 0.3, 5.8, darkMat, x, height - 1.55, -29);
+    }
+
+    // One readable metro landmark per stretch replaces the many detailed cars.
+    const car = new THREE.Group();
+    addBox(17, 3.3, 3.4, trainMat, 0, 1.45, 0, car);
+    addBox(17.2, 0.16, 3.5, trimMat, 0, 0, 0, car);
+    for (const wx of [-5.5, -1.8, 1.8, 5.5]) {
+      addBox(2.0, 1.25, 0.08, windowMat, wx, 1.9, 1.74, car);
+    }
+    car.position.set(Math.min(maxX * 0.45, maxX - 12), -1.05, -17.5);
+    car.userData.baseX = car.position.x;
+    car.userData.phase = 0;
+    scene.add(car);
+    movingTrains.push(car);
+
+    for (let x = 0; x < maxX + 12; x += 48) {
+      addBox(0.16, 5.2, 0.16, darkMat, x, 2.6, -11.2);
+      addBox(2.2, 0.14, 0.14, railMat, x, 5.15, -11.2);
+    }
+    return movingTrains;
+  }
 
   // Parallel rails and regularly spaced wooden/concrete sleepers.
   addBox(maxX + 50, 0.28, 15, groundMat, maxX/2, -2.35, -13);
@@ -454,7 +499,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
   // Sky dome
   scene.add(createSkyDome(world.skyTop, world.skyHorizon, world.id));
 
-  animated.trains = addRealisticTransitDistrict(scene, world, maxX);
+  animated.trains = addRealisticTransitDistrict(scene, world, maxX, { mobile });
 
   // Sun / Moon disc in sky
   if (world.id !== 3) {
@@ -576,7 +621,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
 
   // Drifting clouds (Forest, Mountains, Sky)
   if (world.id !== 3) {
-    const cloudCount = world.id === 4 ? 26 : 14;
+    const cloudCount = mobile ? (world.id === 4 ? 12 : 7) : (world.id === 4 ? 26 : 14);
     for (let i = 0; i < cloudCount; i++) {
       const c = buildCloud(
         Math.random() * (maxX + 40) - 20,
