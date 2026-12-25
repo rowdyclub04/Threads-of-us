@@ -4624,3 +4624,59 @@ body:has(#screen-home.active) {
   #screen-home .hero-note { grid-area:note; }
   #screen-home .hero-creator-credit { grid-area:credit; justify-self:center; margin-top:3px !important; }
 }
+
+
+/* FINAL MOBILE GAME ORIENTATION FIX
+   Never rotate a partial viewport. Use real landscape when the device supports it;
+   otherwise show a clear rotate-phone prompt. Home/menu screens remain portrait. */
+@media (pointer:coarse) and (max-width:760px) and (orientation:portrait) {
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    display:none !important;
+    transform:none !important;
+    position:fixed !important;
+    width:100vw !important;
+    height:100dvh !important;
+    inset:0 !important;
+  }
+  body.mobile-game-active::after {
+    content:"↻  PLEASE ROTATE YOUR PHONE\A\A Threads of Us gameplay is designed for landscape mode.";
+    white-space:pre-wrap;
+    position:fixed;
+    z-index:99999;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    text-align:center;
+    line-height:1.7;
+    font:600 17px/1.7 system-ui,sans-serif;
+    color:#fff4d2;
+    background:radial-gradient(ellipse at 50% 35%,#203d68 0%,#10152f 60%,#080d20 100%);
+  }
+}
+@media (pointer:coarse) and (max-width:760px) and (orientation:landscape) {
+  body.mobile-game-active #canvas-root,
+  body.mobile-game-active .vignette,
+  body.mobile-game-active #hud,
+  body.mobile-game-active .screen.active {
+    display:flex;
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100dvh;
+    max-width:none;
+    max-height:none;
+    transform:none !important;
+  }
+  body.mobile-game-active #canvas-root { display:block; overflow:hidden; }
+  body.mobile-game-active #canvas-root canvas {
+    display:block;
+    width:100% !important;
+    height:100% !important;
+  }
+  body.mobile-game-active .screen.active { animation:none !important; }
+}
