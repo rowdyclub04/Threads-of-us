@@ -610,9 +610,9 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// Character Selection — all six intended heroes share one safe selection path.
+// Character Selection — all eight intended heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Nobita","Shizuka","Punith","Gnan","Reyanshi","Thanshi"].includes(name)) return;
+  if (!["Nobita","Shizuka","Naman","Jyo","Punith","Gnan","Reyanshi","Thanshi"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
@@ -634,7 +634,7 @@ $('btn-confirm-char').onclick = () => {
   showScreen('home');
 };
 
-// Multiplayer character buttons are handled by the shared seven-hero selection path above.
+// Multiplayer character buttons are handled by the shared eight-hero selection path above.
 $('btn-create-room').onclick = () => {
   audio.unlock();
   audio.playClick();
