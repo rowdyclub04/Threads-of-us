@@ -244,6 +244,41 @@ export class GameEngine {
   _clearScene() {
     if (this.localRig) { this.localRig.dispose(); this.localRig = null; }
     if (this.remoteRig) { this.remoteRig.dispose(); this.remoteRig = null; }
+
+    // Dispose every level-owned GPU resource before rebuilding the next scene.
+    // Removing meshes alone leaves WebGL buffers/materials alive and causes
+    // memory growth after retries, level changes and returning to the menu.
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
+    this.scene.traverse(object => {
+      if (object.geometry && !geometries.has(object.geometry)) {
+        geometries.add(object.geometry);
+        object.geometry.dispose();
+      }
+      if (!object.material) return;
+      const list = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of list) {
+        if (!material || materials.has(material)) continue;
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value?.isTexture && !textures.has(value)) {
+            textures.add(value);
+            value.dispose();
+          }
+        }
+        if (material.uniforms) {
+          for (const uniform of Object.values(material.uniforms)) {
+            const value = uniform?.value;
+            if (value?.isTexture && !textures.has(value)) {
+              textures.add(value);
+              value.dispose();
+            }
+          }
+        }
+        material.dispose();
+      }
+    });
     while (this.scene.children.length > 0) {
       const child = this.scene.children[0];
       this.scene.remove(child);
