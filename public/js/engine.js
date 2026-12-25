@@ -401,6 +401,11 @@ export class GameEngine {
   }
 
   async loadLevel(levelId, { character, outfit, playerName, multiplayer = false, partner = null } = {}) {
+    // A restart/level transition must not inherit held keys, buffered jumps or
+    // a previous controller edge state from the level that just ended.
+    this.clearInputs();
+    this.gamepadPrevious.jump = false;
+    this.gamepadPrevious.interact = false;
     this._clearScene();
     this.level = getLevelData(levelId);
     this.world = getWorld(this.level.worldId);
