@@ -5223,3 +5223,9 @@ body:has(#screen-home.active) {
   #screen-home .home-feature { min-height:66px !important; padding:8px !important; }
   #screen-home .hero-tagline { font-size:11px !important; }
 }
+
+@media screen and (max-width:760px) and (pointer:coarse) and (orientation:portrait) {
+  #screen-home .world-showcase { order:3 !important; width:100% !important; }
+  #screen-home .world-showcase-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #screen-home .world-preview { min-height:115px !important; }
+}
