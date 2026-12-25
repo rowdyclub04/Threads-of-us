@@ -166,9 +166,9 @@ export class GameEngine {
     this.camera.position.set(0, 4.5, 16);
 
     this.renderer = new THREE.WebGLRenderer({
-      // Mobile gets hardware antialiasing too; resolution is capped separately
-      // so edges stay clean without rendering an unlimited number of pixels.
-      antialias: true,
+      // Phones use a lighter WebGL context to avoid exhausting mobile GPU memory.
+      // Desktop keeps hardware antialiasing and the full visual profile.
+      antialias: !this.isMobileDevice,
       alpha: false,
       powerPreference: 'high-performance',
       stencil: false,
@@ -177,7 +177,7 @@ export class GameEngine {
     this.renderer.setSize(w, h);
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound, false);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound, false);
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !this.isMobileDevice;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -198,16 +198,16 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // 6K-capable profile: preserve native display pixel density, with a maximum
-    // drawing-buffer width of 6144 pixels. This reaches 6K on supported displays
-    // without forcing lower-resolution phones to render a wasteful 6K buffer.
-    this.quality = '6k-adaptive';
+    this.quality = this.isMobileDevice ? 'mobile-safe' : '6k-adaptive';
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
     const cssWidth = this.container.clientWidth || window.innerWidth;
     const sixKWidthLimit = 6144;
-    const effectiveDpr = Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
+    // Cap phone rendering density to prevent huge GPU buffers; desktop remains 6K-adaptive.
+    const effectiveDpr = this.isMobileDevice
+      ? Math.min(nativeDpr, 1.5)
+      : Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !this.isMobileDevice;
   }
 
   setCameraShake(enabled) {
