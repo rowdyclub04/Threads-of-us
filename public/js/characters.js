@@ -63,10 +63,10 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // Use a crisp 4K nameplate on phones and 6K on desktop.
-  // Respect the active GPU limit so older phones never receive oversized textures.
-  const isSmallDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
-  const targetWidth = isSmallDevice ? 4096 : 6144;
+  // Request the same 6K nameplate on phones and desktop.
+  // The active GPU's MAX_TEXTURE_SIZE remains the hard safety limit on devices
+  // that cannot allocate a 6144px texture.
+  const targetWidth = 6144;
   const scale = Math.min(1, maxNameTagTextureSize / 6144, targetWidth / 6144);
   canvas.width = Math.round(6144 * scale);
   canvas.height = Math.round(1536 * scale);
