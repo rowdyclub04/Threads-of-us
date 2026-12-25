@@ -281,7 +281,8 @@ export class GameEngine {
 
     const sun = new THREE.DirectionalLight(world.id === 5 ? 0xffd2f0 : world.id === 3 ? 0x76e8ff : 0xfff8e6, world.id === 5 ? 1.8 : 2.1);
     sun.position.set(16, 28, 22);
-    sun.castShadow = this.quality !== 'low';
+    // Mobile shadow maps add substantial GPU memory pressure; desktop keeps shadows.
+    sun.castShadow = !this.isMobileDevice && this.quality !== 'low';
     sun.shadow.mapSize.set(this.quality === 'high' ? 1024 : 512, this.quality === 'high' ? 1024 : 512);
     sun.shadow.camera.left = -28;
     sun.shadow.camera.right = 28;
@@ -387,9 +388,13 @@ export class GameEngine {
     this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
 
     this._setupLighting(this.world);
-    this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    // Keep mobile GPU allocations bounded; desktop retains the full particle field.
-    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 55 : 220, this.level.maxX);
+    // Large decorative scenery is the biggest avoidable mobile GPU allocation.
+    // Keep full scenery on desktop; mobile keeps playable level geometry and heroes.
+    if (!this.isMobileDevice) {
+      this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
+    }
+    // Keep mobile particle allocations small; desktop retains the full field.
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 28 : 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
