@@ -4587,3 +4587,40 @@ body:has(#screen-home.active) {
   #screen-home .world-preview b { font-size:11px !important; }
   #screen-home .world-preview small { font-size:10px !important; }
 }
+
+
+/* MOBILE-ONLY HERO COMPOSITION: place the existing treehouse artwork directly
+   below the Threads of Us title. Desktop layout remains untouched. */
+@media (pointer:coarse) and (max-width:1024px) and (orientation:portrait) {
+  #screen-home .home-hero {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "art"
+      "tagline"
+      "actions"
+      "facts"
+      "note"
+      "credit" !important;
+    align-items:start;
+    gap:10px !important;
+  }
+  #screen-home .hero-copy { display:contents !important; }
+  #screen-home .hero-eyebrow { grid-area:eyebrow; justify-self:center; margin:0 auto 2px !important; }
+  #screen-home .hero-logo { grid-area:title; width:100%; text-align:center; }
+  #screen-home .hero-art.world-art {
+    grid-area:art;
+    width:100%;
+    height:clamp(190px,27svh,255px) !important;
+    min-height:190px !important;
+    max-height:255px !important;
+    margin:0 auto 3px !important;
+  }
+  #screen-home .hero-tagline { grid-area:tagline; margin:0 auto 4px !important; }
+  #screen-home .hero-cta { grid-area:actions; }
+  #screen-home .hero-game-facts { grid-area:facts; }
+  #screen-home .hero-note { grid-area:note; }
+  #screen-home .hero-creator-credit { grid-area:credit; justify-self:center; margin-top:3px !important; }
+}
