@@ -182,7 +182,9 @@ export class GameEngine {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    // Slightly brighter mobile exposure helps character faces and outfits read clearly
+    // without enabling expensive mobile shadows or oversized render buffers.
+    this.renderer.toneMappingExposure = this.isMobileDevice ? 1.15 : 1.08;
     this.applyQuality(this.quality);
 
     this.container.innerHTML = '';
