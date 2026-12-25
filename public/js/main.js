@@ -584,7 +584,7 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// Character Selection — all eight heroes share one safe selection path.
+// Character Selection — all six intended heroes share one safe selection path.
 function chooseCharacter(name) {
   if (!["Nobita","Shizuka","Punith","Gnan","Reyanshi","Thanshi"].includes(name)) return;
   audio.playClick();
