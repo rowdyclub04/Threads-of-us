@@ -212,19 +212,34 @@ export class GameEngine {
     }
   }
 
-  applyQuality(quality) {
+  applyQuality(quality = this.requestedQuality || 'high') {
+    const allowed = ['low', 'medium', 'high'];
+    if (allowed.includes(quality)) this.requestedQuality = quality;
+    else if (!allowed.includes(this.requestedQuality)) this.requestedQuality = 'high';
+    this.quality = this.isMobileDevice ? 'mobile-safe' : this.requestedQuality;
     if (!this.renderer) return;
-    this.quality = this.isMobileDevice ? 'mobile-safe' : '6k-adaptive';
+
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
     const cssWidth = this.container.clientWidth || window.innerWidth;
     const sixKWidthLimit = 6144;
-    // Use a sharper 1.5x phone drawing buffer while retaining a firm memory cap.
+    // Respect the selected quality on phones while keeping a hard GPU-memory cap.
+    const mobileDprCap = this.requestedQuality === 'low' ? 1 :
+      this.requestedQuality === 'medium' ? 1.25 : 1.5;
     // Desktop remains adaptive up to the 6K output-width target.
     const effectiveDpr = this.isMobileDevice
-      ? Math.min(nativeDpr, 1.5)
+      ? Math.min(nativeDpr, mobileDprCap)
       : Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
-    this.renderer.shadowMap.enabled = !this.isMobileDevice;
+
+    const shadowsEnabled = !this.isMobileDevice && this.requestedQuality !== 'low';
+    this.renderer.shadowMap.enabled = shadowsEnabled;
+    if (this.sunLight) {
+      this.sunLight.castShadow = shadowsEnabled;
+      const shadowSize = this.requestedQuality === 'high' ? 1024 :
+        this.requestedQuality === 'medium' ? 768 : 512;
+      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+      this.sunLight.shadow.needsUpdate = true;
+    }
   }
 
   setCameraShake(enabled) {
@@ -335,8 +350,10 @@ export class GameEngine {
     const sun = new THREE.DirectionalLight(world.id === 5 ? 0xffd2f0 : world.id === 3 ? 0x76e8ff : 0xfff8e6, world.id === 5 ? 1.8 : 2.1);
     sun.position.set(16, 28, 22);
     // Mobile shadow maps add substantial GPU memory pressure; desktop keeps shadows.
-    sun.castShadow = !this.isMobileDevice && this.quality !== 'low';
-    sun.shadow.mapSize.set(this.quality === 'high' ? 1024 : 512, this.quality === 'high' ? 1024 : 512);
+    sun.castShadow = !this.isMobileDevice && this.requestedQuality !== 'low';
+    const shadowSize = this.requestedQuality === 'high' ? 1024 :
+      this.requestedQuality === 'medium' ? 768 : 512;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.left = -28;
     sun.shadow.camera.right = 28;
     sun.shadow.camera.top = 24;
