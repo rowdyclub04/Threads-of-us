@@ -5826,3 +5826,66 @@ body:has(#screen-home.active) {
   #screen-home .home-footer { display:flex !important; }
   #screen-home .world-showcase { display:block !important; order:9 !important; width:100% !important; }
 }
+
+
+/* FINAL TOP WELCOME BANNER — restore the hidden brand on Android portrait
+   and give the top of the home screen a clear, intentional welcome. */
+@media screen and (max-width:760px) and (orientation:portrait) {
+  #screen-home .home-top-bar {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:9px !important;
+    min-height:0 !important;
+    margin:0 auto 5px !important;
+    padding:13px 12px 11px !important;
+    border:1px solid rgba(154,224,255,.3) !important;
+    border-radius:19px !important;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(103,220,255,.2),transparent 65%),
+      linear-gradient(115deg,rgba(12,35,65,.94),rgba(36,30,76,.9),rgba(13,49,69,.92)) !important;
+    box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.16),0 0 24px rgba(74,204,231,.08) !important;
+  }
+  #screen-home .home-brand-mark {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:3px !important;
+    width:100% !important;
+    font-size:clamp(15px,4.4vw,20px) !important;
+    line-height:1.2 !important;
+    letter-spacing:.2em !important;
+    color:#fff2d9 !important;
+    text-align:center !important;
+  }
+  #screen-home .home-brand-mark .brand-thread {
+    display:block !important;
+    font-size:25px !important;
+    line-height:1 !important;
+    animation:homeWelcomeTwinkle 2.8s ease-in-out infinite !important;
+  }
+  #screen-home .home-brand-mark::after {
+    content:"✧  YOUR ADVENTURE STARTS HERE  ✧";
+    display:block !important;
+    margin-top:3px !important;
+    color:rgba(180,229,255,.88) !important;
+    font-family:inherit !important;
+    font-size:8px !important;
+    font-weight:800 !important;
+    letter-spacing:.18em !important;
+    text-align:center !important;
+  }
+  #screen-home .home-top-right {
+    display:flex !important;
+    width:100% !important;
+    justify-content:center !important;
+    align-items:center !important;
+    margin:0 !important;
+  }
+}
+@keyframes homeWelcomeTwinkle {
+  0%,100% { transform:scale(1); filter:drop-shadow(0 0 7px rgba(255,220,145,.55)); }
+  50% { transform:scale(1.14); filter:drop-shadow(0 0 15px rgba(255,220,145,.95)); }
+}
