@@ -188,7 +188,9 @@ io.on('connection', socket => {
     const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
     room.levelId = levelId;
     room.worldEvents = [];
-    io.to(roomId).emit('levelSync', { levelId });
+    // The player who pressed Start already loads the level locally. Notify only
+    // their partner; echoing to the sender caused a second load and duplicate rigs.
+    socket.to(roomId).emit('levelSync', { levelId });
   });
 
   socket.on('move', pos => {
