@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { getLevelData, getWorld } from './levels.js';
-import { CharacterRig } from './characters.js';
+import { CharacterRig, setNameTagMaxTextureSize } from './characters.js';
 import {
   populateWorldScenery,
   createParticleField,
@@ -175,6 +175,7 @@ export class GameEngine {
       depth: true
     });
     this.renderer.setSize(w, h);
+    setNameTagMaxTextureSize(this.renderer.capabilities.maxTextureSize);
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound, false);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound, false);
     this.renderer.shadowMap.enabled = !this.isMobileDevice;
