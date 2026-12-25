@@ -3953,3 +3953,163 @@ body:has(#screen-home.active) {
   border-color: rgba(255, 212, 87, .7);
   box-shadow: 0 0 18px rgba(255, 180, 220, .16);
 }
+
+
+/* ================= OBSERVATORY BEAUTY PASS — KEEP THE CLASSIC HOME =================
+   Richer Moonlit Canopy Observatory detail, clearer realm cards, and a compact
+   landscape-phone layout. No homepage characters, menu changes, or gameplay edits. */
+#screen-home .hero-art.world-art {
+  border-color:rgba(142,245,255,.42);
+  box-shadow:
+    0 24px 58px rgba(0,0,0,.42),
+    inset 0 1px rgba(255,255,255,.24),
+    inset 0 -22px 45px rgba(35,190,207,.08),
+    0 0 48px rgba(83,224,241,.16);
+}
+#screen-home .ancient-tree-scene {
+  filter:drop-shadow(0 25px 28px rgba(0,0,0,.48)) drop-shadow(0 0 24px rgba(88,224,220,.16));
+}
+#screen-home .treehouse-cabin {
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.58)) drop-shadow(0 0 18px rgba(108,241,255,.22));
+}
+#screen-home .cabin-wall {
+  position:absolute;
+  overflow:hidden;
+  background:
+    linear-gradient(112deg,transparent 0 17%,rgba(229,255,255,.30) 18%,transparent 22% 46%,rgba(220,255,255,.23) 48%,transparent 53% 78%,rgba(220,255,255,.22) 81%,transparent 85%),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,236,.98),rgba(126,245,239,.78) 24%,rgba(47,143,174,.96) 66%,rgba(21,54,94,.98));
+  box-shadow:
+    inset 0 0 0 7px rgba(221,255,250,.2),
+    inset 0 -28px 38px rgba(5,27,65,.56),
+    0 0 24px rgba(108,241,255,.32),
+    0 0 52px rgba(74,211,239,.18);
+}
+#screen-home .cabin-wall::before {
+  content:"";
+  position:absolute;
+  inset:5% 13% 10%;
+  border:1px solid rgba(232,255,255,.45);
+  border-radius:50% 50% 12% 12% / 30% 30% 8% 8%;
+  background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 34% 68%,rgba(174,255,255,.10));
+  pointer-events:none;
+}
+#screen-home .cabin-wall::after {
+  content:"";
+  position:absolute;
+  left:7%;right:7%;top:63%;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(225,255,255,.88),rgba(104,245,255,.78),transparent);
+  box-shadow:0 0 13px rgba(105,238,255,.8);
+  pointer-events:none;
+}
+#screen-home .cabin-roof {
+  filter:drop-shadow(0 9px 12px rgba(0,0,0,.56)) drop-shadow(0 0 14px rgba(113,239,255,.25));
+}
+#screen-home .cabin-window {
+  box-shadow:0 0 12px #e3ffff,0 0 28px rgba(82,239,255,.95),0 0 48px rgba(61,190,255,.42),inset 0 0 12px #fff;
+}
+#screen-home .cabin-door {
+  box-shadow:0 0 20px rgba(119,243,255,.62),0 0 36px rgba(82,212,255,.24),inset 0 0 14px rgba(255,255,255,.38);
+}
+#screen-home .cabin-balcony {
+  border-color:#e3ffff;
+  background:
+    linear-gradient(180deg,rgba(212,255,255,.16),transparent 55%),
+    repeating-linear-gradient(90deg,transparent 0 8%,rgba(207,255,255,.92) 9% 10%,transparent 11% 20%);
+  box-shadow:0 0 22px rgba(99,232,255,.62),0 9px 18px rgba(0,0,0,.42),inset 0 0 12px rgba(255,255,255,.18);
+}
+#screen-home .treehouse-platform {
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.52)) drop-shadow(0 0 18px rgba(91,226,255,.35));
+}
+#screen-home .treehouse-platform::after {
+  content:"";
+  position:absolute;
+  left:12%;right:12%;bottom:-18%;height:34%;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(68,224,255,.48),rgba(83,158,255,.16) 45%,transparent 72%);
+  filter:blur(9px);
+}
+#screen-home .tree-waterfall {
+  filter:blur(1.5px);
+  opacity:.92;
+}
+#screen-home .tree-firefly {
+  text-shadow:0 0 9px #fff,0 0 20px #8ff7ff,0 0 34px rgba(91,218,255,.8);
+}
+#screen-home .world-preview {
+  isolation:isolate;
+  border-color:rgba(174,231,255,.34);
+}
+#screen-home .world-preview::before {
+  background:
+    radial-gradient(ellipse at 76% 18%,rgba(255,231,172,.32),transparent 28%),
+    linear-gradient(180deg,rgba(8,13,35,.02),rgba(8,13,35,.78));
+}
+#screen-home .world-preview:hover {
+  box-shadow:0 18px 36px rgba(0,0,0,.36),0 0 26px rgba(111,220,255,.16),inset 0 1px rgba(255,255,255,.22);
+}
+#screen-home .home-feature,
+#screen-home .world-preview,
+#screen-home .home-nav-btn,
+#screen-home .hero-shortcut {
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+@media (max-width:760px) and (orientation:landscape) and (pointer:coarse) {
+  #screen-home {
+    gap:7px;
+    padding:6px 9px max(8px,env(safe-area-inset-bottom));
+  }
+  #screen-home .home-top-bar {
+    min-height:42px;
+    padding:6px 9px;
+    flex-wrap:nowrap;
+    gap:7px;
+  }
+  #screen-home .home-brand-mark { font-size:12px; }
+  #screen-home .home-top-right { width:auto;flex:1;justify-content:flex-end;gap:6px;flex-wrap:nowrap; }
+  #screen-home .home-main-nav { display:flex;gap:5px;width:auto; }
+  #screen-home .home-nav-btn { min-height:34px;padding:6px 8px;font-size:9px; }
+  #screen-home .stat-pills { gap:4px; }
+  #screen-home .stat-pills .pill { padding:5px 7px;font-size:9px; }
+  #screen-home .home-hero {
+    display:grid;
+    grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    align-items:center;
+    gap:10px;
+    min-height:0;
+    padding:8px 11px;
+    margin:0 auto;
+    border-radius:16px;
+  }
+  #screen-home .hero-copy { width:auto;min-width:0;padding:0;text-align:left; }
+  #screen-home .hero-eyebrow { margin:0 0 7px;padding:5px 8px;font-size:7px; }
+  #screen-home .hero-logo { margin:5px 0;font-size:clamp(2rem,6.5vw,3.2rem);line-height:.84; }
+  #screen-home .hero-tagline { margin:6px 0 8px;font-size:10px;line-height:1.3; }
+  #screen-home .hero-cta { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px; }
+  #screen-home .hero-cta .btn { min-height:38px;padding:6px 5px;font-size:8px;letter-spacing:0; }
+  #screen-home .hero-cta .hero-play span { font-size:13px;margin-left:2px; }
+  #screen-home .hero-game-facts { gap:4px;margin-top:7px; }
+  #screen-home .hero-game-facts span { padding:5px 6px;font-size:7px; }
+  #screen-home .hero-game-facts b { font-size:11px; }
+  #screen-home .hero-note,#screen-home .hero-creator-credit { margin-top:6px;font-size:7px; }
+  #screen-home .hero-art.world-art { width:100%;height:34vh;min-height:175px;max-height:245px;margin:0;border-radius:15px; }
+  #screen-home .home-bottom { margin:0 auto; }
+  #screen-home .home-feature-row { grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
+  #screen-home .home-feature { min-height:46px;padding:6px;gap:5px;border-radius:10px; }
+  #screen-home .feature-icon { width:27px;height:27px;flex-basis:27px;font-size:14px; }
+  #screen-home .home-feature strong { font-size:7px; }
+  #screen-home .home-feature small { font-size:7px; }
+  #screen-home .home-feature:nth-child(5) { display:none; }
+  #screen-home .home-footer { padding-top:5px;margin-top:5px;font-size:6px; }
+  #screen-home .world-showcase { margin:0 auto;padding:7px 9px;border-radius:13px; }
+  #screen-home .world-showcase-heading { margin-bottom:5px;font-size:9px; }
+  #screen-home .world-showcase-grid { display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px; }
+  #screen-home .world-showcase-grid .world-preview { flex:0 0 116px;min-height:58px;padding:6px 8px;border-radius:9px; }
+  #screen-home .world-symbol { top:5px;right:7px;font-size:18px; }
+  #screen-home .world-preview b { font-size:7px; }
+  #screen-home .world-preview small { margin-top:2px;font-size:6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #screen-home .tree-firefly,
+  #screen-home .tree-lantern { animation:none!important; }
+}
