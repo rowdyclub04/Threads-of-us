@@ -4487,3 +4487,18 @@ body:has(#screen-home.active) {
   #screen-home .world-preview b { font-size:7px; }
   #screen-home .world-preview small { font-size:6px; }
 }
+
+
+/* FINAL PHONE VISIBILITY PATCH — safe title inset and stable landscape player framing. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #screen-home {
+    padding-top: max(24px, calc(env(safe-area-inset-top) + 16px)) !important;
+    scroll-padding-top: 24px;
+  }
+  #screen-home .home-hero { margin-top: 5px !important; }
+  #screen-home .hero-copy { overflow: visible; }
+  #screen-home .hero-logo { display:block; padding-top:3px; line-height:1.02 !important; }
+}
+@media (pointer: coarse) and (max-width: 1024px) and (orientation: landscape) {
+  body.mobile-game-active #canvas-root canvas { image-rendering:auto; }
+}
