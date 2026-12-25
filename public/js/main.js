@@ -586,7 +586,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all eight heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Nobita","Shizuka","Naman","Jyo","Punith","Gnan","Reyanshi"].includes(name)) return;
+  if (!["Nobita","Shizuka","Punith","Gnan","Reyanshi","Thanshi"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
