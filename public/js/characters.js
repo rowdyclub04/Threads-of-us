@@ -44,7 +44,7 @@ function disposeCharacterTree(root, { geometry = true, textures = false } = {}) 
 }
 
 export const CHARACTER_INFO = {
-  Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
+  Naman:{name:'Naman',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
   Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
   Thanshi:{name:'Thanshi',role:'New Heroine',title:'Gentle Adventurer',file:null,primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
   Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
@@ -169,7 +169,7 @@ function buildFallbackCharacter(name, outfitId) {
   // Preserve the original Nobita and Shizuka fallback appearance from the
   // two-character version of Threads of Us. The original GLB models remain
   // the primary visuals; this is only shown if a GLB cannot be loaded.
-  if (name === 'Nobita' || name === 'Shizuka') {
+  if (name === 'Naman' || name === 'Shizuka') {
     const info = CHARACTER_INFO[name];
     const g = new THREE.Group();
     const topColor = OUTFIT_PALETTES[outfitId]?.top ?? new THREE.Color(info.primaryColor).getHex();
@@ -386,7 +386,7 @@ function applyOutfitMaterials(model, characterName, outfitId) {
 }
 
 async function loadRawTemplate(characterName) {
-  const info = CHARACTER_INFO[characterName] || CHARACTER_INFO.Nobita;
+  const info = CHARACTER_INFO[characterName] || CHARACTER_INFO.Naman;
   if (!info.file) throw new Error('Procedural character model');
   if (templateCache.has(info.file)) return templateCache.get(info.file);
 
@@ -401,7 +401,7 @@ async function loadRawTemplate(characterName) {
 
 export class CharacterRig {
   constructor(characterName, { label = '', outfitId = 'classic', isLocal = false } = {}) {
-    this.characterName = CHARACTER_INFO[characterName] ? characterName : 'Nobita';
+    this.characterName = CHARACTER_INFO[characterName] ? characterName : 'Naman';
     this.outfitId = outfitId;
     this.isLocal = isLocal;
     this.info = CHARACTER_INFO[this.characterName];
