@@ -5889,3 +5889,60 @@ body:has(#screen-home.active) {
   0%,100% { transform:scale(1); filter:drop-shadow(0 0 7px rgba(255,220,145,.55)); }
   50% { transform:scale(1.14); filter:drop-shadow(0 0 15px rgba(255,220,145,.95)); }
 }
+
+
+/* COMPACT ANDROID WELCOME BAR — keep the welcome branding on one line
+   so it does not consume the home screen's vertical space. */
+@media screen and (max-width:760px) and (orientation:portrait) {
+  #screen-home .home-top-bar {
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:6px !important;
+    min-height:0 !important;
+    margin:0 auto 2px !important;
+    padding:6px 8px !important;
+    border-radius:13px !important;
+  }
+  #screen-home .home-brand-mark {
+    flex:0 1 auto !important;
+    flex-direction:row !important;
+    justify-content:flex-start !important;
+    gap:6px !important;
+    width:auto !important;
+    font-size:clamp(10px,3.1vw,13px) !important;
+    line-height:1 !important;
+    letter-spacing:.09em !important;
+    white-space:nowrap !important;
+  }
+  #screen-home .home-brand-mark .brand-thread {
+    font-size:17px !important;
+    line-height:1 !important;
+  }
+  #screen-home .home-brand-mark::after {
+    display:none !important;
+    content:none !important;
+  }
+  #screen-home .home-top-right {
+    flex:0 0 auto !important;
+    width:auto !important;
+    gap:4px !important;
+    justify-content:flex-end !important;
+  }
+  #screen-home .home-top-right .stat-pills {
+    gap:3px !important;
+    flex-wrap:nowrap !important;
+  }
+  #screen-home .home-top-right .pill {
+    padding:4px 6px !important;
+    font-size:9px !important;
+    gap:3px !important;
+  }
+  #screen-home .home-top-right .btn.icon {
+    min-width:29px !important;
+    min-height:29px !important;
+    padding:4px !important;
+    font-size:12px !important;
+    border-radius:9px !important;
+  }
+}
