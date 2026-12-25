@@ -3834,44 +3834,8 @@ body:has(#screen-home.active) {
 }
 
 
-/* LANDSCAPE HOME EXPERIENCE — keep the mobile home screen horizontal like gameplay. */
-@media (pointer: coarse) and (max-width: 1024px) and (orientation: portrait) {
-  html:has(#screen-home.active), body:has(#screen-home.active) {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-  }
-  #screen-home.active {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    inset: auto !important;
-    width: 100dvh !important;
-    height: 100vw !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    padding: max(10px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom)) !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
-    transform-origin: center center !important;
-    animation: none !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    background:
-      radial-gradient(ellipse at 78% 35%, rgba(82, 106, 190, .24), transparent 42%),
-      linear-gradient(115deg, rgba(10, 8, 30, .98), rgba(27, 15, 55, .94) 55%, rgba(14, 27, 55, .96)) !important;
-    scrollbar-width: none;
-  }
-  #screen-home.active::-webkit-scrollbar { display:none; }
-}
-
+/* MOBILE HOME: keep the homepage in normal portrait orientation.
+   The separate mobile-game-active rules above keep gameplay landscape. */
 /* A wide, cinematic home composition on phones held in landscape or rotated by the fallback. */
 @media (pointer: coarse) and (max-width: 1024px) {
   #screen-home .home-top-bar {
