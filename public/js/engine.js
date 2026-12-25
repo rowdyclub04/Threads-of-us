@@ -31,9 +31,8 @@ export class GameEngine {
     this.rafId = null;
 
     this.mode = 'showcase'; // 'showcase' | 'playing' | 'paused' | 'cinematic' | 'victory' | 'gameover'
-    // Keep the same high visual-quality profile on desktop and mobile.
-    // Mobile resolution remains capped to the same high-quality DPR as desktop
-    // to balance visual consistency with phone GPU limits.
+    // Adaptive 6K-capable rendering: use native display density, up to 6144
+    // physical pixels across. Lower-resolution displays are not wastefully upscaled.
     this.isMobileDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
     this.quality = 'high';
     this.cameraShakeEnabled = true;
@@ -199,13 +198,15 @@ export class GameEngine {
 
   applyQuality(quality) {
     if (!this.renderer) return;
-    // ULTRA pixel profile: render at the display's full native device-pixel ratio.
-    // No 2x/2.5x cap: high-density phone and desktop screens get their full
-    // available backing resolution. Hardware antialiasing stays enabled.
-    const effectiveQuality = 'high';
-    this.quality = effectiveQuality;
+    // 6K-capable profile: preserve native display pixel density, with a maximum
+    // drawing-buffer width of 6144 pixels. This reaches 6K on supported displays
+    // without forcing lower-resolution phones to render a wasteful 6K buffer.
+    this.quality = '6k-adaptive';
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
-    this.renderer.setPixelRatio(nativeDpr);
+    const cssWidth = this.container.clientWidth || window.innerWidth;
+    const sixKWidthLimit = 6144;
+    const effectiveDpr = Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
+    this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
     this.renderer.shadowMap.enabled = true;
   }
 
@@ -220,6 +221,7 @@ export class GameEngine {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
     this.updateCamera();
+    this.applyQuality(this.quality);
     this.renderer.setSize(w, h);
   }
 
