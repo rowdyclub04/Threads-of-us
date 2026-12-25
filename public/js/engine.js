@@ -505,7 +505,7 @@ export class GameEngine {
     this.scene.add(this.threadLine);
 
     const mobileCamera = this.isMobileDevice;
-    this.camera.position.set(this.local.x + (mobileCamera ? 0.35 : 2), this.local.y + (mobileCamera ? 3.8 : 4.4), mobileCamera ? 15.5 : 15);
+    this.camera.position.set(this.local.x + (mobileCamera ? 0.35 : 2), this.local.y + (mobileCamera ? 3.8 : 4.4), mobileCamera ? 14.5 : 15);
     this.camera.lookAt(this.local.x, this.local.y + (mobileCamera ? 1.05 : 1.35), mobileCamera ? 0.65 : 0);
 
     this.audio.setWorldTheme(this.world.id);
@@ -1665,7 +1665,7 @@ export class GameEngine {
       const mobileZoom = this.isMobileDevice;
       targetX = p.x + p.facing * (mobileZoom ? 0.35 : 1.9);
       targetY = Math.max(1.8, p.y + (mobileZoom ? 3.8 : 3.35));
-      targetZ = mobileZoom ? 15.5 : 12.5;
+      targetZ = mobileZoom ? 14.5 : 12.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
