@@ -46,9 +46,9 @@ function disposeCharacterTree(root, { geometry = true, textures = false } = {}) 
 export const CHARACTER_INFO = {
   Naman:{name:'Naman',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
   Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
-  Thanshi:{name:'Thanshi',role:'New Heroine',title:'Gentle Adventurer',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
+  Thanshi:{name:'Jyo',role:'New Heroine',title:'Gentle Adventurer',file:'/models/grab3d-cozy-character (4).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
   Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
-  Gnan:{name:'Jyo',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-character (4).glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
+  Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
   Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
 };
 
