@@ -175,7 +175,7 @@ export class GameEngine {
     this.scene = new THREE.Scene();
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(this.isMobileDevice ? 42 : 52, w / h, 0.1, 320);
+    this.camera = new THREE.PerspectiveCamera(this.isMobileDevice ? 52 : 52, w / h, 0.1, 320);
     this.camera.position.set(0, 4.5, 16);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -505,7 +505,7 @@ export class GameEngine {
     this.scene.add(this.threadLine);
 
     const mobileCamera = this.isMobileDevice;
-    this.camera.position.set(this.local.x + (mobileCamera ? 0.7 : 2), this.local.y + (mobileCamera ? 3.0 : 4.4), mobileCamera ? 8.5 : 15);
+    this.camera.position.set(this.local.x + (mobileCamera ? 0.45 : 2), this.local.y + (mobileCamera ? 3.2 : 4.4), mobileCamera ? 11.5 : 15);
     this.camera.lookAt(this.local.x, this.local.y + (mobileCamera ? 1.05 : 1.35), mobileCamera ? 0.65 : 0);
 
     this.audio.setWorldTheme(this.world.id);
@@ -1663,9 +1663,9 @@ export class GameEngine {
       // A closer mobile follow camera makes the hero and nearby hazards easier
       // to read on a phone; desktop framing remains unchanged.
       const mobileZoom = this.isMobileDevice;
-      targetX = p.x + p.facing * (mobileZoom ? 0.7 : 1.9);
-      targetY = Math.max(1.8, p.y + (mobileZoom ? 2.7 : 3.35));
-      targetZ = mobileZoom ? 8.5 : 12.5;
+      targetX = p.x + p.facing * (mobileZoom ? 0.45 : 1.9);
+      targetY = Math.max(1.8, p.y + (mobileZoom ? 3.0 : 3.35));
+      targetZ = mobileZoom ? 11.5 : 12.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
