@@ -218,9 +218,10 @@ export class GameEngine {
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
     const cssWidth = this.container.clientWidth || window.innerWidth;
     const sixKWidthLimit = 6144;
-    // Cap phone rendering density to prevent huge GPU buffers; desktop remains 6K-adaptive.
+    // Use a sharper 1.5x phone drawing buffer while retaining a firm memory cap.
+    // Desktop remains adaptive up to the 6K output-width target.
     const effectiveDpr = this.isMobileDevice
-      ? Math.min(nativeDpr, 1.0)
+      ? Math.min(nativeDpr, 1.5)
       : Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
     this.renderer.shadowMap.enabled = !this.isMobileDevice;
@@ -338,7 +339,11 @@ export class GameEngine {
     // The home screen already has its own illustrated artwork. Avoid loading
     // two full 3D hero rigs and a particle-heavy scene behind it on phones.
     if (this.isMobileDevice) {
-      this.scene.background = new THREE.Color(0x071b2c);
+      // Restore the original 3D world backdrop on phones using the lighter
+      // mobile scenery profile instead of leaving a flat solid-color sky.
+      this.sceneryAnim = populateWorldScenery(this.scene, world, 42, { mobile: true });
+      this.particleField = createParticleField(1, 90, 42);
+      this.scene.add(this.particleField);
       this.camera.position.set(0, 3.2, 10.5);
       this.camera.lookAt(0, 1.5, 0);
       return;
@@ -423,11 +428,11 @@ export class GameEngine {
     this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
 
     this._setupLighting(this.world);
-    // Large decorative scenery is the biggest avoidable mobile GPU allocation.
-    // Keep full scenery on desktop; mobile keeps playable level geometry and heroes.
-    if (!this.isMobileDevice) {
-      this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    }
+    // Restore the biome sky, mountains and background scenery on mobile too.
+    // The mobile option spaces/reduces decorative props to control GPU memory.
+    this.sceneryAnim = populateWorldScenery(
+      this.scene, this.world, this.level.maxX, { mobile: this.isMobileDevice }
+    );
     // Keep mobile particle allocations small; desktop retains the full field.
     this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 28 : 220, this.level.maxX);
     this.scene.add(this.particleField);
