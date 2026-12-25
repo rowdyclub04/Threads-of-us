@@ -35,10 +35,10 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // Aim for a crisp 5K nameplate on phones and 6K on desktop,
-  // but never exceed the active GPU's maximum texture dimension.
+  // Use a crisp 4K nameplate on phones and 6K on desktop.
+  // Respect the active GPU limit so older phones never receive oversized textures.
   const isSmallDevice = window.matchMedia?.('(max-width: 760px), (pointer: coarse)').matches || false;
-  const targetWidth = isSmallDevice ? 5120 : 6144;
+  const targetWidth = isSmallDevice ? 4096 : 6144;
   const scale = Math.min(1, maxNameTagTextureSize / 6144, targetWidth / 6144);
   canvas.width = Math.round(6144 * scale);
   canvas.height = Math.round(1536 * scale);
@@ -65,10 +65,16 @@ function makeNameTag(text, colorHex) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 528px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(12, 8, 28, 0.95)';
+  ctx.lineWidth = 34;
+  ctx.strokeText(text.slice(0, 14), 3072, 768);
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = colorHex;
+  ctx.shadowBlur = 42;
   ctx.fillText(text.slice(0, 14), 3072, 768);
   ctx.restore();
 
