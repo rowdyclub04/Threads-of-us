@@ -175,7 +175,7 @@ export class GameEngine {
     this.scene = new THREE.Scene();
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(52, w / h, 0.1, 320);
+    this.camera = new THREE.PerspectiveCamera(this.isMobileDevice ? 42 : 52, w / h, 0.1, 320);
     this.camera.position.set(0, 4.5, 16);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -252,7 +252,9 @@ export class GameEngine {
     const h = this.container.clientHeight || window.innerHeight;
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
-    this.updateCamera();
+    // GameEngine uses _stepCamera for the active player; updateCamera belongs
+    // only to CharacterPreview. Calling it here previously threw on phone resize.
+    if (this.mode === 'playing') this._stepCamera(0);
     this.applyQuality(this.quality);
     this.renderer.setSize(w, h);
   }
@@ -484,7 +486,12 @@ export class GameEngine {
       outfitId: this.myOutfit,
       isLocal: true
     });
-    this.localRig.root.position.set(this.local.x, this.local.y, 0);
+    // Keep the hero on the camera-facing side of the playable platform. The
+    // mobile railway/city backdrop sits behind the play plane and must never
+    // visually cover the player on wide phone screens.
+    this.localRig.root.position.set(this.local.x, this.local.y, this.isMobileDevice ? 0.65 : 0);
+    this.localRig.root.visible = true;
+    this.localRig.visual.visible = true;
     this.scene.add(this.localRig.root);
     this.localRig.load();
 
@@ -498,8 +505,8 @@ export class GameEngine {
     this.scene.add(this.threadLine);
 
     const mobileCamera = this.isMobileDevice;
-    this.camera.position.set(this.local.x + (mobileCamera ? 1.45 : 2), this.local.y + (mobileCamera ? 3.7 : 4.4), mobileCamera ? 11.8 : 15);
-    this.camera.lookAt(this.local.x + (mobileCamera ? 1.6 : 2), this.local.y + 1.35, 0);
+    this.camera.position.set(this.local.x + (mobileCamera ? 0.7 : 2), this.local.y + (mobileCamera ? 3.0 : 4.4), mobileCamera ? 8.5 : 15);
+    this.camera.lookAt(this.local.x, this.local.y + (mobileCamera ? 1.05 : 1.35), mobileCamera ? 0.65 : 0);
 
     this.audio.setWorldTheme(this.world.id);
     this.mode = 'playing';
@@ -1543,7 +1550,7 @@ export class GameEngine {
     }
 
     if (this.localRig) {
-      this.localRig.root.position.set(p.x, p.y, 0);
+      this.localRig.root.position.set(p.x, p.y, this.isMobileDevice ? 0.65 : 0);
       this.localRig.setAction(action);
       this.localRig.update(dt, { action, facing: p.facing, vy: p.vy, hurtTimer: p.hurtTimer });
     }
@@ -1656,9 +1663,9 @@ export class GameEngine {
       // A closer mobile follow camera makes the hero and nearby hazards easier
       // to read on a phone; desktop framing remains unchanged.
       const mobileZoom = this.isMobileDevice;
-      targetX = p.x + p.facing * (mobileZoom ? 1.5 : 1.9);
-      targetY = Math.max(1.8, p.y + (mobileZoom ? 2.9 : 3.35));
-      targetZ = mobileZoom ? 10.8 : 12.5;
+      targetX = p.x + p.facing * (mobileZoom ? 0.7 : 1.9);
+      targetY = Math.max(1.8, p.y + (mobileZoom ? 2.7 : 3.35));
+      targetZ = mobileZoom ? 8.5 : 12.5;
     }
     const smooth = Math.min(1, dt * (this.cameraMode === 'cinematic' ? 2.2 : 4.0));
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
@@ -1671,7 +1678,7 @@ export class GameEngine {
       sx = (Math.random() - 0.5) * this.shakeStrength;
       sy = (Math.random() - 0.5) * this.shakeStrength;
     }
-    this.camera.lookAt(p.x + sx, p.y + (this.cameraMode === 'cinematic' ? 1.4 : 1.1) + sy, 0);
+    this.camera.lookAt(p.x + sx, p.y + (this.cameraMode === 'cinematic' ? 1.4 : 1.05) + sy, this.isMobileDevice ? 0.65 : 0);
   }
 
   dispose() {
