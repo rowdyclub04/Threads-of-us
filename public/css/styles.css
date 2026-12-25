@@ -4790,3 +4790,113 @@ body:has(#screen-home.active) {
   #screen-home .home-footer,
   #screen-home .world-showcase { display:none !important; }
 }
+
+
+/* ANDROID HOME REFINEMENT — compact, readable, artwork-led.
+   Scoped to narrow touch devices only; desktop/laptop layout remains unchanged. */
+@media (max-width:760px) and (pointer:coarse) {
+  #screen-home {
+    display:flex;
+    height:100dvh;
+    min-height:100dvh;
+    max-height:100dvh;
+    overflow-x:hidden;
+    overflow-y:auto;
+    gap:12px;
+    padding: max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+    justify-content:flex-start;
+    align-items:stretch;
+  }
+  #screen-home .home-top-bar {
+    flex:0 0 auto;
+    width:100%;
+    padding:9px 11px;
+    border-radius:15px;
+    gap:8px;
+  }
+  #screen-home .home-brand-mark { font-size:13px; letter-spacing:.1em; }
+  #screen-home .home-top-right { width:auto; flex:1; display:flex; flex-direction:row; justify-content:flex-end; gap:6px; }
+  #screen-home .stat-pills { display:none; }
+  #screen-home .home-top-right .stat-pills:last-child { display:flex; }
+  #screen-home .home-top-right .btn.icon { min-width:40px; min-height:40px; }
+  #screen-home .home-hero {
+    display:flex;
+    flex:0 0 auto;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    min-height:0;
+    margin:0 auto;
+    padding:14px 12px 12px;
+    gap:8px;
+    border-radius:18px;
+  }
+  #screen-home .home-hero::before { display:none; }
+  #screen-home .hero-copy { display:contents; }
+  #screen-home .hero-eyebrow,
+  #screen-home .hero-tagline,
+  #screen-home .hero-game-facts,
+  #screen-home .hero-note,
+  #screen-home .hero-creator-credit { display:none!important; }
+  #screen-home .hero-logo {
+    order:1;
+    width:100%;
+    margin:0;
+    text-align:center;
+    font-size:clamp(42px,12.5vw,62px);
+    line-height:.88;
+    letter-spacing:.015em;
+  }
+  #screen-home .hero-art.world-art {
+    order:2;
+    flex:0 0 auto;
+    width:100%;
+    height:clamp(290px,82vw,370px);
+    min-height:clamp(290px,82vw,370px);
+    max-height:none;
+    margin:0;
+    border-radius:16px;
+  }
+  #screen-home .ancient-tree-scene { transform:scale(1.13); transform-origin:50% 58%; }
+  #screen-home .treehouse-cabin { left:19%; width:62%; top:20%; height:47%; }
+  #screen-home .hero-world-tag { display:none; }
+  #screen-home .hero-cta {
+    order:3;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:100%;
+    gap:8px;
+    margin:2px 0 0;
+  }
+  #screen-home .hero-cta .btn {
+    min-width:0;
+    width:100%;
+    min-height:52px;
+    padding:10px 6px;
+    font-size:clamp(10px,2.8vw,12px);
+    letter-spacing:0;
+    white-space:normal;
+    line-height:1.15;
+  }
+  #screen-home .home-bottom { flex:0 0 auto; width:100%; margin:0; }
+  #screen-home .home-feature-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  #screen-home .home-feature {
+    min-width:0;
+    min-height:54px;
+    padding:8px 9px;
+    border-radius:12px;
+    gap:8px;
+  }
+  #screen-home .feature-icon { width:30px; height:30px; flex-basis:30px; font-size:15px; }
+  #screen-home .home-feature strong { font-size:9px; line-height:1.2; white-space:normal; }
+  #screen-home .home-feature small,
+  #screen-home .home-feature>b { display:none!important; }
+  #screen-home .home-feature:nth-child(n+5) { display:none; }
+  #screen-home .home-footer { display:none; }
+  #screen-home .world-showcase { display:none; }
+}
+@media (max-width:390px) and (pointer:coarse) {
+  #screen-home .hero-art.world-art { height:280px; min-height:280px; }
+  #screen-home .hero-logo { font-size:clamp(40px,12vw,50px); }
+  #screen-home .hero-cta .btn { font-size:10px; }
+}
