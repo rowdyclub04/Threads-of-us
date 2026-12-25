@@ -7,7 +7,7 @@ const DEFAULT_SAVE = {
   selectedCharacter: 'Nobita',
   selectedOutfit: {
     Nobita: 'classic',
-    Shizuka: 'classic', Naman:'classic', Jyo:'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic'
+    Shizuka: 'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic', Thanshi:'classic'
   },
   unlockedOutfits: ['classic'],
   unlockedLevel: 1,
@@ -48,7 +48,7 @@ function mergeSave(parsed) {
   return {
     ...base,
     ...parsed,
-    selectedCharacter: ['Nobita','Shizuka','Naman','Jyo','Punith','Gnan','Reyanshi'].includes(parsed.selectedCharacter) ? parsed.selectedCharacter : base.selectedCharacter,
+    selectedCharacter: ['Nobita','Shizuka','Punith','Gnan','Reyanshi','Thanshi'].includes(parsed.selectedCharacter) ? parsed.selectedCharacter : base.selectedCharacter,
     selectedOutfit: { ...base.selectedOutfit, ...(parsed.selectedOutfit || {}) },
     unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length
       ? Array.from(new Set(['classic', ...parsed.unlockedOutfits]))
