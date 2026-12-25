@@ -3832,3 +3832,124 @@ body:has(#screen-home.active) {
     transform: translateX(12px);
   }
 }
+
+
+/* LANDSCAPE HOME EXPERIENCE — keep the mobile home screen horizontal like gameplay. */
+@media (pointer: coarse) and (max-width: 1024px) and (orientation: portrait) {
+  html:has(#screen-home.active), body:has(#screen-home.active) {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+  #screen-home.active {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    inset: auto !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: max(10px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom)) !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    transform-origin: center center !important;
+    animation: none !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    background:
+      radial-gradient(ellipse at 78% 35%, rgba(82, 106, 190, .24), transparent 42%),
+      linear-gradient(115deg, rgba(10, 8, 30, .98), rgba(27, 15, 55, .94) 55%, rgba(14, 27, 55, .96)) !important;
+    scrollbar-width: none;
+  }
+  #screen-home.active::-webkit-scrollbar { display:none; }
+}
+
+/* A wide, cinematic home composition on phones held in landscape or rotated by the fallback. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  #screen-home .home-top-bar {
+    max-width: none;
+    align-items: center;
+    flex-direction: row;
+    gap: 8px;
+  }
+  #screen-home .home-brand-mark { font-size: 12px; letter-spacing: .16em; }
+  #screen-home .home-top-right { flex-direction: row; align-items: center; gap: 7px; }
+  #screen-home .home-top-right .stat-pills { flex-direction: row; gap: 5px; }
+  #screen-home .home-top-right .pill { padding: 5px 9px; font-size: 10px; }
+  #screen-home .home-top-right .btn.icon { min-width: 32px; min-height: 32px; padding: 5px 8px; }
+  #screen-home .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 220px;
+    margin: 8px auto 12px;
+  }
+  #screen-home .hero-copy { padding: 8px 0 8px 8px; }
+  #screen-home .hero-eyebrow { font-size: 8px; letter-spacing: .13em; margin-bottom: 9px; }
+  #screen-home .hero-logo { font-size: clamp(2.7rem, 7vw, 4.8rem); line-height: .82; }
+  #screen-home .hero-tagline { font-size: 11px; line-height: 1.45; margin: 10px 0 12px; }
+  #screen-home .hero-cta { gap: 7px; }
+  #screen-home .hero-play, #screen-home .hero-coop {
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 12px !important;
+    border-radius: 12px;
+    font-size: 10px;
+  }
+  #screen-home .hero-note { margin-top: 9px; font-size: 8px; }
+  #screen-home .hero-creator-credit { margin-top: 8px; padding: 5px 9px; font-size: 7px; letter-spacing: .1em; }
+  #screen-home .hero-art { min-height: 205px; height: 205px; transform: scale(.88); transform-origin: center; }
+  #screen-home .hero-world-tag { right: 0; bottom: 1%; padding: 7px 9px; }
+  #screen-home .home-bottom { margin-top: 2px; }
+  #screen-home .home-feature-row { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  #screen-home .home-feature { padding: 7px 6px; gap: 5px; border-radius: 11px; }
+  #screen-home .feature-icon { flex-basis: 25px; width: 25px; height: 25px; font-size: 14px; border-radius: 8px; }
+  #screen-home .home-feature strong { font-size: 7px; letter-spacing: .02em; }
+  #screen-home .home-feature small { font-size: 7px; }
+  #screen-home .home-feature>b { display: none; }
+  #screen-home .home-feature:nth-child(n) { display: flex; }
+  #screen-home .home-footer { padding-top: 8px; font-size: 6px; gap: 6px; }
+  #screen-home .world-showcase { margin: 10px auto 12px; }
+  #screen-home .world-showcase-heading { font-size: 8px; margin-bottom: 6px; }
+  #screen-home .world-showcase-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  #screen-home .world-preview { min-height: 72px; padding: 7px 5px; border-radius: 10px; }
+  #screen-home .world-preview .world-symbol { font-size: 18px; }
+  #screen-home .world-preview b { font-size: 7px; }
+  #screen-home .world-preview small { font-size: 6px; }
+}
+
+/* Give the home screen a richer celestial glow and clearer interactive depth. */
+#screen-home::before {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 196, 225, .11) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 28%, rgba(144, 207, 255, .12) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 72% 48%, rgba(112, 112, 255, .12), transparent 42%);
+}
+#screen-home .hero-play {
+  box-shadow: 0 10px 30px rgba(255, 115, 187, .32), inset 0 1px 0 rgba(255,255,255,.32);
+}
+#screen-home .hero-coop {
+  box-shadow: 0 10px 28px rgba(75, 151, 255, .24), inset 0 1px 0 rgba(255,255,255,.28);
+}
+#screen-home .home-feature {
+  box-shadow: 0 8px 22px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.08);
+}
+#screen-home .world-preview {
+  border: 1px solid rgba(255, 222, 243, .2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 8px 22px rgba(0,0,0,.18);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+#screen-home .world-preview:active {
+  transform: scale(.97);
+  border-color: rgba(255, 212, 87, .7);
+  box-shadow: 0 0 18px rgba(255, 180, 220, .16);
+}
