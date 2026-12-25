@@ -448,6 +448,28 @@ export class CharacterRig {
       const model = clone(gltf.scene);
 
       applyOutfitMaterials(model, this.characterName, this.outfitId);
+      // SkeletonUtils clones share GLB geometry and source image textures with
+      // the cached template. Mark those shared GPU assets so scene cleanup never
+      // disposes them while another player/level may still be using the template.
+      model.traverse(object => {
+        if (object.geometry) {
+          object.geometry.userData.sharedCharacterTemplate = true;
+        }
+        if (!object.material) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          for (const value of Object.values(material)) {
+            if (value?.isTexture) value.userData.sharedCharacterTemplate = true;
+          }
+          if (material.uniforms) {
+            for (const uniform of Object.values(material.uniforms)) {
+              if (uniform?.value?.isTexture) {
+                uniform.value.userData.sharedCharacterTemplate = true;
+              }
+            }
+          }
+        }
+      });
       // A level/menu may have been exited while the model was downloading.
       // Never attach late GPU resources to a rig that has already been disposed.
       if (this.disposed) {
