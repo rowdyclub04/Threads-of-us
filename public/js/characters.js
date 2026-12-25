@@ -15,6 +15,34 @@ export function setNameTagMaxTextureSize(limit) {
 }
 const templateCache = new Map();
 
+function disposeCharacterTree(root, { geometry = true, textures = false } = {}) {
+  if (!root) return;
+  const geometries = new Set();
+  const materials = new Set();
+  const textureSet = new Set();
+  root.traverse(object => {
+    if (geometry && object.geometry && !geometries.has(object.geometry)) {
+      geometries.add(object.geometry);
+      object.geometry.dispose();
+    }
+    if (!object.material) return;
+    const list = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of list) {
+      if (!material || materials.has(material)) continue;
+      materials.add(material);
+      if (textures) {
+        for (const value of Object.values(material)) {
+          if (value?.isTexture && !textureSet.has(value)) {
+            textureSet.add(value);
+            value.dispose();
+          }
+        }
+      }
+      material.dispose();
+    }
+  });
+}
+
 export const CHARACTER_INFO = {
   Nobita:{name:'Nobita',role:'Classic Hero',title:'Brave Dreamer',file:'/models/nobita.glb',primaryColor:'#3a8cff',secondaryColor:'#ffe073',accentColor:'#66d1ff',hairColor:'#211b25',desc:'The original brave blue explorer.'},
   Shizuka:{name:'Shizuka',role:'Classic Heroine',title:'Graceful Light',file:'/models/shizuka.glb',primaryColor:'#ff7ec3',secondaryColor:'#fff2f9',accentColor:'#ffb5e0',hairColor:'#4a2639',desc:'The original clever pink adventurer.'},
@@ -401,6 +429,8 @@ export class CharacterRig {
     this.currentAction = '';
     this.loaded = false;
     this.fallback = false;
+    this.disposed = false;
+    this.modelIsGltf = false;
     this.squash = 1;
     this.bobPhase = 0;
 
@@ -418,6 +448,12 @@ export class CharacterRig {
       const model = clone(gltf.scene);
 
       applyOutfitMaterials(model, this.characterName, this.outfitId);
+      // A level/menu may have been exited while the model was downloading.
+      // Never attach late GPU resources to a rig that has already been disposed.
+      if (this.disposed) {
+        disposeCharacterTree(model, { geometry: false, textures: false });
+        return this;
+      }
 
       // Compute tight height normalization (~2.15 units tall)
       const box = new THREE.Box3().setFromObject(model);
@@ -430,9 +466,13 @@ export class CharacterRig {
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 
-      // Replace fallback visual
-      if (this.model) this.visual.remove(this.model);
+      // Replace and release the procedural placeholder before attaching the GLB.
+      if (this.model) {
+        this.visual.remove(this.model);
+        disposeCharacterTree(this.model, { geometry: true, textures: true });
+      }
       this.model = model;
+      this.modelIsGltf = true;
       this.visual.add(model);
 
       this.mixer = new THREE.AnimationMixer(model);
@@ -563,6 +603,19 @@ export class CharacterRig {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.mixer?.stopAllAction();
+
+    // GLB clones share source geometry and image textures with the cached
+    // template, so release only their per-character cloned materials.
+    // Procedural fallback meshes own their geometry and can be fully released.
+    disposeCharacterTree(this.model, {
+      geometry: !this.modelIsGltf,
+      textures: !this.modelIsGltf
+    });
+    disposeCharacterTree(this.accessory, { geometry: true, textures: true });
+
     if (this.nameTag) {
       this.nameTag.material.map?.dispose();
       this.nameTag.material.dispose();
