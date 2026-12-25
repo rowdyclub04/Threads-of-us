@@ -29,18 +29,17 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // Ultra nameplate: 2048x512 texture and a larger in-world footprint so
-  // names remain readable on phone screens, not merely high-resolution up close.
-  canvas.width = 2048;
-  canvas.height = 512;
+  // 4K-wide nameplate texture keeps player names crisp on high-density displays.
+  canvas.width = 4096;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Center the nameplate across the canvas so the text sits inside it.
   ctx.fillStyle = 'rgba(20, 14, 42, 0.82)';
   ctx.strokeStyle = colorHex;
-  ctx.lineWidth = 16;
-  const x = 72, y = 96, w = 1904, h = 320, r = 160;
+  ctx.lineWidth = 32;
+  const x = 144, y = 192, w = 3808, h = 640, r = 320;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -56,10 +55,10 @@ function makeNameTag(text, colorHex) {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 176px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 352px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text.slice(0, 14), 1024, 256);
+  ctx.fillText(text.slice(0, 14), 2048, 512);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -68,8 +67,8 @@ function makeNameTag(text, colorHex) {
   tex.magFilter = THREE.LinearFilter;
   // Let world geometry occlude the label so it never draws over solid obstacles.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
-  sprite.scale.set(3.6, 0.9, 1);
-  sprite.position.set(0, 3.0, 0);
+  sprite.scale.set(4.0, 1.0, 1);
+  sprite.position.set(0, 3.05, 0);
   sprite.renderOrder = 10;
   return sprite;
 }
