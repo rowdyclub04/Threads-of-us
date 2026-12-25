@@ -5440,3 +5440,77 @@ body:has(#screen-home.active) {
   #screen-home .hero-creator-credit,
   #screen-home .hero-world-tag { display:none !important; }
 }
+
+
+/* ANDROID HOME LAYOUT FIX — keep title and both start buttons above the
+   treehouse, and allow the full scene to remain reachable on short screens.
+   Portrait touch devices only; desktop/laptop layout is untouched. */
+@media screen and (max-width:760px) and (pointer:coarse) and (orientation:portrait) {
+  #screen-home {
+    justify-content:flex-start !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    padding:12px 14px 18px !important;
+    gap:8px !important;
+  }
+  #screen-home .home-top-bar {
+    flex:0 0 auto !important;
+    min-height:34px !important;
+  }
+  #screen-home .home-hero {
+    flex:0 0 auto !important;
+    min-height:0 !important;
+    height:auto !important;
+    margin:4px auto 0 !important;
+    gap:8px !important;
+  }
+  #screen-home .hero-logo {
+    order:0 !important;
+    font-size:clamp(2.45rem,11vw,3.6rem) !important;
+    line-height:.88 !important;
+    margin:0 0 3px !important;
+  }
+  #screen-home .hero-cta {
+    order:1 !important;
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+    width:100% !important;
+    margin:0 0 2px !important;
+  }
+  #screen-home .hero-cta .btn {
+    min-width:0 !important;
+    min-height:46px !important;
+    padding:9px 7px !important;
+    font-size:clamp(10px,3vw,13px) !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+  }
+  #screen-home .hero-art.world-art {
+    order:2 !important;
+    flex:0 0 auto !important;
+    height:clamp(285px,78vw,350px) !important;
+    min-height:285px !important;
+    max-height:350px !important;
+    margin:0 auto !important;
+    overflow:visible !important;
+  }
+  #screen-home .ancient-tree-scene {
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+  }
+  #screen-home .hero-tagline {
+    order:3 !important;
+    margin:2px auto 4px !important;
+  }
+  #screen-home .home-bottom {
+    order:4 !important;
+    flex:0 0 auto !important;
+    margin-top:6px !important;
+  }
+  #screen-home .world-showcase {
+    order:5 !important;
+    flex:0 0 auto !important;
+  }
+}
