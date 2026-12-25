@@ -146,6 +146,19 @@ export class GameEngine {
     this._handleGamepadConnected = event => {
       if (event.gamepad) this.cb.onNotice?.('Controller connected. Use the stick or D-pad to move.');
     };
+    this._handleVisibilityChange = () => {
+      if (document.hidden) {
+        this.clearInputs();
+        if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      } else if (!this.renderingSuspended && this.rafId === null) {
+        this.clock.start();
+        this.resize();
+        this._loop();
+      }
+    };
+    document.addEventListener('visibilitychange', this._handleVisibilityChange);
+    window.addEventListener('pageshow', this._handleVisibilityChange);
     this._handleGamepadDisconnected = () => {
       this.input.left = false; this.input.right = false; this.input.run = false;
       this.cb.onNotice?.('Controller disconnected.');
@@ -170,7 +183,7 @@ export class GameEngine {
       // Desktop keeps hardware antialiasing and the full visual profile.
       antialias: !this.isMobileDevice,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: this.isMobileDevice ? 'low-power' : 'high-performance',
       stencil: false,
       depth: true
     });
@@ -207,7 +220,7 @@ export class GameEngine {
     const sixKWidthLimit = 6144;
     // Cap phone rendering density to prevent huge GPU buffers; desktop remains 6K-adaptive.
     const effectiveDpr = this.isMobileDevice
-      ? Math.min(nativeDpr, 1.5)
+      ? Math.min(nativeDpr, 1.0)
       : Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
     this.renderer.shadowMap.enabled = !this.isMobileDevice;
@@ -286,6 +299,14 @@ export class GameEngine {
     const world = getWorld(1);
     this.world = world;
     this._setupLighting(world);
+    // The home screen already has its own illustrated artwork. Avoid loading
+    // two full 3D hero rigs and a particle-heavy scene behind it on phones.
+    if (this.isMobileDevice) {
+      this.scene.background = new THREE.Color(0x071b2c);
+      this.camera.position.set(0, 3.2, 10.5);
+      this.camera.lookAt(0, 1.5, 0);
+      return;
+    }
     this.sceneryAnim = populateWorldScenery(this.scene, world, 42);
     this.particleField = createParticleField(1, 180, 42);
     this.scene.add(this.particleField);
@@ -367,7 +388,8 @@ export class GameEngine {
 
     this._setupLighting(this.world);
     this.sceneryAnim = populateWorldScenery(this.scene, this.world, this.level.maxX);
-    this.particleField = createParticleField(this.world.id, 220, this.level.maxX);
+    // Keep mobile GPU allocations bounded; desktop retains the full particle field.
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 55 : 220, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
@@ -1574,6 +1596,8 @@ export class GameEngine {
     this.rafId = null;
     window.removeEventListener('resize', this.onResizeBound);
     window.removeEventListener('gamepadconnected', this._handleGamepadConnected);
+    document.removeEventListener('visibilitychange', this._handleVisibilityChange);
+    window.removeEventListener('pageshow', this._handleVisibilityChange);
     window.removeEventListener('gamepaddisconnected', this._handleGamepadDisconnected);
     this.renderer?.domElement.removeEventListener('webglcontextlost', this.onContextLostBound);
     this.renderer?.domElement.removeEventListener('webglcontextrestored', this.onContextRestoredBound);
