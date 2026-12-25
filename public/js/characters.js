@@ -353,8 +353,14 @@ function applyOutfitMaterials(model, characterName, outfitId) {
     obj.receiveShadow = true;
 
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    // Re-equipping an outfit replaces per-character material clones. Dispose
+    // only clones we created previously; never dispose the cached GLB materials.
+    for (const previous of mats) {
+      if (previous?.userData?.characterInstanceMaterial) previous.dispose();
+    }
     const cloned = mats.map(m => {
       const mat = m.clone();
+      mat.userData.characterInstanceMaterial = true;
       const mn = (mat.name || '').toLowerCase();
 
       if (mn === 'hair' || mn === 'hair_accent') {
@@ -532,6 +538,12 @@ export class CharacterRig {
     this.outfitId = outfitId;
     if (this.model && !this.fallback) {
       applyOutfitMaterials(this.model, this.characterName, outfitId);
+    } else if (this.fallback) {
+      const previousModel = this.model;
+      this.model = buildFallbackCharacter(this.characterName, outfitId);
+      this.visual.remove(previousModel);
+      this.visual.add(this.model);
+      disposeCharacterTree(previousModel, { geometry: true, textures: true });
     }
     if (this.accessory) this.root.remove(this.accessory);
     this.accessory = buildAccessory(outfitId);
