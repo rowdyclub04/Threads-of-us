@@ -4413,3 +4413,77 @@ body:has(#screen-home.active) {
 
 
 /* Deployment retry marker: compact portrait mobile homepage refinement. */
+
+
+/* FINAL HOME SCREEN SCALE FIX — consistent sizing on real phones and narrow browsers. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #screen-home {
+    box-sizing:border-box;
+    width:100%;
+    min-height:100svh;
+    height:auto !important;
+    max-height:none !important;
+    padding: max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom)) !important;
+    gap:9px !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    justify-content:flex-start !important;
+  }
+  #screen-home *, #screen-home *::before, #screen-home *::after { box-sizing:border-box; }
+  #screen-home .home-top-bar {
+    width:100%; max-width:100%; min-width:0;
+    display:flex; flex-direction:column; align-items:stretch;
+    gap:7px; padding:9px 10px; border-radius:14px;
+  }
+  #screen-home .home-brand-mark { font-size:11px; line-height:1.2; }
+  #screen-home .home-top-right { width:100%; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  #screen-home .home-top-right .stat-pills { width:100%; display:flex; flex-wrap:nowrap; justify-content:space-between; gap:4px; }
+  #screen-home .home-top-right .pill { min-width:0; flex:1 1 0; justify-content:center; padding:6px 4px; font-size:9px; }
+  #screen-home .home-top-right .btn.icon { min-width:36px; min-height:34px; padding:5px 9px; }
+  #screen-home .home-hero {
+    width:100%; max-width:100%; min-width:0; min-height:0 !important;
+    display:flex !important; flex-direction:column; align-items:stretch;
+    gap:8px; margin:0 !important; padding:0 !important;
+  }
+  #screen-home .hero-copy { width:100%; max-width:100%; min-width:0; padding:5px 2px !important; text-align:center; }
+  #screen-home .hero-eyebrow { max-width:100%; margin:0 auto 7px; font-size:7px; letter-spacing:.1em; }
+  #screen-home .hero-logo { font-size:clamp(2.1rem,9.5vw,2.9rem) !important; line-height:.92; letter-spacing:0; }
+  #screen-home .hero-tagline { max-width:340px; margin:7px auto 9px; font-size:10px; line-height:1.35; }
+  #screen-home .hero-cta { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:8px 0 0; }
+  #screen-home .hero-cta .btn, #screen-home .hero-play, #screen-home .hero-coop {
+    width:100%; min-width:0; min-height:40px; padding:7px 5px !important;
+    font-size:9px !important; line-height:1.2; letter-spacing:0; white-space:normal;
+  }
+  #screen-home .hero-game-facts { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  #screen-home .hero-game-facts span { padding:5px 6px; font-size:7px; }
+  #screen-home .hero-game-facts b { font-size:10px; }
+  #screen-home .hero-note, #screen-home .hero-creator-credit { margin-top:6px; font-size:7px; line-height:1.35; }
+  #screen-home .hero-art.world-art {
+    display:block; width:100%; max-width:100%; min-width:0;
+    height:clamp(145px,22svh,185px); min-height:145px; max-height:185px;
+    margin:0; border-radius:13px; overflow:hidden;
+  }
+  #screen-home .hero-world-tag { right:6px; bottom:6px; padding:6px 8px; }
+  #screen-home .home-bottom { width:100%; max-width:100%; min-width:0; margin:0; }
+  #screen-home .home-feature-row {
+    width:100%; display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-auto-rows:minmax(52px,auto); gap:6px;
+  }
+  #screen-home .home-feature, #screen-home .home-feature:nth-child(n) {
+    width:100%; min-width:0; min-height:52px; display:flex !important;
+    gap:6px; padding:7px; border-radius:10px;
+  }
+  #screen-home .feature-icon { width:25px; height:25px; flex:0 0 25px; font-size:13px; }
+  #screen-home .home-feature strong { font-size:7px; line-height:1.2; white-space:normal; }
+  #screen-home .home-feature small { font-size:6px; line-height:1.25; white-space:normal; }
+  #screen-home .home-feature>b { display:none; }
+  #screen-home .home-footer { display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:6px; padding:6px 2px; font-size:6px; line-height:1.35; text-align:center; }
+  #screen-home .world-showcase { width:100%; max-width:100%; min-width:0; margin:0 0 5px; padding:8px; border-radius:12px; }
+  #screen-home .world-showcase-heading { gap:6px; margin:0 2px 6px; font-size:8px; letter-spacing:.12em; }
+  #screen-home .world-showcase-heading small { font-size:6px; letter-spacing:.08em; }
+  #screen-home .world-showcase-grid { display:flex !important; gap:6px; overflow-x:auto; padding:1px 1px 7px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+  #screen-home .world-showcase-grid .world-preview { flex:0 0 132px; min-width:0; min-height:72px; padding:7px; scroll-snap-align:start; border-radius:9px; }
+  #screen-home .world-preview b { font-size:7px; }
+  #screen-home .world-preview small { font-size:6px; }
+}
