@@ -6038,3 +6038,18 @@ body.high-contrast-accessibility .setting-row {
 @media (prefers-reduced-motion: reduce) {
   .loading-orbit, .loading-indicator { animation-duration: 4s; }
 }
+
+
+/* Tutorial content groups and accessibility motion preference. */
+.tutorial-section {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+}
+.tutorial-section h3 { margin: 0 0 8px; color: #f5e6b8; }
+.tutorial-section ul { margin: 0; padding-left: 22px; }
+.tutorial-section li { margin: 6px 0; line-height: 1.5; }
+body.reduce-menu-motion .loading-orbit,
+body.reduce-menu-motion .loading-indicator { animation: none !important; }
