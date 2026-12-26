@@ -386,8 +386,8 @@ function renderStore() {
     card.className = 'store-item' + (equipped ? ' equipped' : '');
     card.innerHTML = `
       <div class="store-item-art" style="--item-color:${item.color};--item-accent:${item.accent}">
-        <span class="store-item-spark">✦</span><span class="store-item-icon">${item.id === 'classic' ? '👕' : item.id === 'golden' ? '👑' : item.id === 'emerald' ? '🧣' : item.id === 'crystal' ? '💠' : '👑'}</span>
-        <span class="store-item-tag">${item.id === 'classic' ? 'STARTER' : 'OUTFIT + ACCESSORY'}</span>
+        <span class="store-item-spark">✦</span><span class="store-item-icon">${item.icon || '👕'}</span>
+        <span class="store-item-tag">${item.id === 'classic' ? 'STARTER' : 'FULL LOOK • CLOTHES + SHOES + ACCESSORY'}</span>
       </div>
       <div class="store-item-copy"><h3>${item.name}</h3><p>${item.desc}</p>
       <div class="store-item-bottom"><strong>${owned ? 'OWNED' : '🪙 ' + item.cost}</strong>
