@@ -737,6 +737,17 @@ export class GameEngine {
     const coinFaceGeo = new THREE.CircleGeometry(0.305, 48);
     const coinRimGeo = new THREE.TorusGeometry(0.305, 0.035, 8, 48);
     const coinEmblemGeo = new THREE.TorusGeometry(0.13, 0.025, 8, 32);
+    const coinStarShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const radius = i % 2 === 0 ? 0.105 : 0.048;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) coinStarShape.moveTo(x, y);
+      else coinStarShape.lineTo(x, y);
+    }
+    coinStarShape.closePath();
+    const coinStarGeo = new THREE.ShapeGeometry(coinStarShape);
     for (const c of lvl.coins) {
       const coin = new THREE.Group();
       const body = new THREE.Mesh(coinBodyGeo, coinBodyMat);
@@ -752,7 +763,9 @@ export class GameEngine {
       backRim.rotation.y = Math.PI;
       const emblem = new THREE.Mesh(coinEmblemGeo, coinDarkMat);
       emblem.position.z = 0.071;
-      coin.add(body, face, back, rim, backRim, emblem);
+      const stampedStar = new THREE.Mesh(coinStarGeo, coinDarkMat);
+      stampedStar.position.z = 0.073;
+      coin.add(body, face, back, rim, backRim, emblem, stampedStar);
       coin.position.set(c.x, c.y, 0);
       coin.rotation.y = 0;
       this.scene.add(coin);
@@ -784,6 +797,7 @@ export class GameEngine {
       const crystal = new THREE.Mesh(gemGeo, gemMat);
       crystal.scale.set(0.92, 1.05, 0.92);
       const girdle = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.025, 6, 8), gemEdgeMat);
+      girdle.rotation.x = Math.PI / 2;
       girdle.position.y = -0.06;
       const glint = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.11, 0),
