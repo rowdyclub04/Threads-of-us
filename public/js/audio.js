@@ -39,7 +39,7 @@ export class AudioSystem {
   applySettings(settings) {
     this.settings = { ...this.settings, ...settings };
     if (this.musicAudio) {
-      this.musicAudio.volume = this.settings.muted ? 0 : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume));
+      this.musicAudio.volume = this.settings.muted ? 0 : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume * 0.28));
     }
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
@@ -187,7 +187,7 @@ export class AudioSystem {
     }
     this.musicAudio.volume = this.settings.muted
       ? 0
-      : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume));
+      : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume * 0.28));
     if (this.musicAudio.paused) {
       const playback = this.musicAudio.play();
       if (playback && typeof playback.catch === 'function') {
