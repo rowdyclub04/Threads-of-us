@@ -5946,3 +5946,9 @@ body:has(#screen-home.active) {
     border-radius:9px !important;
   }
 }
+
+
+/* Clear, always-visible coin wallet in the gameplay top banner. */
+.hud-wallet-pill { border-color:rgba(255,211,79,.62)!important; background:linear-gradient(110deg,rgba(255,190,65,.24),rgba(145,91,255,.17))!important; color:#ffe6a1!important; font-weight:900; }
+.hud-wallet-pill strong { color:#fff!important; font-size:1.12em; margin-left:4px; font-variant-numeric:tabular-nums; }
+.store-item-tag { max-width:calc(100% - 24px); font-size:8px; letter-spacing:.8px; }
