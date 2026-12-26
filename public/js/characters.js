@@ -57,7 +57,18 @@ const OUTFIT_PALETTES = {
   golden: { top: 0xffc83b, top2: 0xfff0aa, bottom: 0x8a5b12, glow: 0xffdf66 },
   emerald: { top: 0x2cc97f, top2: 0xaef7cf, bottom: 0x1c5c43, glow: 0x5effb0 },
   crystal: { top: 0x5ad8ff, top2: 0xdff8ff, bottom: 0x215c8a, glow: 0x8ce8ff },
-  royal: { top: 0x9b5de5, top2: 0xffd34f, bottom: 0x3b1f66, glow: 0xd8a8ff }
+  royal: { top: 0x9b5de5, top2: 0xffd34f, bottom: 0x3b1f66, shoes: 0xf2c94c, glow: 0xd8a8ff },
+  sunset: { top: 0xff875e, top2: 0xffd16d, bottom: 0x8e3852, shoes: 0xffb347, glow: 0xff9a63 },
+  ocean: { top: 0x27b8d4, top2: 0xa4f4ff, bottom: 0x145b82, shoes: 0x55e6ef, glow: 0x54e7ff },
+  berry: { top: 0xe75b9b, top2: 0xffc4e2, bottom: 0x7e315f, shoes: 0xff8bc4, glow: 0xff79b8 },
+  lava: { top: 0xf05b37, top2: 0xffca62, bottom: 0x6d2925, shoes: 0xff7a38, glow: 0xff5c2e },
+  midnight: { top: 0x5964b8, top2: 0xb6c7ff, bottom: 0x252d59, shoes: 0x343b70, glow: 0x8d9aff },
+  aurora: { top: 0x55c9a8, top2: 0xc8fff0, bottom: 0x246b65, shoes: 0x73e4c6, glow: 0x6affd1 },
+  royalblue: { top: 0x397ee8, top2: 0xd5e7ff, bottom: 0x1d3d79, shoes: 0x75aaff, glow: 0x71aaff },
+  starlight: { top: 0x9b72e8, top2: 0xffe0a8, bottom: 0x49336f, shoes: 0xffd16d, glow: 0xc59cff },
+  mint: { top: 0x65c99b, top2: 0xe0ffe9, bottom: 0x2e765d, shoes: 0xf5fff8, glow: 0x7dffc0 },
+  rosegold: { top: 0xd88a9e, top2: 0xffe0c9, bottom: 0x754354, shoes: 0xdcae8e, glow: 0xffb7c8 },
+  cosmic: { top: 0x5740a8, top2: 0x8beeff, bottom: 0x29204f, shoes: 0x57bfe8, glow: 0x9a82ff }
 };
 
 function makeNameTag(text, colorHex) {
@@ -151,14 +162,36 @@ function buildAccessory(outfitId) {
     ring.position.y = 1.05;
     ring.userData.spin = true;
     group.add(ring);
-  } else if (outfitId === 'emerald') {
+  } else if (outfitId === 'emerald' || outfitId === 'mint') {
     const scarf = new THREE.Mesh(
       new THREE.TorusGeometry(0.28, 0.065, 8, 18),
-      new THREE.MeshStandardMaterial({ color: 0x3be08d, emissive: 0x0d4f2c })
+      new THREE.MeshStandardMaterial({ color: outfitId === 'mint' ? 0xe0fff0 : 0x3be08d, emissive: 0x0d4f2c })
     );
     scarf.rotation.x = Math.PI / 2;
     scarf.position.y = 1.25;
     group.add(scarf);
+  } else if (['ocean','berry','lava','midnight','aurora','royalblue','starlight','sunset','rosegold','cosmic'].includes(outfitId)) {
+    const colors = {
+      ocean: 0x9cf7ff, berry: 0xff9acb, lava: 0xff7b36, midnight: 0x9aaaff,
+      aurora: 0x7dffd1, royalblue: 0x8fc4ff, starlight: 0xffd16d,
+      sunset: 0xffc16b, rosegold: 0xffd0bd, cosmic: 0x8beeff
+    };
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(outfitId === 'lava' ? 0.34 : 0.42, 0.035, 8, 26),
+      new THREE.MeshBasicMaterial({ color: colors[outfitId] || 0xffffff, transparent: true, opacity: 0.88 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = outfitId === 'ocean' ? 1.35 : 2.35;
+    ring.userData.spin = true;
+    group.add(ring);
+    if (outfitId === 'lava' || outfitId === 'berry' || outfitId === 'starlight') {
+      const charm = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.12, 0),
+        new THREE.MeshStandardMaterial({ color: colors[outfitId], emissive: colors[outfitId], emissiveIntensity: 0.35, metalness: 0.35 })
+      );
+      charm.position.set(0.34, 1.45, 0);
+      group.add(charm);
+    }
   }
   return group;
 }
@@ -370,7 +403,7 @@ function applyOutfitMaterials(model, characterName, outfitId) {
       } else if (mn === 'bottom_primary') {
         mat.color.setHex(palette ? palette.bottom : sigBottom);
       } else if (mn === 'shoes_primary') {
-        mat.color.setHex(isShizuka ? 0xd85a9a : 0x264488);
+        mat.color.setHex(palette?.shoes ?? (isShizuka ? 0xd85a9a : 0x264488));
       }
 
       if (palette && (mn === 'top_primary' || mn === 'top_accent')) {
