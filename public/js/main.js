@@ -251,6 +251,8 @@ function finishLevel(snap, isFinalEnding) {
   }
 
   $('vic-subtitle').textContent = `Level ${snap.levelId}: ${snap.levelName} (${snap.worldName})`;
+  const duoCelebration = $('vic-duo-celebration');
+  duoCelebration.hidden = !coOpFinish;
   $('vic-stars').textContent = '⭐'.repeat(snap.stars) + '☆'.repeat(Math.max(0, 3 - snap.stars));
   $('vic-coins').textContent = snap.coins;
   $('vic-chests').textContent = snap.chests;
