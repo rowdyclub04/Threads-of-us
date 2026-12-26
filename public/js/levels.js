@@ -451,400 +451,400 @@ const LEVEL_DEFS = [
     "id": 1,
     "worldId": 1,
     "name": "Sunlit Trail",
-    "subtitle": "Where the Thread Begins",
-    "lengthSegments": 9,
+    "subtitle": "Follow the coins. Ignore the suspiciously confident squirrel.",
+    "lengthSegments": 14,
     "difficulty": 1
   },
   {
     "id": 2,
     "worldId": 1,
     "name": "Whispering Brook",
-    "subtitle": "Cross the Twin Bridges",
-    "lengthSegments": 9,
+    "subtitle": "Two bridges, one friendship, zero guarantees.",
+    "lengthSegments": 14,
     "difficulty": 2
   },
   {
     "id": 3,
     "worldId": 1,
     "name": "Emerald Canopy",
-    "subtitle": "Hidden Grove Treasures",
-    "lengthSegments": 10,
+    "subtitle": "Find the treasure before the frogs start charging rent.",
+    "lengthSegments": 15,
     "difficulty": 3
   },
   {
     "id": 4,
     "worldId": 1,
     "name": "Firefly Hollow",
-    "subtitle": "The Forest Gate",
-    "lengthSegments": 10,
+    "subtitle": "Fireflies ahead. Dignity not included.",
+    "lengthSegments": 15,
     "difficulty": 4
   },
   {
     "id": 5,
     "worldId": 1,
     "name": "Elder Waterfall",
-    "subtitle": "Guardian of the Woods",
-    "lengthSegments": 11,
+    "subtitle": "Big waterfall energy. Tiny survival margin.",
+    "lengthSegments": 17,
     "difficulty": 5
   },
   {
     "id": 6,
     "worldId": 1,
     "name": "Mossy Crossing",
-    "subtitle": "Mossy Crossing",
-    "lengthSegments": 11,
+    "subtitle": "Slippery moss: nature's banana peel.",
+    "lengthSegments": 17,
     "difficulty": 6
   },
   {
     "id": 7,
     "worldId": 1,
     "name": "Moonlit Grove",
-    "subtitle": "Moonlit Grove",
-    "lengthSegments": 12,
+    "subtitle": "The moon is watching. Try not to fall.",
+    "lengthSegments": 18,
     "difficulty": 7
   },
   {
     "id": 8,
     "worldId": 1,
     "name": "Fernwood Run",
-    "subtitle": "Fernwood Run",
-    "lengthSegments": 12,
+    "subtitle": "Run fast. The ferns are judging you.",
+    "lengthSegments": 18,
     "difficulty": 8
   },
   {
     "id": 9,
     "worldId": 1,
     "name": "Whispering Falls",
-    "subtitle": "Whispering Falls",
-    "lengthSegments": 13,
+    "subtitle": "Waterfalls, wild jumps, and questionable decisions.",
+    "lengthSegments": 20,
     "difficulty": 9
   },
   {
     "id": 10,
     "worldId": 1,
     "name": "Heartwood Path",
-    "subtitle": "Heartwood Path",
-    "lengthSegments": 13,
+    "subtitle": "Guardian ahead. Excuses behind.",
+    "lengthSegments": 20,
     "difficulty": 10
   },
   {
     "id": 11,
     "worldId": 2,
     "name": "Frostbite Path",
-    "subtitle": "First Snowy Ascent",
-    "lengthSegments": 14,
+    "subtitle": "Welcome to the cold. Your toes have resigned.",
+    "lengthSegments": 21,
     "difficulty": 8
   },
   {
     "id": 12,
     "worldId": 2,
     "name": "Avalanche Ridge",
-    "subtitle": "Beware Rolling Stones",
-    "lengthSegments": 14,
+    "subtitle": "Rolling rocks: the mountain's terrible bowling team.",
+    "lengthSegments": 21,
     "difficulty": 9
   },
   {
     "id": 13,
     "worldId": 2,
     "name": "Icebridge Pass",
-    "subtitle": "Moving Over the Chasm",
-    "lengthSegments": 15,
+    "subtitle": "Cross the ice. Do not lick the bridge.",
+    "lengthSegments": 23,
     "difficulty": 10
   },
   {
     "id": 14,
     "worldId": 2,
     "name": "Echo Caverns",
-    "subtitle": "Twin Mountain Switches",
-    "lengthSegments": 15,
+    "subtitle": "Two switches. One brain cell each.",
+    "lengthSegments": 23,
     "difficulty": 11
   },
   {
     "id": 15,
     "worldId": 2,
     "name": "Summit Spire",
-    "subtitle": "Crown of Winter",
-    "lengthSegments": 16,
+    "subtitle": "Reach the summit. Please stop hugging the snowman.",
+    "lengthSegments": 24,
     "difficulty": 12
   },
   {
     "id": 16,
     "worldId": 2,
     "name": "Crystal Ravine",
-    "subtitle": "Crystal Ravine",
-    "lengthSegments": 16,
+    "subtitle": "Crystal caves: shiny things, dangerous choices.",
+    "lengthSegments": 24,
     "difficulty": 13
   },
   {
     "id": 17,
     "worldId": 2,
     "name": "Glacier Run",
-    "subtitle": "Glacier Run",
-    "lengthSegments": 17,
+    "subtitle": "Glacier sprint. Penguins are not your coaches.",
+    "lengthSegments": 26,
     "difficulty": 14
   },
   {
     "id": 18,
     "worldId": 2,
     "name": "Snowfall Keep",
-    "subtitle": "Snowfall Keep",
-    "lengthSegments": 17,
+    "subtitle": "Snowfall incoming. Hair styling is now impossible.",
+    "lengthSegments": 26,
     "difficulty": 15
   },
   {
     "id": 19,
     "worldId": 2,
     "name": "Frozen Labyrinth",
-    "subtitle": "Frozen Labyrinth",
-    "lengthSegments": 18,
+    "subtitle": "A frozen maze designed by a confused yeti.",
+    "lengthSegments": 27,
     "difficulty": 16
   },
   {
     "id": 20,
     "worldId": 2,
     "name": "Crown of Winter",
-    "subtitle": "Crown of Winter",
-    "lengthSegments": 18,
+    "subtitle": "Beat the guardian. No snowball negotiations.",
+    "lengthSegments": 27,
     "difficulty": 17
   },
   {
     "id": 21,
     "worldId": 3,
     "name": "Coral Archway",
-    "subtitle": "Dive into Wonder",
-    "lengthSegments": 19,
+    "subtitle": "Welcome underwater. Bubbles are not oxygen plans.",
+    "lengthSegments": 29,
     "difficulty": 15
   },
   {
     "id": 22,
     "worldId": 3,
     "name": "Pearl Lagoon",
-    "subtitle": "Buoyant Currents",
-    "lengthSegments": 19,
+    "subtitle": "Ride the current. Try not to become seaweed.",
+    "lengthSegments": 29,
     "difficulty": 16
   },
   {
     "id": 23,
     "worldId": 3,
     "name": "Sunken Plaza",
-    "subtitle": "Secrets of the Deep",
-    "lengthSegments": 20,
+    "subtitle": "Lost treasure. Found panic.",
+    "lengthSegments": 30,
     "difficulty": 17
   },
   {
     "id": 24,
     "worldId": 3,
     "name": "Tidekeeper Gate",
-    "subtitle": "Water Puzzle Locks",
-    "lengthSegments": 20,
+    "subtitle": "The tide is rising. So is your partner's blame.",
+    "lengthSegments": 30,
     "difficulty": 18
   },
   {
     "id": 25,
     "worldId": 3,
     "name": "Abyssal Palace",
-    "subtitle": "Heart of the Ocean",
-    "lengthSegments": 21,
+    "subtitle": "Royal palace rules: no running from giant fish.",
+    "lengthSegments": 32,
     "difficulty": 19
   },
   {
     "id": 26,
     "worldId": 3,
     "name": "Kelp Forest",
-    "subtitle": "Kelp Forest",
-    "lengthSegments": 21,
+    "subtitle": "Kelp forest: nature's clingy green spaghetti.",
+    "lengthSegments": 32,
     "difficulty": 20
   },
   {
     "id": 27,
     "worldId": 3,
     "name": "Sapphire Trench",
-    "subtitle": "Sapphire Trench",
-    "lengthSegments": 22,
+    "subtitle": "The trench is deep. Your excuses are deeper.",
+    "lengthSegments": 33,
     "difficulty": 21
   },
   {
     "id": 28,
     "worldId": 3,
     "name": "Mermaid's Maze",
-    "subtitle": "Mermaid's Maze",
-    "lengthSegments": 22,
+    "subtitle": "A mermaid maze. She did not leave a map.",
+    "lengthSegments": 33,
     "difficulty": 22
   },
   {
     "id": 29,
     "worldId": 3,
     "name": "Drowned Observatory",
-    "subtitle": "Drowned Observatory",
-    "lengthSegments": 23,
+    "subtitle": "Something is watching. It probably wants snacks.",
+    "lengthSegments": 35,
     "difficulty": 23
   },
   {
     "id": 30,
     "worldId": 3,
     "name": "Heart of the Deep",
-    "subtitle": "Heart of the Deep",
-    "lengthSegments": 23,
+    "subtitle": "Deep-sea guardian. Please do not challenge it to karaoke.",
+    "lengthSegments": 35,
     "difficulty": 24
   },
   {
     "id": 31,
     "worldId": 4,
     "name": "Cloudstep Isles",
-    "subtitle": "Above the Horizon",
-    "lengthSegments": 24,
+    "subtitle": "Clouds below. Common sense also below.",
+    "lengthSegments": 36,
     "difficulty": 22
   },
   {
     "id": 32,
     "worldId": 4,
     "name": "Starlight Bridges",
-    "subtitle": "Faith Across the Gaps",
-    "lengthSegments": 24,
+    "subtitle": "Bridge ahead. Confidence may be misplaced.",
+    "lengthSegments": 36,
     "difficulty": 23
   },
   {
     "id": 33,
     "worldId": 4,
     "name": "Windmill Citadel",
-    "subtitle": "Soaring Platforms",
-    "lengthSegments": 24,
+    "subtitle": "Windmills spin. So will your characters.",
+    "lengthSegments": 36,
     "difficulty": 24
   },
   {
     "id": 34,
     "worldId": 4,
     "name": "Rainbow Causeway",
-    "subtitle": "Gateway to the Castle",
-    "lengthSegments": 24,
+    "subtitle": "Rainbow road. Falling is not a shortcut.",
+    "lengthSegments": 36,
     "difficulty": 25
   },
   {
     "id": 35,
     "worldId": 4,
     "name": "Gale's Edge",
-    "subtitle": "Gale's Edge",
-    "lengthSegments": 24,
+    "subtitle": "Strong winds. Weak excuses.",
+    "lengthSegments": 36,
     "difficulty": 26
   },
   {
     "id": 36,
     "worldId": 4,
     "name": "Aurora Heights",
-    "subtitle": "Aurora Heights",
-    "lengthSegments": 24,
+    "subtitle": "Aurora lights and aggressively rude platforms.",
+    "lengthSegments": 36,
     "difficulty": 27
   },
   {
     "id": 37,
     "worldId": 4,
     "name": "Skyrail Crossing",
-    "subtitle": "Skyrail Crossing",
-    "lengthSegments": 24,
+    "subtitle": "Skyrail crossing: mind the gap, and your partner.",
+    "lengthSegments": 36,
     "difficulty": 28
   },
   {
     "id": 38,
     "worldId": 4,
     "name": "Thunderhead Tower",
-    "subtitle": "Thunderhead Tower",
-    "lengthSegments": 24,
+    "subtitle": "Thunder ahead. Your hair will understand.",
+    "lengthSegments": 36,
     "difficulty": 29
   },
   {
     "id": 39,
     "worldId": 4,
     "name": "Celestial Garden",
-    "subtitle": "Celestial Garden",
-    "lengthSegments": 24,
+    "subtitle": "Celestial garden. The flowers bite. Probably.",
+    "lengthSegments": 36,
     "difficulty": 30
   },
   {
     "id": 40,
     "worldId": 4,
     "name": "Crown Above Clouds",
-    "subtitle": "Crown Above Clouds",
-    "lengthSegments": 24,
+    "subtitle": "Reach the crown. No pushing your teammate.",
+    "lengthSegments": 36,
     "difficulty": 31
   },
   {
     "id": 41,
     "worldId": 5,
     "name": "Castle Approach",
-    "subtitle": "The Royal Approach",
-    "lengthSegments": 24,
+    "subtitle": "The castle welcomes you. The floor does not.",
+    "lengthSegments": 36,
     "difficulty": 29
   },
   {
     "id": 42,
     "worldId": 5,
     "name": "Golden Courtyard",
-    "subtitle": "The Golden Courtyard",
-    "lengthSegments": 24,
+    "subtitle": "Golden courtyard. Watch out for royal nonsense.",
+    "lengthSegments": 36,
     "difficulty": 30
   },
   {
     "id": 43,
     "worldId": 5,
     "name": "Royal Switchworks",
-    "subtitle": "The Switchworks Trial",
-    "lengthSegments": 24,
+    "subtitle": "Switchworks: teamwork or a very long argument.",
+    "lengthSegments": 36,
     "difficulty": 31
   },
   {
     "id": 44,
     "worldId": 5,
     "name": "Mirror Hall",
-    "subtitle": "The Hall of Mirrors",
-    "lengthSegments": 24,
+    "subtitle": "Mirror hall: twice the heroes, twice the confusion.",
+    "lengthSegments": 36,
     "difficulty": 32
   },
   {
     "id": 45,
     "worldId": 5,
     "name": "Twin Flame Bridge",
-    "subtitle": "The Twin Flame Trial",
-    "lengthSegments": 24,
+    "subtitle": "Twin flame bridge. Do not set your friendship on fire.",
+    "lengthSegments": 36,
     "difficulty": 33
   },
   {
     "id": 46,
     "worldId": 5,
     "name": "Clockwork Keep",
-    "subtitle": "The Clockwork Challenge",
-    "lengthSegments": 24,
+    "subtitle": "Clockwork keep: time flies when you're falling.",
+    "lengthSegments": 36,
     "difficulty": 34
   },
   {
     "id": 47,
     "worldId": 5,
     "name": "Throneway Ascent",
-    "subtitle": "The Throneway Ascent",
-    "lengthSegments": 24,
+    "subtitle": "Throneway ascent. The stairs have trust issues.",
+    "lengthSegments": 36,
     "difficulty": 35
   },
   {
     "id": 48,
     "worldId": 5,
     "name": "The Last Passage",
-    "subtitle": "The Last Passage",
-    "lengthSegments": 24,
+    "subtitle": "The last passage. Definitely not the last trap.",
+    "lengthSegments": 36,
     "difficulty": 35
   },
   {
     "id": 49,
     "worldId": 5,
     "name": "Golden Thread Sanctum",
-    "subtitle": "The Golden Thread Sanctum",
-    "lengthSegments": 24,
+    "subtitle": "Golden sanctum. Collect treasure, not grudges.",
+    "lengthSegments": 36,
     "difficulty": 35
   },
   {
     "id": 50,
     "worldId": 5,
     "name": "Final Kingdom Castle",
-    "subtitle": "The Thread Forever United",
-    "lengthSegments": 24,
+    "subtitle": "Final castle: one last test of skill and patience.",
+    "lengthSegments": 36,
     "difficulty": 35
   }
 ];
