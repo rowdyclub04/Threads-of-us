@@ -5954,3 +5954,40 @@ body:has(#screen-home.active) {
 .store-item-tag { max-width:calc(100% - 24px); font-size:8px; letter-spacing:.8px; }
 
 .hud-wallet-pill .wallet-divider { opacity:.55; margin:0 3px; }
+
+
+/* Optional accessibility preferences (saved per player). */
+body.reduce-menu-motion .screen,
+body.reduce-menu-motion .btn,
+body.reduce-menu-motion .home-feature,
+body.reduce-menu-motion .world-preview {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+body.larger-accessibility-text .panel,
+body.larger-accessibility-text .panel p,
+body.larger-accessibility-text .panel li,
+body.larger-accessibility-text .setting-row,
+body.larger-accessibility-text .btn,
+body.larger-accessibility-text .home-feature small {
+  font-size: 1.08em;
+  line-height: 1.55;
+}
+
+body.high-contrast-accessibility {
+  --text: #ffffff;
+  --muted: #ffffff;
+  --border: rgba(255, 255, 255, 0.72);
+  --glass: rgba(8, 8, 18, 0.96);
+  --glass-strong: rgba(5, 5, 14, 0.98);
+}
+
+body.high-contrast-accessibility .panel,
+body.high-contrast-accessibility .pill,
+body.high-contrast-accessibility .home-feature,
+body.high-contrast-accessibility .setting-row {
+  border-color: #ffffff;
+  color: #ffffff;
+}
