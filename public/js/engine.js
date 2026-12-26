@@ -727,60 +727,90 @@ export class GameEngine {
       this.chestObjs.push({ data: ch, grp, lid, opened: false });
     }
 
-    // Collectible coins: thick minted gold discs with a ridged edge and embossed face.
-    const coinBodyGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.105, 32, 1, false);
+    // Face-on minted coins: the old Y rotation turned the broad face edge-on
+    // to the side camera, so coins appeared as tiny slivers during play.
+    const coinBodyGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.12, 48, 1, false);
     coinBodyGeo.rotateX(Math.PI / 2);
-    const coinBodyMat = new THREE.MeshStandardMaterial({
-      color: 0xf7bd32, metalness: 0.88, roughness: 0.22,
-      emissive: 0x5a3500, emissiveIntensity: 0.16
-    });
-    const coinFaceMat = new THREE.MeshStandardMaterial({
-      color: 0xffe58a, metalness: 0.82, roughness: 0.2,
-      emissive: 0x6b4700, emissiveIntensity: 0.12
-    });
-    const coinRimMat = new THREE.MeshStandardMaterial({ color: 0xb97816, metalness: 0.9, roughness: 0.27 });
+    const coinBodyMat = new THREE.MeshStandardMaterial({ color: 0xd99416, metalness: 0.94, roughness: 0.2 });
+    const coinFaceMat = new THREE.MeshStandardMaterial({ color: 0xffd85a, metalness: 0.88, roughness: 0.19 });
+    const coinDarkMat = new THREE.MeshStandardMaterial({ color: 0x9b5d0b, metalness: 0.9, roughness: 0.27 });
+    const coinFaceGeo = new THREE.CircleGeometry(0.305, 48);
+    const coinRimGeo = new THREE.TorusGeometry(0.305, 0.035, 8, 48);
+    const coinEmblemGeo = new THREE.TorusGeometry(0.13, 0.025, 8, 32);
+    const coinStarShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const radius = i % 2 === 0 ? 0.105 : 0.048;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) coinStarShape.moveTo(x, y);
+      else coinStarShape.lineTo(x, y);
+    }
+    coinStarShape.closePath();
+    const coinStarGeo = new THREE.ShapeGeometry(coinStarShape);
     for (const c of lvl.coins) {
       const coin = new THREE.Group();
       const body = new THREE.Mesh(coinBodyGeo, coinBodyMat);
-      const face = new THREE.Mesh(new THREE.CircleGeometry(0.255, 32), coinFaceMat);
-      face.position.z = 0.057;
-      const back = face.clone();
-      back.position.z = -0.057;
+      const face = new THREE.Mesh(coinFaceGeo, coinFaceMat);
+      face.position.z = 0.064;
+      const back = new THREE.Mesh(coinFaceGeo, coinFaceMat);
+      back.position.z = -0.064;
       back.rotation.y = Math.PI;
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.027, 8, 32), coinRimMat);
-      rim.position.z = 0.058;
-      const emblem = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 6, 20), coinRimMat);
-      emblem.position.z = 0.061;
-      coin.add(body, face, back, rim, emblem);
+      const rim = new THREE.Mesh(coinRimGeo, coinDarkMat);
+      rim.position.z = 0.067;
+      const backRim = rim.clone();
+      backRim.position.z = -0.067;
+      backRim.rotation.y = Math.PI;
+      const emblem = new THREE.Mesh(coinEmblemGeo, coinDarkMat);
+      emblem.position.z = 0.071;
+      const stampedStar = new THREE.Mesh(coinStarGeo, coinDarkMat);
+      stampedStar.position.z = 0.073;
+      coin.add(body, face, back, rim, backRim, emblem, stampedStar);
       coin.position.set(c.x, c.y, 0);
-      coin.rotation.y = Math.PI * 0.5;
+      coin.rotation.y = 0;
       this.scene.add(coin);
       this.coinObjs.push({ data: c, mesh: coin, collected: false });
     }
 
-    // Rare gems: faceted crystal bodies with a bright core and a subtle halo.
+    // A cut gemstone silhouette with a wide crown, girdle and tapered pavilion.
+    const gemProfile = [
+      new THREE.Vector2(0.0, -0.62),
+      new THREE.Vector2(0.23, -0.25),
+      new THREE.Vector2(0.43, -0.08),
+      new THREE.Vector2(0.36, 0.16),
+      new THREE.Vector2(0.20, 0.48),
+      new THREE.Vector2(0.0, 0.57)
+    ];
+    const gemGeo = new THREE.LatheGeometry(gemProfile, 8);
+    const gemMat = new THREE.MeshPhysicalMaterial({
+      color: 0x36dfff, emissive: 0x075d8a, emissiveIntensity: 0.22,
+      metalness: 0.08, roughness: 0.07, transmission: 0.32,
+      thickness: 0.7, ior: 2.1, clearcoat: 1, clearcoatRoughness: 0.04,
+      flatShading: true
+    });
+    const gemEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xb8f7ff, metalness: 0.58, roughness: 0.12,
+      emissive: 0x126c91, emissiveIntensity: 0.12
+    });
     for (const st of lvl.stars) {
       const gem = new THREE.Group();
-      const crystalMat = new THREE.MeshPhysicalMaterial({
-        color: 0x71eaff, emissive: 0x087caa, emissiveIntensity: 0.48,
-        metalness: 0.28, roughness: 0.12, transmission: 0.12,
-        clearcoat: 1, clearcoatRoughness: 0.08
-      });
-      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), crystalMat);
-      crystal.scale.set(0.78, 1.25, 0.78);
-      const crown = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.34, 0),
-        new THREE.MeshStandardMaterial({ color: 0xd9fbff, emissive: 0x55cfff, emissiveIntensity: 0.55, metalness: 0.35, roughness: 0.16 })
+      const crystal = new THREE.Mesh(gemGeo, gemMat);
+      crystal.scale.set(0.92, 1.05, 0.92);
+      const girdle = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.025, 6, 8), gemEdgeMat);
+      girdle.rotation.x = Math.PI / 2;
+      girdle.position.y = -0.06;
+      const glint = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
       );
-      crown.scale.set(0.72, 0.8, 0.72);
-      crown.position.y = 0.08;
+      glint.position.set(-0.13, 0.22, 0.31);
       const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(0.78, 0.025, 8, 40),
-        new THREE.MeshBasicMaterial({ color: 0x7beaff, transparent: true, opacity: 0.72 })
+        new THREE.TorusGeometry(0.68, 0.018, 6, 32),
+        new THREE.MeshBasicMaterial({ color: 0x72eaff, transparent: true, opacity: 0.22 })
       );
       halo.rotation.x = Math.PI / 2;
-      halo.position.y = -0.12;
-      gem.add(crystal, crown, halo);
+      halo.position.y = -0.18;
+      gem.add(crystal, girdle, glint, halo);
       gem.position.set(st.x, st.y, 0);
       this.scene.add(gem);
       this.starObjs.push({ data: st, mesh: gem, crystal, collected: false });

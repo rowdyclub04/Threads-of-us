@@ -62,13 +62,11 @@ const OUTFIT_PALETTES = {
 
 function makeNameTag(text, colorHex) {
   const canvas = document.createElement('canvas');
-  // Request the same 6K nameplate on phones and desktop.
-  // The active GPU's MAX_TEXTURE_SIZE remains the hard safety limit on devices
-  // that cannot allocate a 6144px texture.
-  const targetWidth = 6144;
-  const scale = Math.min(1, maxNameTagTextureSize / 6144, targetWidth / 6144);
-  canvas.width = Math.round(6144 * scale);
-  canvas.height = Math.round(1536 * scale);
+  // Compact, crisp nameplate: a modest texture is enough for a short player name.
+  const targetWidth = 2048;
+  const scale = Math.min(1, maxNameTagTextureSize / targetWidth);
+  canvas.width = Math.round(targetWidth * scale);
+  canvas.height = Math.round(512 * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -77,8 +75,8 @@ function makeNameTag(text, colorHex) {
 
   ctx.fillStyle = 'rgba(20, 14, 42, 0.82)';
   ctx.strokeStyle = colorHex;
-  ctx.lineWidth = 48;
-  const x = 216, y = 288, w = 5712, h = 960, r = 480;
+  ctx.lineWidth = 18;
+  const x = 72, y = 96, w = 1904, h = 320, r = 160;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -92,17 +90,17 @@ function makeNameTag(text, colorHex) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.font = 'bold 528px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 176px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(12, 8, 28, 0.95)';
-  ctx.lineWidth = 34;
-  ctx.strokeText(text.slice(0, 14), 3072, 768);
+  ctx.lineWidth = 12;
+  ctx.strokeText(text.slice(0, 14), 1024, 256);
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = colorHex;
-  ctx.shadowBlur = 42;
-  ctx.fillText(text.slice(0, 14), 3072, 768);
+  ctx.shadowBlur = 18;
+  ctx.fillText(text.slice(0, 14), 1024, 256);
   ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -111,8 +109,8 @@ function makeNameTag(text, colorHex) {
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
-  sprite.scale.set(4.0, 1.0, 1);
-  sprite.position.set(0, 3.05, 0);
+  sprite.scale.set(2.25, 0.56, 1);
+  sprite.position.set(0, 2.62, 0);
   sprite.renderOrder = 10;
   return sprite;
 }
