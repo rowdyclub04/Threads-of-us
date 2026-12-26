@@ -6312,3 +6312,30 @@ body.reduce-menu-motion .loading-indicator { animation: none !important; }
 @media (prefers-reduced-motion:reduce) {
   #screen-home .home-feature { transition:none; }
 }
+
+/* Duo victory celebration — presentation only; no gameplay or network state. */
+.duo-victory-celebration {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin:10px auto 14px;
+  padding:11px 16px;
+  max-width:340px;
+  border:1px solid rgba(255,212,87,.42);
+  border-radius:18px;
+  background:linear-gradient(120deg,rgba(255,130,196,.13),rgba(255,212,87,.12));
+  animation:duo-victory-arrive .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.duo-victory-celebration[hidden] { display:none; }
+.duo-victory-celebration strong,.duo-victory-celebration small { display:block; }
+.duo-victory-celebration strong { color:#ffe7a0; font-size:14px; letter-spacing:.04em; }
+.duo-victory-celebration small { margin-top:3px; color:var(--muted); font-size:11px; }
+.duo-victory-orbit { font-size:27px; animation:duo-victory-bob 1.8s ease-in-out infinite; }
+.duo-victory-spark { color:#ffd457; font-size:22px; animation:duo-victory-twinkle 1.2s ease-in-out infinite alternate; }
+@keyframes duo-victory-arrive { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes duo-victory-bob { 50% { transform:translateY(-4px) rotate(-7deg); } }
+@keyframes duo-victory-twinkle { to { opacity:.45; transform:scale(.8) rotate(24deg); } }
+@media (prefers-reduced-motion:reduce) {
+  .duo-victory-celebration,.duo-victory-orbit,.duo-victory-spark { animation:none; }
+}
