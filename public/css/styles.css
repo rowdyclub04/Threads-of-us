@@ -6053,3 +6053,147 @@ body.high-contrast-accessibility .setting-row {
 .tutorial-section li { margin: 6px 0; line-height: 1.5; }
 body.reduce-menu-motion .loading-orbit,
 body.reduce-menu-motion .loading-indicator { animation: none !important; }
+
+/* FINAL ANDROID TOUCH + LANDSCAPE HUD REFINEMENT
+   Fix the existing markup/CSS mismatch: RUN belongs in the right-hand control
+   cluster, above INTERACT and to the right of the movement pad. Keep desktop
+   styling untouched and retain every existing control. */
+@media (pointer:coarse) and (max-width:900px) and (orientation:landscape) {
+  body.mobile-game-active #hud {
+    display:block !important;
+    padding: max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 8px max(9px,env(safe-area-inset-left)) !important;
+    overflow:visible;
+  }
+  body.mobile-game-active #hud .hud-top {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:5px 8px;
+    width:100%;
+  }
+  body.mobile-game-active #hud .hud-group {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px;
+    min-width:0;
+  }
+  body.mobile-game-active #hud .hud-pill {
+    min-height:25px;
+    padding:4px 6px;
+    font-size:clamp(8px,1.65vw,11px);
+    line-height:1.15;
+  }
+  body.mobile-game-active #hud .hud-group .btn.icon {
+    min-width:29px;
+    min-height:29px;
+    padding:4px 6px;
+    font-size:12px;
+  }
+  body.mobile-game-active #hud .progress-wrap { width:clamp(28px,6vw,54px); }
+  body.mobile-game-active #hud .touch-controls {
+    position:fixed !important;
+    z-index:30;
+    left:max(8px,env(safe-area-inset-left)) !important;
+    right:max(8px,env(safe-area-inset-right)) !important;
+    bottom:max(8px,env(safe-area-inset-bottom)) !important;
+    display:flex !important;
+    flex-direction:row;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    width:auto !important;
+    padding:0 !important;
+    pointer-events:none;
+  }
+  body.mobile-game-active #hud .touch-cluster {
+    display:grid;
+    align-items:end;
+    justify-items:center;
+    gap:6px;
+    pointer-events:auto;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child {
+    grid-template-columns:repeat(2,clamp(46px,8.5vh,58px));
+    grid-template-rows:auto auto;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-left {
+    grid-column:1;
+    grid-row:2;
+  }
+  body.mobile-game-active #hud .touch-cluster:first-child #touch-right {
+    grid-column:2;
+    grid-row:2;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child {
+    grid-template-columns:repeat(2,clamp(48px,9vh,62px));
+    grid-template-rows:auto auto;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child #touch-run {
+    grid-column:1;
+    grid-row:1;
+    justify-self:center;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child #touch-interact {
+    grid-column:1;
+    grid-row:2;
+    justify-self:center;
+  }
+  body.mobile-game-active #hud .touch-cluster:last-child #touch-jump {
+    grid-column:2;
+    grid-row:2;
+    justify-self:center;
+  }
+  body.mobile-game-active #hud .touch-btn {
+    width:clamp(46px,8.5vh,58px);
+    height:clamp(46px,8.5vh,58px);
+    min-width:46px;
+    min-height:46px;
+    font-size:18px;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body.mobile-game-active #hud .touch-btn.run {
+    width:clamp(50px,9vh,62px);
+    height:clamp(36px,6vh,43px);
+    min-height:36px;
+    font-size:10px;
+  }
+  body.mobile-game-active #hud .touch-btn.interact {
+    width:clamp(46px,8.5vh,58px);
+    height:clamp(42px,7.5vh,52px);
+    min-height:42px;
+    font-size:13px;
+  }
+  body.mobile-game-active #hud .touch-btn.jump {
+    width:clamp(50px,9vh,64px);
+    height:clamp(50px,9vh,64px);
+    min-width:50px;
+    min-height:50px;
+  }
+  body.mobile-game-active #hud .coop-emotes {
+    top:58px;
+    right:10px;
+    gap:4px;
+  }
+  body.mobile-game-active #hud .coop-emotes .btn.icon {
+    min-width:28px;
+    min-height:28px;
+    padding:3px;
+  }
+  body.mobile-game-active #hud .hud-creator-credit { display:none; }
+  body.mobile-game-active #hud .hud-prompt {
+    max-width:min(52vw,420px);
+    margin:4px auto 0;
+    font-size:clamp(10px,1.8vw,13px);
+  }
+}
+@media (pointer:coarse) and (max-width:760px) and (orientation:portrait) {
+  body.mobile-game-active #hud .touch-controls {
+    display:none !important;
+  }
+}
+
