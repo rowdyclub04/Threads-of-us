@@ -6197,3 +6197,102 @@ body.reduce-menu-motion .loading-indicator { animation: none !important; }
   }
 }
 
+
+
+/* HOME MENU CARD TEXT-FIT FIX
+   Preserve the existing visual design while allowing every title and description
+   to wrap naturally inside a consistently aligned card. */
+#screen-home .home-feature-row {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+  align-items:stretch;
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
+#screen-home .home-feature {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  min-height:82px;
+  padding:12px 14px;
+  overflow:hidden;
+}
+#screen-home .home-feature .feature-icon {
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+}
+#screen-home .home-feature span:nth-child(2) {
+  flex:1 1 auto;
+  min-width:0;
+  width:0;
+}
+#screen-home .home-feature strong,
+#screen-home .home-feature small {
+  display:block;
+  max-width:100%;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:auto;
+}
+#screen-home .home-feature strong {
+  font-size:clamp(9px, .78vw, 11px);
+  line-height:1.35;
+  letter-spacing:.045em;
+}
+#screen-home .home-feature small {
+  margin-top:5px;
+  font-size:clamp(10px, .78vw, 12px);
+  line-height:1.4;
+}
+#screen-home .home-feature > b {
+  flex:0 0 auto;
+  margin-left:2px;
+}
+#screen-home,
+#screen-home .home-bottom,
+#screen-home .home-feature-row {
+  max-width:100%;
+  min-width:0;
+}
+#screen-home {
+  overflow-x:hidden;
+}
+@media (max-width:900px) {
+  #screen-home .home-feature-row {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  #screen-home .home-feature {
+    min-height:78px;
+    padding:11px 12px;
+  }
+}
+@media (max-width:420px) {
+  #screen-home .home-feature-row {
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+  }
+  #screen-home .home-feature {
+    min-height:70px;
+    padding:10px 12px;
+  }
+  #screen-home .home-feature strong {
+    font-size:10px;
+    letter-spacing:.04em;
+  }
+  #screen-home .home-feature small {
+    font-size:11px;
+    line-height:1.4;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #screen-home .home-feature { transition:none; }
+}
