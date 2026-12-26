@@ -420,6 +420,8 @@ export class GameEngine {
   }
 
   async loadLevel(levelId, { character, outfit, playerName, multiplayer = false, partner = null } = {}) {
+    this.mode = 'loading';
+    this.cb.onLoadingStatus?.('Building your world…');
     // A restart/level transition must not inherit held keys, buffered jumps or
     // a previous controller edge state from the level that just ended.
     this.clearInputs();
@@ -480,7 +482,8 @@ export class GameEngine {
 
     this._buildLevelGeometry();
 
-    // Load local character GLB
+    // Load local character GLB. Keep the loading screen until the real model (or its safe fallback) is ready.
+    this.cb.onLoadingStatus?.('Preparing your character…');
     this.localRig = new CharacterRig(this.myCharacter, {
       label: this.myCharacter,
       outfitId: this.myOutfit,
@@ -493,7 +496,7 @@ export class GameEngine {
     this.localRig.root.visible = true;
     this.localRig.visual.visible = true;
     this.scene.add(this.localRig.root);
-    this.localRig.load();
+    await this.localRig.load();
 
     // Remote partner rig (in multiplayer) or companion preview
     this.hasPartner = Boolean(partner);
@@ -510,6 +513,7 @@ export class GameEngine {
 
     this.audio.setWorldTheme(this.world.id);
     this.mode = 'playing';
+    this.cb.onLoadingStatus?.('Adventure ready!');
     this.cb.onHudUpdate?.(this.getHudSnapshot());
   }
 
@@ -849,7 +853,7 @@ export class GameEngine {
     }
     // Optional zipline shortcut: tensioned steel cable, timber anchor frames and a visible pulley grip.
     const zx = lvl.spawn.x + Math.min(12, Math.max(7, (lvl.goal.x - lvl.spawn.x) * 0.28));
-    const ze = Math.min(lvl.goal.x - 5, zx + 8.5);
+    const ze = Math.min(lvl.goal.x - 4.5, zx + 11);
     if (ze > zx + 4) {
       const startY = lvl.spawn.y + 5.25;
       const endY = startY - 0.72;

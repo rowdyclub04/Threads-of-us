@@ -26,7 +26,14 @@ const DEFAULT_SAVE = {
     muted: false,
     graphicsQuality: 'high', // 'low' | 'medium' | 'high'
     showControlsOnDesktop: false,
-    cameraShake: true
+    cameraShake: true,
+    reduceMenuMotion: false,
+    largerText: false,
+    highContrast: false,
+    keyboardControls: {
+      left: 'KeyA', right: 'KeyD', up: 'KeyW',
+      run: 'ShiftLeft', jump: 'Space', interact: 'KeyE', camera: 'KeyC'
+    }
   }
 };
 
@@ -70,7 +77,14 @@ function mergeSave(parsed) {
     coopLevels: Math.max(0, Number(parsed.coopLevels) || 0),
     coopRevives: Math.max(0, Number(parsed.coopRevives) || 0),
     coopGuardians: Math.max(0, Number(parsed.coopGuardians) || 0),
-    settings: { ...base.settings, ...(parsed.settings || {}) }
+    settings: {
+      ...base.settings,
+      ...(parsed.settings || {}),
+      keyboardControls: {
+        ...base.settings.keyboardControls,
+        ...(parsed.settings?.keyboardControls || {})
+      }
+    }
   };
 }
 

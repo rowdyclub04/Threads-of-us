@@ -10,6 +10,16 @@ import { loadSave, persistSave, recordLevelComplete, unlockOutfit, OUTFITS } fro
 const $ = id => document.getElementById(id);
 
 const save = loadSave();
+const DEFAULT_KEYBINDS = {
+  left: 'KeyA', right: 'KeyD', up: 'KeyW',
+  run: 'ShiftLeft', jump: 'Space', interact: 'KeyE', camera: 'KeyC'
+};
+save.settings.keyboardControls = { ...DEFAULT_KEYBINDS, ...(save.settings.keyboardControls || {}) };
+const KEYBIND_LABELS = {
+  left: 'Move Left', right: 'Move Right', up: 'Move Up',
+  run: 'Run', jump: 'Jump', interact: 'Interact', camera: 'Camera'
+};
+let listeningForKey = null;
 const audio = new AudioSystem();
 audio.applySettings(save.settings);
 
@@ -131,6 +141,10 @@ const engine = new GameEngine({
   callbacks: {
     onHudUpdate(snap) {
       updateHud(snap);
+    },
+    onLoadingStatus(message) {
+      const status = $('loading-status');
+      if (status) status.textContent = message;
     },
     onNotice(message) { showToast(message, 3000); },
     onMoveBroadcast(payload) {
@@ -257,7 +271,8 @@ function startGame(levelId, isCoop = false) {
     ? (partner ? `💚 ${partner.name}` : 'Waiting for partner...')
     : 'Solo Mode';
 
-  showScreen('playing');
+  showScreen('loading');
+  $('loading-status').textContent = 'Building your world…';
   if (window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) {
     try { history.pushState({ threadsOfUsGame: true }, '', location.href); mobileGameHistoryEntry = true; } catch (_) {}
   }
@@ -275,6 +290,15 @@ function startGame(levelId, isCoop = false) {
     playerName: save.playerName || save.selectedCharacter,
     multiplayer: isCoop,
     partner
+  }).then(() => {
+    if (engine.mode === 'playing') showScreen('playing');
+  }).catch(error => {
+    console.error('Unable to start adventure:', error);
+    showToast('The level could not be loaded. Please try again.', 3600);
+    showScreen('home');
+    mobileGameHistoryEntry = false;
+    exitMobileImmersiveMode();
+    engine.enterShowcase();
   });
 }
 
@@ -530,8 +554,15 @@ function syncSettingsUI() {
   $('set-master').value = save.settings.masterVolume;
   $('set-music').value = save.settings.musicVolume;
   $('set-sfx').value = save.settings.sfxVolume;
+  renderKeybindUI();
   $('set-shake').textContent = save.settings.cameraShake ? 'On' : 'Off';
   $('set-touch').textContent = save.settings.showControlsOnDesktop ? 'Always On' : 'Auto';
+  $('set-reduced-motion').textContent = save.settings.reduceMenuMotion ? 'On' : 'Off';
+  $('set-reduced-motion').setAttribute('aria-pressed', String(!!save.settings.reduceMenuMotion));
+  $('set-larger-text').textContent = save.settings.largerText ? 'On' : 'Off';
+  $('set-larger-text').setAttribute('aria-pressed', String(!!save.settings.largerText));
+  $('set-high-contrast').textContent = save.settings.highContrast ? 'On' : 'Off';
+  $('set-high-contrast').setAttribute('aria-pressed', String(!!save.settings.highContrast));
   document.querySelectorAll('[data-quality]').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.quality === save.settings.graphicsQuality);
   });
@@ -539,6 +570,12 @@ function syncSettingsUI() {
 
 function applyTouchControlPref() {
   $('touch-controls').classList.toggle('auto-hide', !save.settings.showControlsOnDesktop);
+}
+
+function applyAccessibilityPrefs() {
+  document.body.classList.toggle('reduce-menu-motion', !!save.settings.reduceMenuMotion);
+  document.body.classList.toggle('larger-accessibility-text', !!save.settings.largerText);
+  document.body.classList.toggle('high-contrast-accessibility', !!save.settings.highContrast);
 }
 
 // ---------- WIRE ALL BUTTONS ----------
@@ -561,6 +598,21 @@ $('btn-open-chars').onclick = openCharScreen;
 $('btn-open-store').onclick = openStore;
 const btnOpenLevels = $('btn-open-levels');
 if (btnOpenLevels) btnOpenLevels.onclick = openLevelSelect;
+$('btn-open-tutorial').onclick = () => {
+  audio.playClick();
+  returnScreenFromSettings = 'home';
+  showScreen('tutorial');
+};
+$('btn-pause-tutorial').onclick = () => {
+  audio.playClick();
+  returnScreenFromSettings = 'pause';
+  showScreen('tutorial');
+};
+$('btn-close-tutorial').onclick = () => {
+  audio.playClick();
+  showScreen(returnScreenFromSettings === 'pause' && engine.mode === 'paused' ? 'pause' : 'home');
+};
+
 $('btn-open-achievements').onclick = () => {
   audio.playClick();
   renderAchievements();
@@ -605,12 +657,7 @@ function cycleCameraMode() {
   showToast('Camera: ' + (cameraModeNames[mode] || 'SIDE'), 1500);
 }
 $('btn-camera-mode').onclick = cycleCameraMode;
-window.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'c' && !e.repeat && engine.mode === 'playing') {
-    e.preventDefault();
-    cycleCameraMode();
-  }
-});
+// Camera key is handled by the configurable keyboard controls below.
 
 // Character Selection — all six intended heroes share one safe selection path.
 function chooseCharacter(name) {
@@ -730,6 +777,61 @@ $('set-touch').onclick = () => {
   applyTouchControlPref();
   syncSettingsUI();
 };
+$('set-reduced-motion').onclick = () => {
+  audio.playClick();
+  save.settings.reduceMenuMotion = !save.settings.reduceMenuMotion;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
+$('set-larger-text').onclick = () => {
+  audio.playClick();
+  save.settings.largerText = !save.settings.largerText;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
+$('set-high-contrast').onclick = () => {
+  audio.playClick();
+  save.settings.highContrast = !save.settings.highContrast;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
+
+// Keyboard remapping uses physical key codes so it works consistently across layouts.
+function keyCodeLabel(code) {
+  if (code === 'Space') return 'Space';
+  if (code === 'ShiftLeft') return 'Left Shift';
+  if (code === 'ShiftRight') return 'Right Shift';
+  if (code.startsWith('Arrow')) return code.replace('Arrow', 'Arrow ');
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  return code;
+}
+function renderKeybindUI() {
+  document.querySelectorAll('[data-keybind]').forEach(btn => {
+    const action = btn.dataset.keybind;
+    const code = save.settings.keyboardControls[action] || DEFAULT_KEYBINDS[action];
+    btn.textContent = listeningForKey === action ? 'Press a key…' : keyCodeLabel(code);
+    btn.classList.toggle('selected', listeningForKey === action);
+    btn.setAttribute('aria-label', KEYBIND_LABELS[action] + ': ' + btn.textContent);
+  });
+}
+document.querySelectorAll('[data-keybind]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    listeningForKey = btn.dataset.keybind;
+    showToast('Press the new key for ' + KEYBIND_LABELS[listeningForKey] + '. Esc cancels.', 3500);
+    renderKeybindUI();
+  });
+});
+$('btn-reset-keybinds').onclick = () => {
+  listeningForKey = null;
+  save.settings.keyboardControls = { ...DEFAULT_KEYBINDS };
+  persistSave(save);
+  renderKeybindUI();
+  showToast('Keyboard controls restored to defaults.');
+};
 
 // Pause / Victory / Game Over / Ending buttons
 const pauseGame = () => {
@@ -771,10 +873,52 @@ $('btn-end-home').onclick = returnHome;
 $('btn-end-levels').onclick = openLevelSelect;
 
 // ---------- KEYBOARD & MOBILE TOUCH CONTROLS ----------
+const KEY_ACTIONS = ['left', 'right', 'up', 'run', 'jump', 'interact'];
+function keyMatchesAction(code, action) {
+  if (code === save.settings.keyboardControls[action]) return true;
+  // Keep familiar arrow-key movement as an always-available alternative.
+  return (action === 'left' && code === 'ArrowLeft') ||
+    (action === 'right' && code === 'ArrowRight') ||
+    (action === 'up' && code === 'ArrowUp');
+}
 window.addEventListener('keydown', e => {
+  if (listeningForKey) {
+    if (e.code === 'Escape') {
+      listeningForKey = null;
+      renderKeybindUI();
+      showToast('Key change cancelled.');
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!e.code || e.code === 'Tab') return;
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    const action = listeningForKey;
+    const arrowAlias = ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.code);
+    const conflict = arrowAlias
+      ? ['ArrowLeft', 'ArrowRight', 'ArrowUp'].map(code => [code, 'built-in arrow movement']).find(([code]) => code === e.code)
+      : Object.entries(save.settings.keyboardControls).find(([name, code]) => name !== action && code === e.code);
+    if (conflict) {
+      showToast(arrowAlias ? 'Arrow keys are reserved for movement. Choose another key.' : 'That key is already assigned to ' + KEYBIND_LABELS[conflict[0]] + '. Choose another key.');
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    save.settings.keyboardControls[action] = e.code;
+    listeningForKey = null;
+    persistSave(save);
+    renderKeybindUI();
+    showToast(KEYBIND_LABELS[action] + ' set to ' + keyCodeLabel(e.code) + '.');
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-  const k = e.key.toLowerCase();
-  if (k === 'escape') {
+  if (e.code === 'Escape') {
     if (engine.mode === 'playing' || engine.mode === 'paused') {
       e.preventDefault();
       pauseGame();
@@ -782,24 +926,21 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (engine.mode !== 'playing') return;
-
-  if (k === 'arrowleft' || k === 'a') engine.setInput('left', true);
-  if (k === 'arrowright' || k === 'd') engine.setInput('right', true);
-  if (k === 'arrowup' || k === 'w') engine.setInput('up', true);
-  if (k === 'shift') engine.setInput('run', true);
-  if (e.code === 'Space') {
-    e.preventDefault();
-    engine.setInput('jump', true);
+  for (const action of KEY_ACTIONS) {
+    if (keyMatchesAction(e.code, action)) {
+      if (action === 'jump') e.preventDefault();
+      engine.setInput(action, true);
+    }
   }
-  if (k === 'e') engine.setInput('interact', true);
+  if (e.code === save.settings.keyboardControls.camera && !e.repeat) {
+    e.preventDefault();
+    cycleCameraMode();
+  }
 });
-
 window.addEventListener('keyup', e => {
-  const k = e.key.toLowerCase();
-  if (k === 'arrowleft' || k === 'a') engine.setInput('left', false);
-  if (k === 'arrowright' || k === 'd') engine.setInput('right', false);
-  if (k === 'arrowup' || k === 'w') engine.setInput('up', false);
-  if (k === 'shift') engine.setInput('run', false);
+  for (const action of KEY_ACTIONS) {
+    if (keyMatchesAction(e.code, action)) engine.setInput(action, false);
+  }
 });
 
 window.addEventListener('blur', () => {
@@ -857,3 +998,4 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 // Initial HUD sync
 refreshHomeStats();
 applyTouchControlPref();
+applyAccessibilityPrefs();

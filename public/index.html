@@ -53,6 +53,17 @@
   <!-- Toast Banner -->
   <div id="toast"></div>
 
+  <!-- ================= GAME LOADING ================= -->
+  <section id="screen-loading" class="screen loading-screen" role="status" aria-live="polite">
+    <div class="loading-panel">
+      <div class="loading-orbit" aria-hidden="true"><span>✦</span></div>
+      <h2>Preparing Your Adventure</h2>
+      <p id="loading-status">Building your world…</p>
+      <div class="loading-track" aria-hidden="true"><div class="loading-indicator"></div></div>
+      <p class="loading-footnote">Please wait while your world and character are prepared.</p>
+    </div>
+  </section>
+
   <!-- ================= HOME SCREEN ================= -->
   <section id="screen-home" class="screen active">
     <div class="home-top-bar">
@@ -118,6 +129,7 @@
         <button class="home-feature store-feature" id="btn-open-store"><span class="feature-icon">🛍️</span><span><strong>ADVENTURE STORE</strong><small>Clothes, crowns & accessories</small></span><b>↗</b></button>
         
         <button class="home-feature" id="btn-open-achievements"><span class="feature-icon">🏆</span><span><strong>ACHIEVEMENTS</strong><small>Earn your legend</small></span><b>↗</b></button>
+        <button class="home-feature" id="btn-open-tutorial"><span class="feature-icon">🎮</span><span><strong>HOW TO PLAY</strong><small>Learn the controls and basics</small></span><b>↗</b></button>
         <button class="home-feature" id="btn-open-leaderboard"><span class="feature-icon">🥇</span><span><strong>DUO LEADERBOARD</strong><small>Rise together</small></span><b>↗</b></button>
         <button class="home-feature" id="btn-open-credits"><span class="feature-icon">✨</span><span><strong>THE CREATORS</strong><small>Behind the adventure</small></span><b>↗</b></button>
       </div>
@@ -315,6 +327,30 @@
         <span>Show Touch Controls</span>
         <button class="btn" id="set-touch">Auto</button>
       </div>
+      <div class="setting-row">
+        <span>Reduce Menu Motion</span>
+        <button class="btn" id="set-reduced-motion" aria-pressed="false">Off</button>
+      </div>
+      <div class="setting-row">
+        <span>Larger Text</span>
+        <button class="btn" id="set-larger-text" aria-pressed="false">Off</button>
+      </div>
+      <div class="setting-row">
+        <span>High Contrast</span>
+        <button class="btn" id="set-high-contrast" aria-pressed="false">Off</button>
+      </div>
+      <div class="keyboard-settings">
+        <h3>⌨️ Keyboard Controls</h3>
+        <p class="small-muted">Select Change, then press a key. Arrow keys remain available for movement. Esc stays reserved for pause.</p>
+        <div class="setting-row"><span>Move Left</span><button class="btn" data-keybind="left">A</button></div>
+        <div class="setting-row"><span>Move Right</span><button class="btn" data-keybind="right">D</button></div>
+        <div class="setting-row"><span>Move Up</span><button class="btn" data-keybind="up">W</button></div>
+        <div class="setting-row"><span>Run</span><button class="btn" data-keybind="run">Left Shift</button></div>
+        <div class="setting-row"><span>Jump</span><button class="btn" data-keybind="jump">Space</button></div>
+        <div class="setting-row"><span>Interact</span><button class="btn" data-keybind="interact">E</button></div>
+        <div class="setting-row"><span>Camera</span><button class="btn" data-keybind="camera">C</button></div>
+        <button class="btn" id="btn-reset-keybinds">↺ Restore Default Keys</button>
+      </div>
     </div>
   </section>
 
@@ -382,11 +418,55 @@
       <h2 class="panel-title" style="margin-bottom:16px;">⏸ Game Paused</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button class="btn primary lg" id="btn-resume">▶ Resume</button>
+        <button class="btn" id="btn-pause-tutorial">🎮 How to Play</button>
         <button class="btn" id="btn-restart">↻ Restart Level</button>
         <button class="btn" id="btn-pause-settings">⚙️ Settings</button>
         <button class="btn danger" id="btn-pause-home">🏠 Return to Home</button>
       </div>
       <p class="small-muted" style="margin-top:14px;">Controls: A/D or Arrows to move • Shift to run • Space to jump • E to interact • Esc to pause • Controller: stick/D-pad, A jump, X interact, LB/RB run</p>
+    </div>
+  </section>
+
+  <!-- ================= BEGINNER TUTORIAL ================= -->
+  <section id="screen-tutorial" class="screen overlay">
+    <div class="panel narrow">
+      <div class="panel-header">
+        <h2 class="panel-title">🎮 How to Play</h2>
+        <button class="btn" id="btn-close-tutorial">Done</button>
+      </div>
+      <p class="small-muted">Your goal is to explore the world, overcome obstacles and reach the glowing goal portal. Take your time — your progress is saved as you complete levels.</p>
+      <div class="tutorial-section">
+        <h3>🖥️ Keyboard controls</h3>
+        <ul>
+          <li><strong>A / D</strong> or <strong>← / →</strong> — Move left and right</li>
+          <li><strong>W / ↑</strong> — Climb or move up where available</li>
+          <li><strong>Shift</strong> — Run</li>
+          <li><strong>Space</strong> — Jump (press again when available for an air jump)</li>
+          <li><strong>E</strong> — Interact with switches, doors and objects</li>
+          <li><strong>C</strong> — Change camera view</li>
+          <li><strong>Esc</strong> — Pause or resume</li>
+        </ul>
+      </div>
+      <div class="tutorial-section">
+        <h3>📱 Touch controls</h3>
+        <ul>
+          <li><strong>◀ / ▶</strong> — Move</li>
+          <li><strong>RUN</strong> — Hold to run</li>
+          <li><strong>⬆</strong> — Jump</li>
+          <li><strong>E</strong> — Interact</li>
+        </ul>
+      </div>
+      <div class="tutorial-section">
+        <h3>✨ Helpful tips</h3>
+        <ul>
+          <li>Collect coins, stars, keys and treasure chests along the way.</li>
+          <li>Use checkpoints so you can continue from a safer spot.</li>
+          <li>Stand on switches or activate them to open paths and doors.</li>
+          <li>In co-op, work with your partner and help them if they get downed.</li>
+          <li>Watch your health and stamina, and use the pause menu whenever you need a break.</li>
+        </ul>
+      </div>
+      <p class="small-muted">Controller: use the left stick or D-pad to move, A to jump, X to interact, and LB/RB to run.</p>
     </div>
   </section>
 
