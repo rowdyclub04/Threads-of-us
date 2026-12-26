@@ -50,6 +50,7 @@ function refreshHomeStats() {
   $('home-stars').textContent = save.totalStars;
   $('home-unlocked').textContent = save.unlockedLevel;
   $('outfit-coins').textContent = save.totalCoins;
+  $('hud-total-coins').textContent = save.totalCoins;
 
   const muteIcon = save.settings.muted ? '🔇' : '🔊';
   $('btn-quick-mute').textContent = muteIcon;
@@ -162,6 +163,7 @@ function updateHud(snap) {
   const hearts = '❤️'.repeat(Math.max(0, snap.hp)) + '🖤'.repeat(Math.max(0, snap.maxHp - snap.hp));
   $('hud-hp').textContent = hearts;
   $('hud-coins').textContent = snap.coins;
+  $('hud-total-coins').textContent = save.totalCoins;
   $('hud-stamina').style.width = `${snap.stamina ?? 100}%`;
   $('hud-air-jump').textContent = snap.airJumpReady ? '✨ DOUBLE JUMP READY' : '↗ DOUBLE JUMP USED';
   $('hud-air-jump').classList.toggle('used', !snap.airJumpReady);
