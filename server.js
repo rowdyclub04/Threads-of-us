@@ -230,6 +230,7 @@ io.on('connection', socket => {
   socket.on('worldEvent', evt => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId) || !evt || typeof evt !== 'object') return;
+    const room = rooms.get(roomId);
     const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'downedExpired', 'help', 'reviveStart', 'reviveCancel', 'emote', 'teamPower', 'bossHit', 'zipline']);
     if (!allowedTypes.has(evt.type)) return;
 
@@ -237,6 +238,8 @@ io.on('connection', socket => {
       const player = room.players[socket.id];
       if (player) player.downed = false;
       if (room.reviveAttempt?.targetId === socket.id) cancelReviveAttempt(room, roomId, 'downed-time-expired');
+      socket.to(roomId).emit('worldEvent', { type: 'downedExpired', from: socket.id });
+      socket.to(roomId).emit('state', getRoomPlayers(room));
       return;
     }
 
@@ -251,7 +254,7 @@ io.on('connection', socket => {
     if (evt.type === 'reviveStart') {
       const rescuer = room.players[socket.id];
       const target = Object.values(room.players).find(player => player.id !== socket.id && player.downed);
-      if (!rescuer || !target || room.reviveAttempt) return;
+      if (!rescuer || rescuer.downed || !target || room.reviveAttempt) return;
       if (Math.hypot(rescuer.x - target.x, rescuer.y - target.y) > 3.1) {
         socket.emit('notice', 'Move closer to your downed partner to revive them.');
         return;
@@ -264,7 +267,7 @@ io.on('connection', socket => {
         const active = current?.reviveAttempt;
         const helper = current?.players?.[socket.id];
         const downed = current?.players?.[target.id];
-        if (!current || active !== attempt || !helper || !downed || !downed.downed ||
+        if (!current || active !== attempt || !helper || helper.downed || !downed || !downed.downed ||
             Math.hypot(helper.x - downed.x, helper.y - downed.y) > 3.1) {
           if (current && active === attempt) cancelReviveAttempt(current, roomId, 'interrupted');
           return;
