@@ -101,12 +101,22 @@ function joinSocketToRoom(socket, roomId, data = {}, isRejoin = false) {
   io.to(roomId).emit('state', getRoomPlayers(room));
 }
 
+function cancelReviveAttempt(room, roomId, reason = 'cancelled') {
+  if (!room?.reviveAttempt) return;
+  clearTimeout(room.reviveAttempt.timer);
+  io.to(roomId).emit('worldEvent', { type: 'reviveCancelled', reason });
+  room.reviveAttempt = null;
+}
+
 function leaveCurrentRoom(socket, notifyDisconnect = false) {
   const roomId = socket.data.room;
   if (!roomId || !rooms.has(roomId)) return;
 
   const room = rooms.get(roomId);
   const leavingPlayer = room.players[socket.id];
+  if (room.reviveAttempt && (room.reviveAttempt.rescuerId === socket.id || room.reviveAttempt.targetId === socket.id)) {
+    cancelReviveAttempt(room, roomId, 'disconnect');
+  }
   delete room.players[socket.id];
   socket.leave(roomId);
   socket.data.room = null;
@@ -138,6 +148,7 @@ io.on('connection', socket => {
     rooms.set(id, {
       players: {},
       levelId,
+      reviveAttempt: null,
       worldEvents: [], teamStats: { levels: 0, guardians: 0, revives: 0, name: 'Adventure Duo' }, completedLevels: new Set()
     });
 
@@ -166,7 +177,7 @@ io.on('connection', socket => {
     if (!id) return;
     if (!rooms.has(id)) {
       const levelId = Math.round(clamp(data?.levelId, 1, 50, 1));
-      rooms.set(id, { players: {}, levelId, worldEvents: [], teamStats: { levels: 0, guardians: 0, revives: 0, name: 'Adventure Duo' }, completedLevels: new Set() });
+      rooms.set(id, { players: {}, levelId, reviveAttempt: null, worldEvents: [], teamStats: { levels: 0, guardians: 0, revives: 0, name: 'Adventure Duo' }, completedLevels: new Set() });
     }
     const room = rooms.get(id);
     if (room.players[socket.id]) return;
@@ -219,8 +230,54 @@ io.on('connection', socket => {
   socket.on('worldEvent', evt => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId) || !evt || typeof evt !== 'object') return;
-    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'revive', 'emote', 'teamPower', 'bossHit', 'zipline']);
+    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'help', 'reviveStart', 'reviveCancel', 'emote', 'teamPower', 'bossHit', 'zipline']);
     if (!allowedTypes.has(evt.type)) return;
+
+    if (evt.type === 'help') {
+      const player = room.players[socket.id];
+      if (!player) return;
+      player.helpRequested = Boolean(evt.active);
+      socket.to(roomId).emit('worldEvent', { type: 'help', active: player.helpRequested, name: player.name, from: socket.id });
+      return;
+    }
+
+    if (evt.type === 'reviveStart') {
+      const rescuer = room.players[socket.id];
+      const target = Object.values(room.players).find(player => player.id !== socket.id && player.downed);
+      if (!rescuer || !target || room.reviveAttempt) return;
+      if (Math.hypot(rescuer.x - target.x, rescuer.y - target.y) > 3.1) {
+        socket.emit('notice', 'Move closer to your downed partner to revive them.');
+        return;
+      }
+      const attempt = { rescuerId: socket.id, targetId: target.id, timer: null };
+      room.reviveAttempt = attempt;
+      io.to(roomId).emit('worldEvent', { type: 'reviveStarted', rescuerId: socket.id, targetId: target.id });
+      attempt.timer = setTimeout(() => {
+        const current = rooms.get(roomId);
+        const active = current?.reviveAttempt;
+        const helper = current?.players?.[socket.id];
+        const downed = current?.players?.[target.id];
+        if (!current || active !== attempt || !helper || !downed || !downed.downed ||
+            Math.hypot(helper.x - downed.x, helper.y - downed.y) > 3.1) {
+          if (current && active === attempt) cancelReviveAttempt(current, roomId, 'interrupted');
+          return;
+        }
+        downed.downed = false;
+        downed.helpRequested = false;
+        current.reviveAttempt = null;
+        current.teamStats.revives += 1;
+        const row = coopLeaderboard.get(roomId);
+        if (row) coopLeaderboard.set(roomId, { ...row, revives: current.teamStats.revives, updatedAt: Date.now() });
+        io.to(roomId).emit('worldEvent', { type: 'revive', rescuerId: socket.id, targetId: target.id });
+        io.to(roomId).emit('state', getRoomPlayers(current));
+      }, 3000);
+      return;
+    }
+
+    if (evt.type === 'reviveCancel') {
+      if (room.reviveAttempt?.rescuerId === socket.id) cancelReviveAttempt(room, roomId, 'rescuer-cancelled');
+      return;
+    }
 
     if (evt.type === 'levelComplete') {
       const levelId = Math.round(clamp(evt.levelId, 1, 50, room.levelId));
@@ -232,10 +289,6 @@ io.on('connection', socket => {
         room.teamStats.name = names.length ? names.join(' & ') : 'Adventure Duo';
         coopLeaderboard.set(roomId, { ...room.teamStats, room: roomId, updatedAt: Date.now() });
       }
-    } else if (evt.type === 'revive') {
-      room.teamStats.revives += 1;
-      const current = coopLeaderboard.get(roomId);
-      if (current) coopLeaderboard.set(roomId, { ...current, revives: room.teamStats.revives, updatedAt: Date.now() });
     }
     const cleanEvt = {
       type: evt.type,
