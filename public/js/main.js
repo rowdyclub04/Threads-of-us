@@ -877,9 +877,17 @@ window.addEventListener('keydown', e => {
       e.stopImmediatePropagation();
       return;
     }
-    if (!e.code || e.code === 'Tab' || e.code === 'Enter') return;
+    if (!e.code || e.code === 'Tab') return;
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     const action = listeningForKey;
-    const conflict = Object.entries(save.settings.keyboardControls).find(([name, code]) => name !== action && code === e.code);
+    const arrowAlias = ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.code);
+    const conflict = arrowAlias
+      ? ['ArrowLeft', 'ArrowRight', 'ArrowUp'].map(code => [code, 'built-in arrow movement']).find(([code]) => code === e.code)
+      : Object.entries(save.settings.keyboardControls).find(([name, code]) => name !== action && code === e.code);
     if (conflict) {
       showToast('That key is already assigned to ' + KEYBIND_LABELS[conflict[0]] + '. Choose another key.');
       e.preventDefault();
