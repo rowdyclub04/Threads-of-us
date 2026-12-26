@@ -26,7 +26,10 @@ const DEFAULT_SAVE = {
     muted: false,
     graphicsQuality: 'high', // 'low' | 'medium' | 'high'
     showControlsOnDesktop: false,
-    cameraShake: true
+    cameraShake: true,
+    reduceMenuMotion: false,
+    largerText: false,
+    highContrast: false
   }
 };
 
