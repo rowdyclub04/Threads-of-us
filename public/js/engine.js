@@ -727,29 +727,63 @@ export class GameEngine {
       this.chestObjs.push({ data: ch, grp, lid, opened: false });
     }
 
-    // Coins
-    const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.09, 14);
-    coinGeo.rotateX(Math.PI / 2);
-    const coinMat = new THREE.MeshStandardMaterial({ color: 0xffd34f, emissive: 0x6b4700, metalness: 0.7, roughness: 0.25 });
+    // Collectible coins: thick minted gold discs with a ridged edge and embossed face.
+    const coinBodyGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.105, 32, 1, false);
+    coinBodyGeo.rotateX(Math.PI / 2);
+    const coinBodyMat = new THREE.MeshStandardMaterial({
+      color: 0xf7bd32, metalness: 0.88, roughness: 0.22,
+      emissive: 0x5a3500, emissiveIntensity: 0.16
+    });
+    const coinFaceMat = new THREE.MeshStandardMaterial({
+      color: 0xffe58a, metalness: 0.82, roughness: 0.2,
+      emissive: 0x6b4700, emissiveIntensity: 0.12
+    });
+    const coinRimMat = new THREE.MeshStandardMaterial({ color: 0xb97816, metalness: 0.9, roughness: 0.27 });
     for (const c of lvl.coins) {
-      const mesh = new THREE.Mesh(coinGeo, coinMat);
-      mesh.position.set(c.x, c.y, 0);
-      this.scene.add(mesh);
-      this.coinObjs.push({ data: c, mesh, collected: false });
+      const coin = new THREE.Group();
+      const body = new THREE.Mesh(coinBodyGeo, coinBodyMat);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.255, 32), coinFaceMat);
+      face.position.z = 0.057;
+      const back = face.clone();
+      back.position.z = -0.057;
+      back.rotation.y = Math.PI;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.027, 8, 32), coinRimMat);
+      rim.position.z = 0.058;
+      const emblem = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 6, 20), coinRimMat);
+      emblem.position.z = 0.061;
+      coin.add(body, face, back, rim, emblem);
+      coin.position.set(c.x, c.y, 0);
+      coin.rotation.y = Math.PI * 0.5;
+      this.scene.add(coin);
+      this.coinObjs.push({ data: c, mesh: coin, collected: false });
     }
 
-    // Stars (3 per level)
-    const starMat = new THREE.MeshStandardMaterial({ color: 0xfff078, emissive: 0xaa6f00, metalness: 0.5, roughness: 0.2 });
+    // Rare gems: faceted crystal bodies with a bright core and a subtle halo.
     for (const st of lvl.stars) {
-      const grp = new THREE.Group();
-      const s1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), starMat);
-      const s2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), starMat);
-      s2.rotation.y = Math.PI / 4;
-      s2.rotation.x = Math.PI / 4;
-      grp.add(s1, s2);
-      grp.position.set(st.x, st.y, 0);
-      this.scene.add(grp);
-      this.starObjs.push({ data: st, mesh: grp, collected: false });
+      const gem = new THREE.Group();
+      const crystalMat = new THREE.MeshPhysicalMaterial({
+        color: 0x71eaff, emissive: 0x087caa, emissiveIntensity: 0.48,
+        metalness: 0.28, roughness: 0.12, transmission: 0.12,
+        clearcoat: 1, clearcoatRoughness: 0.08
+      });
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), crystalMat);
+      crystal.scale.set(0.78, 1.25, 0.78);
+      const crown = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.34, 0),
+        new THREE.MeshStandardMaterial({ color: 0xd9fbff, emissive: 0x55cfff, emissiveIntensity: 0.55, metalness: 0.35, roughness: 0.16 })
+      );
+      crown.scale.set(0.72, 0.8, 0.72);
+      crown.position.y = 0.08;
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.78, 0.025, 8, 40),
+        new THREE.MeshBasicMaterial({ color: 0x7beaff, transparent: true, opacity: 0.72 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.y = -0.12;
+      gem.add(crystal, crown, halo);
+      gem.position.set(st.x, st.y, 0);
+      this.scene.add(gem);
+      this.starObjs.push({ data: st, mesh: gem, crystal, collected: false });
     }
 
     // Hearts
@@ -783,9 +817,54 @@ export class GameEngine {
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,0.09,8,28),new THREE.MeshBasicMaterial({color:0xffd34f}));ring.rotation.x=Math.PI/2;ring.position.y=0.3;g.add(ring);
       g.position.set(lvl.goal.x-5.2,lvl.goal.y,0);this.scene.add(g);this.bossObj={group:g,body,hp:4,maxHp:4,defeated:false,hitCooldown:0,x:lvl.goal.x-5.2,y:lvl.goal.y+1.4};
     }
-    // Optional zipline shortcut in every level.
-    const zx=lvl.spawn.x+Math.min(12,Math.max(7,(lvl.goal.x-lvl.spawn.x)*0.28)), ze=Math.min(lvl.goal.x-5,zx+8.5);
-    if(ze>zx+4){const cable=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,ze-zx,8),new THREE.MeshStandardMaterial({color:0xffd34f,metalness:0.65}));cable.rotation.z=Math.PI/2;cable.position.set((zx+ze)/2,lvl.spawn.y+5.2,-0.7);this.scene.add(cable);this.ziplineObj={start:zx,end:ze,y:lvl.spawn.y+5.2,active:false};}
+    // Optional zipline shortcut: tensioned steel cable, timber anchor frames and a visible pulley grip.
+    const zx = lvl.spawn.x + Math.min(12, Math.max(7, (lvl.goal.x - lvl.spawn.x) * 0.28));
+    const ze = Math.min(lvl.goal.x - 5, zx + 8.5);
+    if (ze > zx + 4) {
+      const startY = lvl.spawn.y + 5.25;
+      const endY = startY - 0.72;
+      const cableStart = new THREE.Vector3(zx, startY, -0.82);
+      const cableEnd = new THREE.Vector3(ze, endY, -0.82);
+      const cableCurve = new THREE.CatmullRomCurve3([
+        cableStart,
+        new THREE.Vector3((zx + ze) * 0.5, (startY + endY) * 0.5 - 0.12, -0.82),
+        cableEnd
+      ]);
+      const zipGroup = new THREE.Group();
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x65717a, metalness: 0.92, roughness: 0.24 });
+      const timberMat = new THREE.MeshStandardMaterial({ color: 0x68452b, roughness: 0.78 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xc99438, metalness: 0.82, roughness: 0.25 });
+      const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 32, 0.055, 8, false), steelMat);
+      cable.castShadow = true;
+      zipGroup.add(cable);
+      for (const [x, y] of [[zx, startY], [ze, endY]]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.19, 3.0, 10), timberMat);
+        post.position.set(x, y - 1.48, -0.82);
+        post.castShadow = true;
+        zipGroup.add(post);
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.5, 0.18), timberMat);
+        brace.position.set(x + (x === zx ? 0.38 : -0.38), y - 1.5, -0.82);
+        brace.rotation.z = x === zx ? -0.28 : 0.28;
+        zipGroup.add(brace);
+        const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 18), brassMat);
+        clamp.position.set(x, y, -0.82);
+        zipGroup.add(clamp);
+      }
+      const trolley = new THREE.Group();
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.055, 10, 24), brassMat);
+      wheel.rotation.x = Math.PI / 2;
+      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.34, 12), steelMat);
+      axle.rotation.x = Math.PI / 2;
+      const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.58, 8), steelMat);
+      hanger.position.y = -0.38;
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.52, 10), timberMat);
+      grip.position.y = -0.72;
+      trolley.add(wheel, axle, hanger, grip);
+      trolley.position.copy(cableStart);
+      zipGroup.add(trolley);
+      this.scene.add(zipGroup);
+      this.ziplineObj = { start: zx, end: ze, y: startY, startY, endY, trolley, active: false };
+    }
     // Goal Portal or Final Kingdom Castle!
     if (lvl.goal.isFinalCastle) {
       this.goalPortal = buildCastle(lvl.goal.x + 2.5, lvl.goal.y, -4.5, 0.95, true);
@@ -1155,7 +1234,7 @@ export class GameEngine {
     this.elapsedLevelTime += dt;
     if(this.bossObj&&!this.bossObj.defeated){this.bossObj.hitCooldown=Math.max(0,this.bossObj.hitCooldown-dt);this.bossObj.body.rotation.y+=dt*0.7;this.bossObj.group.position.y=this.bossObj.y-1.4+Math.sin(elapsed*2.2)*0.22;}
     if(this.ziplineObj&&this.input.interactPressed&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<1.6&&p.y<this.ziplineObj.y-1){this.ziplineObj.active=true;this.ziplineTimer=1.15;this.ziplineStart=p.x;this.cb.onWorldEvent?.({type:'zipline'});this.cb.onNotice?.('Zipline! Hold tight!');}
-    if(this.ziplineObj?.active&&this.ziplineTimer>0){this.ziplineTimer=Math.max(0,this.ziplineTimer-dt);const t=1-this.ziplineTimer/1.15;p.x=THREE.MathUtils.lerp(this.ziplineStart,this.ziplineObj.end,t);p.y=THREE.MathUtils.lerp(p.y,this.ziplineObj.y-1,Math.min(1,dt*8));p.vx=0;p.vy=0;if(this.ziplineTimer===0){this.ziplineObj.active=false;p.vy=2;}}
+    if(this.ziplineObj?.active&&this.ziplineTimer>0){this.ziplineTimer=Math.max(0,this.ziplineTimer-dt);const t=1-this.ziplineTimer/1.15;p.x=THREE.MathUtils.lerp(this.ziplineStart,this.ziplineObj.end,t);const rideY=THREE.MathUtils.lerp(this.ziplineObj.startY,this.ziplineObj.endY,t);p.y=THREE.MathUtils.lerp(p.y,rideY-1,Math.min(1,dt*8));this.ziplineObj.trolley.position.set(p.x,rideY,-0.82);p.vx=0;p.vy=0;if(this.ziplineTimer===0){this.ziplineObj.active=false;p.vy=2;}}
     if (this.teamBoostTimer > 0) this.teamBoostTimer = Math.max(0, this.teamBoostTimer - dt);
     if (this.downed) {
       this.downedTimer -= dt; this.activePrompt = 'PARTNER DOWN! Your partner can revive you nearby.';
