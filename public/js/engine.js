@@ -1030,6 +1030,7 @@ export class GameEngine {
     } else if (evt.type === 'revive') {
       this.remoteState.downed = false;
       this.remoteState.helpRequested = false;
+      this.helpRequested = false;
       this.reviveAttempt = null;
       if (this.downed) { this.downed = false; this.downedTimer = 0; this.local.hp = Math.max(2, Math.ceil(this.local.maxHp * 0.6)); this.local.hurtTimer = 2.2; this.local.vx = 0; this.local.vy = 7; this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x72ffd0, 24); this.cb.onNotice?.('Your partner brought you back!'); }
     } else if (evt.type === 'emote') {
@@ -1304,7 +1305,7 @@ export class GameEngine {
     if (this.downed) {
       this.downedTimer -= dt; this.activePrompt = 'PARTNER DOWN! Your partner can revive you nearby.';
       this.localRig?.update(dt, { action: 'fall', facing: p.facing, hurtTimer: 0 });
-      if (this.downedTimer <= 0) { this.downed = false; this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); }
+      if (this.downedTimer <= 0) { this.downed = false; this.cb.onWorldEvent?.({ type: 'downedExpired' }); this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); }
       this.cb.onMoveBroadcast?.({x:Number(p.x.toFixed(2)),y:Number(p.y.toFixed(2)),facing:p.facing,action:'fall',vy:0,downed:true});
       this.cb.onHudUpdate?.(this.getHudSnapshot()); return;
     }
