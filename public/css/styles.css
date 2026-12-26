@@ -3350,6 +3350,40 @@ html,body{min-height:100%;min-height:100dvh}
 }
 
 
+
+/* MOBILE LANDSCAPE HUD: keep the left status group separate from level/mode
+   controls so narrow phone viewports never let the two groups overlap. */
+@media (max-width: 900px) and (orientation: landscape) and (pointer: coarse) {
+  #hud .hud-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+  }
+  #hud .hud-top > .hud-group {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  #hud .hud-top > .hud-group:last-child {
+    justify-content: flex-end;
+  }
+  #hud .hud-pill {
+    padding: 4px 6px;
+    font-size: clamp(9px, 1.25vw, 11px);
+    gap: 4px;
+  }
+  #hud .progress-wrap {
+    width: clamp(34px, 7vw, 64px);
+  }
+}
+
 /* MOBILE GAMEPLAY: render the game sideways when a phone stays in portrait.
    Real landscape orientation is preferred; this CSS fallback rotates the full game view.
    Desktop and portrait home/menu screens are not changed. */
