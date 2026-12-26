@@ -471,6 +471,7 @@ export class GameEngine {
     };
     this.elapsedLevelTime = 0;
     this.downed = false; this.downedTimer = 0; this.teamBoostTimer = 0;
+    this.helpRequested = false; this.reviveAttempt = null;
 
     this._setupLighting(this.world);
     // Restore the biome sky, mountains and background scenery on mobile too.
@@ -1021,6 +1022,10 @@ export class GameEngine {
       else this.activatedSwitches.delete(evt.id);
     } else if (evt.type === 'downed') {
       this.remoteState.downed = true;
+    } else if (evt.type === 'downedExpired') {
+      this.remoteState.downed = false;
+      this.remoteState.helpRequested = false;
+      this.reviveAttempt = null;
     } else if (evt.type === 'help') {
       this.remoteState.helpRequested = Boolean(evt.active);
     } else if (evt.type === 'reviveStarted') {
@@ -1306,7 +1311,7 @@ export class GameEngine {
       this.downedTimer -= dt; this.activePrompt = 'PARTNER DOWN! Your partner can revive you nearby.';
       this.localRig?.update(dt, { action: 'fall', facing: p.facing, hurtTimer: 0 });
       if (this.downedTimer <= 0) { this.downed = false; this.cb.onWorldEvent?.({ type: 'downedExpired' }); this.mode = 'gameover'; this.audio.playGameOver(); this.cb.onGameOver?.(this.getHudSnapshot()); }
-      this.cb.onMoveBroadcast?.({x:Number(p.x.toFixed(2)),y:Number(p.y.toFixed(2)),facing:p.facing,action:'fall',vy:0,downed:true});
+      this.cb.onMoveBroadcast?.({x:Number(p.x.toFixed(2)),y:Number(p.y.toFixed(2)),facing:p.facing,action:'fall',vy:0,downed:this.downed});
       this.cb.onHudUpdate?.(this.getHudSnapshot()); return;
     }
     if (p.hurtTimer > 0) p.hurtTimer = Math.max(0, p.hurtTimer - dt);
