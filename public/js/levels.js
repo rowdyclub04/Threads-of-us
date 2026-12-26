@@ -110,7 +110,11 @@ function makeRng(seed) {
 }
 
 function buildLevel(meta) {
-  const { id, worldId, name, subtitle, lengthSegments, difficulty } = meta;
+  const { id, worldId, name, subtitle } = meta;
+  // Smoothly raise challenge across all five worlds instead of resetting at each world boundary.
+  const difficulty = 3 + Math.round(((id - 1) / 49) * 37);
+  // Add a little more obstacle course length as the campaign progresses.
+  const lengthSegments = meta.lengthSegments + 1 + Math.floor((id - 1) / 10);
   const rng = makeRng(id * 7919 + worldId * 313);
   const world = getWorld(worldId);
 
