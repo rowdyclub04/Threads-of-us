@@ -493,6 +493,43 @@ function addRealisticTransitDistrict(scene, world, maxX, { mobile = false } = {}
   return movingTrains;
 }
 
+function buildFunnyWorldSign(worldId, message) {
+  const group = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x68452b, roughness: 0.88 });
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 2.5, 8), wood);
+  post.position.y = -0.55;
+  group.add(post);
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f8e7b5';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = worldId === 2 ? '#31516e' : worldId === 3 ? '#155a69' : worldId === 4 ? '#62448a' : worldId === 5 ? '#3c2854' : '#285c3e';
+  ctx.fillRect(12, 12, canvas.width - 24, canvas.height - 24);
+  ctx.strokeStyle = '#f4c85b';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(22, 22, canvas.width - 44, canvas.height - 44);
+  ctx.fillStyle = '#fff7df';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = message.split('|');
+  ctx.font = 'bold 54px system-ui, sans-serif';
+  lines.forEach((line, i) => ctx.fillText(line, canvas.width / 2, canvas.height / 2 + (i - (lines.length - 1) / 2) * 68, 680));
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(4.5, 1.9, 0.16),
+    new THREE.MeshStandardMaterial({ map: texture, roughness: 0.72 })
+  );
+  board.position.y = 1.0;
+  group.add(board);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(4.75, 0.14, 0.22), wood);
+  cap.position.y = 2.0;
+  group.add(cap);
+  return group;
+}
+
 export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}) {
   const animated = { trees: [], clouds: [], waterfalls: [], castles: [], trains: [] };
 
@@ -500,6 +537,23 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
   scene.add(createSkyDome(world.skyTop, world.skyHorizon, world.id));
 
   animated.trains = addRealisticTransitDistrict(scene, world, maxX, { mobile });
+
+  // Funny themed signposts make the long adventure route feel alive.
+  const funnyLines = {
+    1: ['WARNING: SQUIRRELS|HAVE NO BRAKES', 'FREE HUGS|BRING YOUR OWN TREE', 'FOREST WIFI|PASSWORD: ACORN123'],
+    2: ['ICE AHEAD|SO IS YOUR BAD BALANCE', 'YETI PARKING|NO TINY CARS', 'SLIPPERY ROAD|BLAME THE PENGUIN'],
+    3: ['FISH CROSSING|LOOK BOTH GILLS', 'PEARL PARKING|NO SHELLFIES', 'SEA MONSTER|PROBABLY FRIENDLY'],
+    4: ['CLOUD NINE|STAIRS NOT INCLUDED', 'WINDY AREA|HOLD YOUR HAT', 'SKY HIGHWAY|NO BIRDS ON BICYCLES'],
+    5: ['ROYAL RULE #1|DONT WAKE THE DRAGON', 'THRONE THIS WAY|SITTING IS A TRAP', 'CASTLE EXIT|ASK THE GHOST NICELY']
+  };
+  const signMessages = funnyLines[world.id] || funnyLines[1];
+  const signStep = mobile ? 58 : 48;
+  for (let signX = 24, signIndex = 0; signX < maxX - 10; signX += signStep, signIndex++) {
+    const sign = buildFunnyWorldSign(world.id, signMessages[signIndex % signMessages.length]);
+    sign.position.set(signX, 1.2 + (signIndex % 2) * 0.35, -10.5);
+    sign.rotation.y = signIndex % 2 ? -0.06 : 0.06;
+    scene.add(sign);
+  }
 
   // Sun / Moon disc in sky
   if (world.id !== 3) {
