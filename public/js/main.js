@@ -532,6 +532,12 @@ function syncSettingsUI() {
   $('set-sfx').value = save.settings.sfxVolume;
   $('set-shake').textContent = save.settings.cameraShake ? 'On' : 'Off';
   $('set-touch').textContent = save.settings.showControlsOnDesktop ? 'Always On' : 'Auto';
+  $('set-reduced-motion').textContent = save.settings.reduceMenuMotion ? 'On' : 'Off';
+  $('set-reduced-motion').setAttribute('aria-pressed', String(!!save.settings.reduceMenuMotion));
+  $('set-larger-text').textContent = save.settings.largerText ? 'On' : 'Off';
+  $('set-larger-text').setAttribute('aria-pressed', String(!!save.settings.largerText));
+  $('set-high-contrast').textContent = save.settings.highContrast ? 'On' : 'Off';
+  $('set-high-contrast').setAttribute('aria-pressed', String(!!save.settings.highContrast));
   document.querySelectorAll('[data-quality]').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.quality === save.settings.graphicsQuality);
   });
@@ -539,6 +545,12 @@ function syncSettingsUI() {
 
 function applyTouchControlPref() {
   $('touch-controls').classList.toggle('auto-hide', !save.settings.showControlsOnDesktop);
+}
+
+function applyAccessibilityPrefs() {
+  document.body.classList.toggle('reduce-menu-motion', !!save.settings.reduceMenuMotion);
+  document.body.classList.toggle('larger-accessibility-text', !!save.settings.largerText);
+  document.body.classList.toggle('high-contrast-accessibility', !!save.settings.highContrast);
 }
 
 // ---------- WIRE ALL BUTTONS ----------
@@ -745,6 +757,27 @@ $('set-touch').onclick = () => {
   applyTouchControlPref();
   syncSettingsUI();
 };
+$('set-reduced-motion').onclick = () => {
+  audio.playClick();
+  save.settings.reduceMenuMotion = !save.settings.reduceMenuMotion;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
+$('set-larger-text').onclick = () => {
+  audio.playClick();
+  save.settings.largerText = !save.settings.largerText;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
+$('set-high-contrast').onclick = () => {
+  audio.playClick();
+  save.settings.highContrast = !save.settings.highContrast;
+  persistSave(save);
+  applyAccessibilityPrefs();
+  syncSettingsUI();
+};
 
 // Pause / Victory / Game Over / Ending buttons
 const pauseGame = () => {
@@ -872,3 +905,4 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 // Initial HUD sync
 refreshHomeStats();
 applyTouchControlPref();
+applyAccessibilityPrefs();
