@@ -550,7 +550,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
   const signStep = mobile ? 58 : 48;
   for (let signX = 24, signIndex = 0; signX < maxX - 10; signX += signStep, signIndex++) {
     const sign = buildFunnyWorldSign(world.id, signMessages[signIndex % signMessages.length]);
-    sign.position.set(signX, 1.2 + (signIndex % 2) * 0.35, -10.5);
+    sign.position.set(signX, 1.2 + (signIndex % 2) * 0.35, -5.8);
     sign.rotation.y = signIndex % 2 ? -0.06 : 0.06;
     scene.add(sign);
   }
