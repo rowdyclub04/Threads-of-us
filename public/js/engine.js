@@ -420,6 +420,8 @@ export class GameEngine {
   }
 
   async loadLevel(levelId, { character, outfit, playerName, multiplayer = false, partner = null } = {}) {
+    this.mode = 'loading';
+    this.cb.onLoadingStatus?.('Building your world…');
     // A restart/level transition must not inherit held keys, buffered jumps or
     // a previous controller edge state from the level that just ended.
     this.clearInputs();
@@ -480,7 +482,8 @@ export class GameEngine {
 
     this._buildLevelGeometry();
 
-    // Load local character GLB
+    // Load local character GLB. Keep the loading screen until the real model (or its safe fallback) is ready.
+    this.cb.onLoadingStatus?.('Preparing your character…');
     this.localRig = new CharacterRig(this.myCharacter, {
       label: this.myCharacter,
       outfitId: this.myOutfit,
@@ -493,7 +496,7 @@ export class GameEngine {
     this.localRig.root.visible = true;
     this.localRig.visual.visible = true;
     this.scene.add(this.localRig.root);
-    this.localRig.load();
+    await this.localRig.load();
 
     // Remote partner rig (in multiplayer) or companion preview
     this.hasPartner = Boolean(partner);
@@ -510,6 +513,7 @@ export class GameEngine {
 
     this.audio.setWorldTheme(this.world.id);
     this.mode = 'playing';
+    this.cb.onLoadingStatus?.('Adventure ready!');
     this.cb.onHudUpdate?.(this.getHudSnapshot());
   }
 
