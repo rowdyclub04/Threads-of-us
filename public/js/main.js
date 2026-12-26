@@ -93,14 +93,22 @@ const mp = new MultiplayerClient({
     if (engine.mode === 'playing' || engine.mode === 'paused') {
       engine.setRemotePlayer(partner);
       $('hud-partner-status').textContent = partner
-        ? `💚 ${partner.name}`
+        ? (partner.downed ? `🆘 ${partner.name} is down` : `💚 ${partner.name}`)
         : 'Waiting for partner...';
+      syncCoopAssistUI();
     }
   },
   onWorldEvent(evt) {
     engine.applyWorldEvent(evt);
-    if (evt?.type === 'downed') showToast('Your partner is down! Get close and press ACTION to revive.', 4200);
+    if (evt?.type === 'downed') showToast('Your partner is down! Move close and use REVIVE.', 4200);
+    if (evt?.type === 'help' && evt.active) showToast(`🆘 ${evt.name || 'Your partner'} is asking for help!`, 4200);
+    if (evt?.type === 'revive' && evt.rescuerId === mp.getMyId()) {
+      save.coopRevives = (save.coopRevives || 0) + 1;
+      persistSave(save);
+      renderAchievements();
+    }
     if (evt?.type === 'revive') showToast('💚 Partner rescue successful!', 2600);
+    syncCoopAssistUI();
   },
   onLevelSync(data) {
     if (data?.levelId) {
@@ -110,7 +118,10 @@ const mp = new MultiplayerClient({
   onPartnerLeft(data) {
     showToast(`${data?.name || 'Your partner'} disconnected.`, 3200);
     engine.setRemotePlayer(null);
+    engine.reviveAttempt = null;
+    engine.helpRequested = false;
     $('hud-partner-status').textContent = 'Partner disconnected';
+    syncCoopAssistUI();
   },
   onDisconnect() {
     if (engine.mode === 'playing') {
@@ -172,6 +183,22 @@ const engine = new GameEngine({
 engine.applyQuality(save.settings.graphicsQuality);
 engine.setCameraShake(save.settings.cameraShake);
 
+function syncCoopAssistUI() {
+  const inCoop = mp.isInRoom() && engine.mode === 'playing' && engine.hasPartner;
+  const partner = mp.getPartner();
+  const partnerDown = Boolean(partner?.downed || engine.remoteState.downed);
+  $('btn-coop-revive').style.display = inCoop && partnerDown ? 'inline-flex' : 'none';
+  $('btn-coop-help').style.display = inCoop && !engine.downed ? 'inline-flex' : 'none';
+  $('btn-coop-help').textContent = engine.helpRequested ? 'CANCEL HELP' : '🆘 HELP';
+  const asking = inCoop && partner?.helpRequested && !partnerDown;
+  $('coop-help-notice').textContent = asking ? `🆘 ${partner.name || 'Your partner'} is asking for help!` : '';
+  $('coop-help-notice').classList.toggle('show', Boolean(asking));
+  const running = Boolean(engine.reviveAttempt);
+  $('coop-revive-progress').classList.toggle('show', running);
+  $('coop-revive-progress').classList.toggle('running', running);
+  if (!inCoop || !partnerDown) $('coop-revive-progress').classList.remove('show', 'running');
+}
+
 function updateHud(snap) {
   if (!snap || !snap.levelId) return;
   const hearts = '❤️'.repeat(Math.max(0, snap.hp)) + '🖤'.repeat(Math.max(0, snap.maxHp - snap.hp));
@@ -187,6 +214,7 @@ function updateHud(snap) {
   $('hud-pct').textContent = `${snap.progress}%`;
   if (snap.downed) $('hud-partner-status').textContent = `🆘 DOWN — ${snap.reviveSeconds}s to rescue`;
   else if (snap.teamBoost) $('hud-partner-status').textContent = '✨ TEAM BOOST ACTIVE';
+  syncCoopAssistUI();
 
   const hasKey = snap.keys > 0;
   $('hud-key-pill').style.display = hasKey ? 'inline-flex' : 'none';
@@ -844,6 +872,17 @@ const pauseGame = () => {
   }
 };
 $('btn-hud-pause').onclick = pauseGame;
+$('btn-coop-revive').onclick = () => {
+  audio.playClick();
+  if (engine.requestRevive()) showToast('💚 Stay close — helping your partner…', 3200);
+};
+$('btn-coop-help').onclick = () => {
+  audio.playClick();
+  engine.helpRequested = !engine.helpRequested;
+  engine.requestHelp(engine.helpRequested);
+  showToast(engine.helpRequested ? '🆘 Help request sent to your partner.' : 'Help request cancelled.', 2200);
+  syncCoopAssistUI();
+};
 $('btn-emote-wave').onclick = () => { audio.playClick(); engine.performEmote('wave'); showToast('👋 Hello, partner!', 1400); };
 $('btn-emote-heart').onclick = () => { audio.playClick(); engine.performEmote('heart'); showToast('💗 Sending love!', 1400); };
 $('btn-emote-cheer').onclick = () => { audio.playClick(); engine.performEmote('cheer'); showToast('🎉 Let’s go, team!', 1400); };
