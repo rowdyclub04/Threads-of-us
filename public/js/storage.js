@@ -29,7 +29,11 @@ const DEFAULT_SAVE = {
     cameraShake: true,
     reduceMenuMotion: false,
     largerText: false,
-    highContrast: false
+    highContrast: false,
+    keyboardControls: {
+      left: 'KeyA', right: 'KeyD', up: 'KeyW',
+      run: 'ShiftLeft', jump: 'Space', interact: 'KeyE', camera: 'KeyC'
+    }
   }
 };
 
