@@ -561,6 +561,21 @@ $('btn-open-chars').onclick = openCharScreen;
 $('btn-open-store').onclick = openStore;
 const btnOpenLevels = $('btn-open-levels');
 if (btnOpenLevels) btnOpenLevels.onclick = openLevelSelect;
+$('btn-open-tutorial').onclick = () => {
+  audio.playClick();
+  returnScreenFromSettings = 'home';
+  showScreen('tutorial');
+};
+$('btn-pause-tutorial').onclick = () => {
+  audio.playClick();
+  returnScreenFromSettings = 'pause';
+  showScreen('tutorial');
+};
+$('btn-close-tutorial').onclick = () => {
+  audio.playClick();
+  showScreen(returnScreenFromSettings === 'pause' && engine.mode === 'paused' ? 'pause' : 'home');
+};
+
 $('btn-open-achievements').onclick = () => {
   audio.playClick();
   renderAchievements();
