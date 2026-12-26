@@ -853,7 +853,7 @@ export class GameEngine {
     }
     // Optional zipline shortcut: tensioned steel cable, timber anchor frames and a visible pulley grip.
     const zx = lvl.spawn.x + Math.min(12, Math.max(7, (lvl.goal.x - lvl.spawn.x) * 0.28));
-    const ze = Math.min(lvl.goal.x - 5, zx + 8.5);
+    const ze = Math.min(lvl.goal.x - 4.5, zx + 11);
     if (ze > zx + 4) {
       const startY = lvl.spawn.y + 5.25;
       const endY = startY - 0.72;
