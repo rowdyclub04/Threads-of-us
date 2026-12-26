@@ -903,7 +903,7 @@ window.addEventListener('keydown', e => {
       ? ['ArrowLeft', 'ArrowRight', 'ArrowUp'].map(code => [code, 'built-in arrow movement']).find(([code]) => code === e.code)
       : Object.entries(save.settings.keyboardControls).find(([name, code]) => name !== action && code === e.code);
     if (conflict) {
-      showToast('That key is already assigned to ' + KEYBIND_LABELS[conflict[0]] + '. Choose another key.');
+      showToast(arrowAlias ? 'Arrow keys are reserved for movement. Choose another key.' : 'That key is already assigned to ' + KEYBIND_LABELS[conflict[0]] + '. Choose another key.');
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
