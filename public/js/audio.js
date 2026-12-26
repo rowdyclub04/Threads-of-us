@@ -29,6 +29,7 @@ export class AudioSystem {
     };
     this.currentWorld = 0; // 0 = menu
     this.musicTimer = null;
+    this.musicAudio = null;
     this.stepIndex = 0;
     this.ambienceNodes = [];
     this.noiseBuffer = null;
@@ -37,6 +38,9 @@ export class AudioSystem {
 
   applySettings(settings) {
     this.settings = { ...this.settings, ...settings };
+    if (this.musicAudio) {
+      this.musicAudio.volume = this.settings.muted ? 0 : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume));
+    }
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const master = this.settings.muted ? 0 : this.settings.masterVolume;
@@ -92,7 +96,7 @@ export class AudioSystem {
   }
 
   ensureMusicStarted() {
-    if (!this.ctx || this.ctx.state !== 'running' || this.musicTimer !== null) return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
     this.currentWorld = this.currentWorld || 1;
     this.stepIndex = 0;
     this.startAmbience(this.currentWorld);
@@ -172,106 +176,26 @@ export class AudioSystem {
     this.ambienceNodes.push(src, filter, gain);
   }
 
-  startMusicLoop(worldId) {
-    if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
+  startMusicLoop(_worldId) {
+    // One continuous licensed festival EDM soundtrack across all five worlds.
+    // The existing Web Audio sound-effects and ambience buses remain separate.
+    if (!this.musicAudio) {
+      this.musicAudio = new Audio('/moodmode-in-the-festival-music-217982.mp3');
+      this.musicAudio.loop = true;
+      this.musicAudio.preload = 'auto';
+      this.musicAudio.setAttribute('playsinline', '');
     }
-    if (!this.ctx || this.ctx.state !== 'running') return;
-
-    // Original upbeat co-op party soundtrack: punchy four-on-the-floor drums,
-    // bouncy bass, bright synth chords and a playful hook. No sampled songs.
-    const scale = WORLD_SCALES[worldId] || WORLD_SCALES[1];
-    const bpm = worldId === 3 ? 124 : worldId === 5 ? 132 : 128;
-    const beatMs = 60000 / bpm;
-    const melody = [0, 2, 4, 2, 5, 4, 2, 6, 4, 2, 5, 7, 6, 5, 2, 4];
-    const chords = worldId === 2 || worldId === 5
-      ? [[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 1]]
-      : [[0, 2, 4], [4, 6, 1], [5, 7, 2], [3, 5, 0]];
-
-    const voice = (frequency, type, peak, duration, when, destination = this.musicGain) => {
-      const osc = this.ctx.createOscillator();
-      const env = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(frequency, when);
-      env.gain.setValueAtTime(0.0001, when);
-      env.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), when + 0.012);
-      env.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-      osc.connect(env);
-      env.connect(destination);
-      osc.start(when);
-      osc.stop(when + duration + 0.025);
-    };
-
-    const kick = (when) => {
-      const osc = this.ctx.createOscillator();
-      const env = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(145, when);
-      osc.frequency.exponentialRampToValueAtTime(48, when + 0.14);
-      env.gain.setValueAtTime(0.0001, when);
-      env.gain.linearRampToValueAtTime(0.42, when + 0.006);
-      env.gain.exponentialRampToValueAtTime(0.0001, when + 0.19);
-      osc.connect(env);
-      env.connect(this.musicGain);
-      osc.start(when);
-      osc.stop(when + 0.21);
-    };
-
-    const noiseHit = (when, duration, volume, highpass) => {
-      if (!this.noiseBuffer) return;
-      const src = this.ctx.createBufferSource();
-      const filter = this.ctx.createBiquadFilter();
-      const env = this.ctx.createGain();
-      src.buffer = this.noiseBuffer;
-      filter.type = 'highpass';
-      filter.frequency.value = highpass;
-      env.gain.setValueAtTime(volume, when);
-      env.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-      src.connect(filter);
-      filter.connect(env);
-      env.connect(this.musicGain);
-      src.start(when, Math.random() * 1.5, duration);
-    };
-
-    this.musicTimer = setInterval(() => {
-      if (!this.ctx || this.settings.muted || this.ctx.state !== 'running') return;
-      const now = this.ctx.currentTime;
-      const step = this.stepIndex++;
-      const beat = step % 4;
-
-      // Club-style pulse and backbeat, kept light enough for gameplay.
-      kick(now);
-      if (beat === 1 || beat === 3) noiseHit(now, 0.16, 0.12, 1400);
-      noiseHit(now + 0.23, 0.045, 0.035, 6500); // offbeat hi-hat
-      noiseHit(now, 0.035, 0.022, 7000);
-
-      // Bright, playful synth hook with a little octave sparkle.
-      const note = scale[melody[step % melody.length] % scale.length] * 2;
-      voice(note, 'sawtooth', 0.045, 0.19, now + 0.015);
-      if (beat === 0 || beat === 2) {
-        voice(note * 2, 'triangle', 0.025, 0.12, now + 0.045);
-      }
-
-      // Bouncy bass on every beat; chord stabs refresh every bar.
-      const chord = chords[Math.floor(step / 4) % chords.length];
-      const bassNote = scale[chord[0] % scale.length] * 0.5;
-      voice(bassNote, 'triangle', beat === 0 ? 0.19 : 0.13, 0.28, now);
-      if (beat === 0) {
-        chord.forEach((degree, i) => {
-          const hz = scale[degree % scale.length] * (i === 0 ? 1 : 2);
-          voice(hz, 'sawtooth', 0.026, 0.34, now + 0.025);
+    this.musicAudio.volume = this.settings.muted
+      ? 0
+      : Math.max(0, Math.min(1, this.settings.masterVolume * this.settings.musicVolume));
+    if (this.musicAudio.paused) {
+      const playback = this.musicAudio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch(() => {
+          // Browsers may defer playback until the next user interaction.
         });
       }
-
-      // A syncopated little fill every other bar makes the loop feel less robotic.
-      if (step % 8 === 6) {
-        voice(scale[melody[(step + 3) % melody.length] % scale.length] * 2.5,
-          'triangle', 0.035, 0.13, now + beatMs / 1000 * 0.48);
-      }
-      if (step % 16 === 12 && worldId === 1) this._birdChirp();
-      if (step % 16 === 12 && worldId === 3) this._bubble();
-    }, beatMs);
+    }
   }
 
   _tone(freq, endFreq, duration, type = 'sine', volume = 0.2, delay = 0) {
