@@ -81,8 +81,10 @@ export class GameEngine {
       x: 0, y: 1, z: 0,
       facing: 1,
       action: 'idle',
-      vy: 0
+      vy: 0,
+      helpRequested: false
     };
+    this.reviveAttempt = null;
 
     this.localRig = null;
     this.remoteRig = null;
@@ -935,6 +937,9 @@ export class GameEngine {
     if (!data) {
       this.hasPartner = false;
       this.remoteState.active = false;
+      this.remoteState.downed = false;
+      this.remoteState.helpRequested = false;
+      this.reviveAttempt = null;
       if (this.remoteRig) {
         this.scene.remove(this.remoteRig.root);
         this.remoteRig.dispose();
@@ -949,6 +954,7 @@ export class GameEngine {
     this.remoteState.facing = data.facing ?? 1;
     this.remoteState.action = data.action || 'idle';
     this.remoteState.downed = Boolean(data.downed);
+    this.remoteState.helpRequested = Boolean(data.helpRequested);
     this.remoteState.name = data.name || 'Partner';
 
     const desiredChar = ['Nobita','Shizuka','Punith','Gnan','Reyanshi','Thanshi'].includes(data.character) ? data.character : 'Nobita';
@@ -1015,8 +1021,16 @@ export class GameEngine {
       else this.activatedSwitches.delete(evt.id);
     } else if (evt.type === 'downed') {
       this.remoteState.downed = true;
+    } else if (evt.type === 'help') {
+      this.remoteState.helpRequested = Boolean(evt.active);
+    } else if (evt.type === 'reviveStarted') {
+      this.reviveAttempt = { rescuerId: evt.rescuerId, startedAt: Date.now() };
+    } else if (evt.type === 'reviveCancelled') {
+      this.reviveAttempt = null;
     } else if (evt.type === 'revive') {
       this.remoteState.downed = false;
+      this.remoteState.helpRequested = false;
+      this.reviveAttempt = null;
       if (this.downed) { this.downed = false; this.downedTimer = 0; this.local.hp = Math.max(2, Math.ceil(this.local.maxHp * 0.6)); this.local.hurtTimer = 2.2; this.local.vx = 0; this.local.vy = 7; this._spawnBurst(new THREE.Vector3(this.local.x, this.local.y + 1, 0), 0x72ffd0, 24); this.cb.onNotice?.('Your partner brought you back!'); }
     } else if (evt.type === 'emote') {
       this.remoteRig?.setAction(evt.emote === 'cheer' ? 'celebrate' : 'wave', true);
@@ -1029,6 +1043,23 @@ export class GameEngine {
     } else if (evt.type === 'levelComplete') {
       if (this.mode === 'playing') this._triggerVictory();
     }
+  }
+
+  requestHelp(active = true) {
+    if (!this.isMultiplayer || !this.hasPartner) return false;
+    this.cb.onWorldEvent?.({ type: 'help', active: Boolean(active) });
+    return true;
+  }
+
+  requestRevive() {
+    if (this.mode !== 'playing' || !this.isMultiplayer || !this.hasPartner || !this.remoteState.downed) return false;
+    if (Math.hypot(this.local.x - this.remoteState.x, this.local.y - this.remoteState.y) > 3.1) {
+      this.cb.onNotice?.('Move closer to your downed partner to revive them.');
+      return false;
+    }
+    if (this.reviveAttempt) return false;
+    this.cb.onWorldEvent?.({ type: 'reviveStart' });
+    return true;
   }
 
   performEmote(emote = 'wave') {
@@ -1486,8 +1517,13 @@ export class GameEngine {
     this.activePrompt = '';
     if(this.bossObj&&!this.bossObj.defeated&&Math.hypot(p.x-this.bossObj.x,p.y-this.bossObj.y)<3.2){this.activePrompt=`WORLD GUARDIAN ${this.bossObj.hp}/${this.bossObj.maxHp} — ACTION to strike`;if(this.input.interactPressed&&this.bossObj.hitCooldown<=0){this.bossObj.hp=Math.max(0,this.bossObj.hp-1);this.bossObj.hitCooldown=0.7;this._spawnBurst(new THREE.Vector3(this.bossObj.x,this.bossObj.y,0),0xffd34f,16);this.cb.onWorldEvent?.({type:'bossHit'});if(this.bossObj.hp===0){this.bossObj.defeated=true;this.bossObj.group.visible=false;this.cb.onNotice?.('World Guardian defeated!');}}}
     if(this.ziplineObj&&!this.ziplineObj.active&&Math.abs(p.x-this.ziplineObj.start)<2)this.activePrompt='Press ACTION to ride the zipline';
-    if (this.hasPartner && this.remoteState.downed && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 2.35) {
-      this.cb.onWorldEvent?.({ type: 'revive' }); this.cb.onRescue?.(); this.remoteState.downed = false; p.interactTimer = 0.7; this.activePrompt = 'Partner rescued!';
+    if (this.hasPartner && this.remoteState.downed) {
+      const d = Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y);
+      if (d <= 3.1) this.activePrompt = 'Partner down — use REVIVE to help.';
+      if (this.reviveAttempt && d > 3.1) {
+        this.cb.onWorldEvent?.({ type: 'reviveCancel' });
+        this.reviveAttempt = null;
+      }
     } else if (this.hasPartner && this.input.interactPressed && Math.hypot(p.x - this.remoteState.x, p.y - this.remoteState.y) < 3.4) {
       this.activateTeamPower();
     }
