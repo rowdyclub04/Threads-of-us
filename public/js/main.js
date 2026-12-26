@@ -142,6 +142,10 @@ const engine = new GameEngine({
     onHudUpdate(snap) {
       updateHud(snap);
     },
+    onLoadingStatus(message) {
+      const status = $('loading-status');
+      if (status) status.textContent = message;
+    },
     onNotice(message) { showToast(message, 3000); },
     onMoveBroadcast(payload) {
       if (mp.isInRoom()) mp.sendMove(payload);
@@ -267,7 +271,8 @@ function startGame(levelId, isCoop = false) {
     ? (partner ? `💚 ${partner.name}` : 'Waiting for partner...')
     : 'Solo Mode';
 
-  showScreen('playing');
+  showScreen('loading');
+  $('loading-status').textContent = 'Building your world…';
   if (window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches) {
     try { history.pushState({ threadsOfUsGame: true }, '', location.href); mobileGameHistoryEntry = true; } catch (_) {}
   }
@@ -285,6 +290,15 @@ function startGame(levelId, isCoop = false) {
     playerName: save.playerName || save.selectedCharacter,
     multiplayer: isCoop,
     partner
+  }).then(() => {
+    if (engine.mode === 'playing') showScreen('playing');
+  }).catch(error => {
+    console.error('Unable to start adventure:', error);
+    showToast('The level could not be loaded. Please try again.', 3600);
+    showScreen('home');
+    mobileGameHistoryEntry = false;
+    exitMobileImmersiveMode();
+    engine.enterShowcase();
   });
 }
 
