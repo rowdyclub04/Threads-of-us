@@ -230,8 +230,15 @@ io.on('connection', socket => {
   socket.on('worldEvent', evt => {
     const roomId = socket.data.room;
     if (!roomId || !rooms.has(roomId) || !evt || typeof evt !== 'object') return;
-    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'help', 'reviveStart', 'reviveCancel', 'emote', 'teamPower', 'bossHit', 'zipline']);
+    const allowedTypes = new Set(['collectCoin', 'collectStar', 'collectKey', 'openChest', 'switch', 'levelComplete', 'downed', 'downedExpired', 'help', 'reviveStart', 'reviveCancel', 'emote', 'teamPower', 'bossHit', 'zipline']);
     if (!allowedTypes.has(evt.type)) return;
+
+    if (evt.type === 'downedExpired') {
+      const player = room.players[socket.id];
+      if (player) player.downed = false;
+      if (room.reviveAttempt?.targetId === socket.id) cancelReviveAttempt(room, roomId, 'downed-time-expired');
+      return;
+    }
 
     if (evt.type === 'help') {
       const player = room.players[socket.id];
