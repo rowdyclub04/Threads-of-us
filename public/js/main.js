@@ -10,6 +10,16 @@ import { loadSave, persistSave, recordLevelComplete, unlockOutfit, OUTFITS } fro
 const $ = id => document.getElementById(id);
 
 const save = loadSave();
+const DEFAULT_KEYBINDS = {
+  left: 'KeyA', right: 'KeyD', up: 'KeyW',
+  run: 'ShiftLeft', jump: 'Space', interact: 'KeyE', camera: 'KeyC'
+};
+save.settings.keyboardControls = { ...DEFAULT_KEYBINDS, ...(save.settings.keyboardControls || {}) };
+const KEYBIND_LABELS = {
+  left: 'Move Left', right: 'Move Right', up: 'Move Up',
+  run: 'Run', jump: 'Jump', interact: 'Interact', camera: 'Camera'
+};
+let listeningForKey = null;
 const audio = new AudioSystem();
 audio.applySettings(save.settings);
 
@@ -530,6 +540,7 @@ function syncSettingsUI() {
   $('set-master').value = save.settings.masterVolume;
   $('set-music').value = save.settings.musicVolume;
   $('set-sfx').value = save.settings.sfxVolume;
+  renderKeybindUI();
   $('set-shake').textContent = save.settings.cameraShake ? 'On' : 'Off';
   $('set-touch').textContent = save.settings.showControlsOnDesktop ? 'Always On' : 'Auto';
   $('set-reduced-motion').textContent = save.settings.reduceMenuMotion ? 'On' : 'Off';
@@ -632,12 +643,7 @@ function cycleCameraMode() {
   showToast('Camera: ' + (cameraModeNames[mode] || 'SIDE'), 1500);
 }
 $('btn-camera-mode').onclick = cycleCameraMode;
-window.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'c' && !e.repeat && engine.mode === 'playing') {
-    e.preventDefault();
-    cycleCameraMode();
-  }
-});
+// Camera key is handled by the configurable keyboard controls below.
 
 // Character Selection — all six intended heroes share one safe selection path.
 function chooseCharacter(name) {
@@ -779,6 +785,40 @@ $('set-high-contrast').onclick = () => {
   syncSettingsUI();
 };
 
+// Keyboard remapping uses physical key codes so it works consistently across layouts.
+function keyCodeLabel(code) {
+  if (code === 'Space') return 'Space';
+  if (code === 'ShiftLeft') return 'Left Shift';
+  if (code === 'ShiftRight') return 'Right Shift';
+  if (code.startsWith('Arrow')) return code.replace('Arrow', 'Arrow ');
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  return code;
+}
+function renderKeybindUI() {
+  document.querySelectorAll('[data-keybind]').forEach(btn => {
+    const action = btn.dataset.keybind;
+    const code = save.settings.keyboardControls[action] || DEFAULT_KEYBINDS[action];
+    btn.textContent = listeningForKey === action ? 'Press a key…' : keyCodeLabel(code);
+    btn.classList.toggle('selected', listeningForKey === action);
+    btn.setAttribute('aria-label', KEYBIND_LABELS[action] + ': ' + btn.textContent);
+  });
+}
+document.querySelectorAll('[data-keybind]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    listeningForKey = btn.dataset.keybind;
+    showToast('Press the new key for ' + KEYBIND_LABELS[listeningForKey] + '. Esc cancels.', 3500);
+    renderKeybindUI();
+  });
+});
+$('btn-reset-keybinds').onclick = () => {
+  listeningForKey = null;
+  save.settings.keyboardControls = { ...DEFAULT_KEYBINDS };
+  persistSave(save);
+  renderKeybindUI();
+  showToast('Keyboard controls restored to defaults.');
+};
+
 // Pause / Victory / Game Over / Ending buttons
 const pauseGame = () => {
   if (engine.mode === 'playing') {
@@ -819,10 +859,44 @@ $('btn-end-home').onclick = returnHome;
 $('btn-end-levels').onclick = openLevelSelect;
 
 // ---------- KEYBOARD & MOBILE TOUCH CONTROLS ----------
+const KEY_ACTIONS = ['left', 'right', 'up', 'run', 'jump', 'interact'];
+function keyMatchesAction(code, action) {
+  if (code === save.settings.keyboardControls[action]) return true;
+  // Keep familiar arrow-key movement as an always-available alternative.
+  return (action === 'left' && code === 'ArrowLeft') ||
+    (action === 'right' && code === 'ArrowRight') ||
+    (action === 'up' && code === 'ArrowUp');
+}
 window.addEventListener('keydown', e => {
+  if (listeningForKey) {
+    if (e.code === 'Escape') {
+      listeningForKey = null;
+      renderKeybindUI();
+      showToast('Key change cancelled.');
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!e.code || e.code === 'Tab' || e.code === 'Enter') return;
+    const action = listeningForKey;
+    const conflict = Object.entries(save.settings.keyboardControls).find(([name, code]) => name !== action && code === e.code);
+    if (conflict) {
+      showToast('That key is already assigned to ' + KEYBIND_LABELS[conflict[0]] + '. Choose another key.');
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    save.settings.keyboardControls[action] = e.code;
+    listeningForKey = null;
+    persistSave(save);
+    renderKeybindUI();
+    showToast(KEYBIND_LABELS[action] + ' set to ' + keyCodeLabel(e.code) + '.');
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-  const k = e.key.toLowerCase();
-  if (k === 'escape') {
+  if (e.code === 'Escape') {
     if (engine.mode === 'playing' || engine.mode === 'paused') {
       e.preventDefault();
       pauseGame();
@@ -830,24 +904,21 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (engine.mode !== 'playing') return;
-
-  if (k === 'arrowleft' || k === 'a') engine.setInput('left', true);
-  if (k === 'arrowright' || k === 'd') engine.setInput('right', true);
-  if (k === 'arrowup' || k === 'w') engine.setInput('up', true);
-  if (k === 'shift') engine.setInput('run', true);
-  if (e.code === 'Space') {
-    e.preventDefault();
-    engine.setInput('jump', true);
+  for (const action of KEY_ACTIONS) {
+    if (keyMatchesAction(e.code, action)) {
+      if (action === 'jump') e.preventDefault();
+      engine.setInput(action, true);
+    }
   }
-  if (k === 'e') engine.setInput('interact', true);
+  if (e.code === save.settings.keyboardControls.camera && !e.repeat) {
+    e.preventDefault();
+    cycleCameraMode();
+  }
 });
-
 window.addEventListener('keyup', e => {
-  const k = e.key.toLowerCase();
-  if (k === 'arrowleft' || k === 'a') engine.setInput('left', false);
-  if (k === 'arrowright' || k === 'd') engine.setInput('right', false);
-  if (k === 'arrowup' || k === 'w') engine.setInput('up', false);
-  if (k === 'shift') engine.setInput('run', false);
+  for (const action of KEY_ACTIONS) {
+    if (keyMatchesAction(e.code, action)) engine.setInput(action, false);
+  }
 });
 
 window.addEventListener('blur', () => {
