@@ -188,9 +188,9 @@ function syncCoopAssistUI() {
   const partner = mp.getPartner();
   const partnerDown = Boolean(partner?.downed || engine.remoteState.downed);
   $('btn-coop-revive').style.display = inCoop && partnerDown ? 'inline-flex' : 'none';
-  $('btn-coop-help').style.display = inCoop && !engine.downed ? 'inline-flex' : 'none';
+  $('btn-coop-help').style.display = inCoop ? 'inline-flex' : 'none';
   $('btn-coop-help').textContent = engine.helpRequested ? 'CANCEL HELP' : '🆘 HELP';
-  const asking = inCoop && partner?.helpRequested && !partnerDown;
+  const asking = inCoop && engine.remoteState.helpRequested && !partnerDown;
   $('coop-help-notice').textContent = asking ? `🆘 ${partner.name || 'Your partner'} is asking for help!` : '';
   $('coop-help-notice').classList.toggle('show', Boolean(asking));
   const running = Boolean(engine.reviveAttempt);
