@@ -35,7 +35,18 @@ export const OUTFITS = [
   { id: 'golden', name: 'Golden Thread Set', cost: 40, color: '#ffd34f', accent: '#fff4c2', desc: 'Golden explorer clothes + floating halo accessory.' },
   { id: 'emerald', name: 'Forest Spirit Set', cost: 80, color: '#45d490', accent: '#b7ffe0', desc: 'Forest-green adventurer clothes + enchanted scarf.' },
   { id: 'crystal', name: 'Frost Crystal Set', cost: 130, color: '#7be8ff', accent: '#e0faff', desc: 'Ice-blue crystal clothes + orbiting frost ring.' },
-  { id: 'royal', name: 'Royal Champion Set', cost: 200, color: '#c48bff', accent: '#ffd34f', desc: 'Royal purple-and-gold clothes + a wearable crown.' }
+  { id: 'royal', name: 'Royal Champion Set', cost: 200, color: '#c48bff', accent: '#ffd34f', desc: 'Royal purple-and-gold clothes, matching shoes and a crown.', icon: '👑' },
+  { id: 'sunset', name: 'Sunset Festival Look', cost: 65, color: '#ff875e', accent: '#ffd16d', desc: 'Warm sunset jacket, bright trainers and a glowing festival wristband.', icon: '🌅' },
+  { id: 'ocean', name: 'Ocean Explorer Look', cost: 75, color: '#27b8d4', accent: '#a4f4ff', desc: 'Deep-sea blue outfit, aqua shoes and a floating pearl accessory.', icon: '🐚' },
+  { id: 'berry', name: 'Berry Pop Look', cost: 85, color: '#e75b9b', accent: '#ffc4e2', desc: 'Berry-pink clothes, candy sneakers and a cute heart accessory.', icon: '💗' },
+  { id: 'lava', name: 'Dragon Flame Look', cost: 110, color: '#f05b37', accent: '#ffca62', desc: 'Flame-red adventurer gear, ember boots and fiery shoulder sparks.', icon: '🔥' },
+  { id: 'midnight', name: 'Midnight Runner Look', cost: 125, color: '#5964b8', accent: '#b6c7ff', desc: 'Midnight streetwear, sleek dark trainers and a moon halo.', icon: '🌙' },
+  { id: 'aurora', name: 'Aurora Dream Look', cost: 145, color: '#55c9a8', accent: '#c8fff0', desc: 'Aurora-gradient clothes, mint shoes and a shimmering orbit ring.', icon: '🌌' },
+  { id: 'royalblue', name: 'Sapphire Royal Look', cost: 165, color: '#397ee8', accent: '#d5e7ff', desc: 'Sapphire coat, polished blue boots and a crystal crown.', icon: '💎' },
+  { id: 'starlight', name: 'Starlight Party Look', cost: 185, color: '#9b72e8', accent: '#ffe0a8', desc: 'Violet party clothes, starry sneakers and a sparkling star halo.', icon: '⭐' },
+  { id: 'mint', name: 'Mint Streetwear Look', cost: 95, color: '#65c99b', accent: '#e0ffe9', desc: 'Fresh mint hoodie, white trainers and a sporty neck scarf.', icon: '🍃' },
+  { id: 'rosegold', name: 'Rose Gold Look', cost: 220, color: '#d88a9e', accent: '#ffe0c9', desc: 'Rose-gold outfit, metallic shoes and a delicate golden halo.', icon: '🌸' },
+  { id: 'cosmic', name: 'Cosmic Champion Look', cost: 260, color: '#5740a8', accent: '#8beeff', desc: 'Galaxy-inspired clothes, cosmic boots and a glowing orbit ring.', icon: '🪐' }
 ];
 
 function cloneDefault() {
