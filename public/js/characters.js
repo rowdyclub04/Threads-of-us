@@ -555,7 +555,7 @@ export class CharacterRig {
           this.actions.jump = act;
         }
       }
-      if (!this.actions.idle && gltf.animations.length) {
+      if (!this.actions.idle && gltf.animations.length && this.characterName !== 'Krish') {
         this.actions.idle = this.mixer.clipAction(gltf.animations[0]);
       }
 
