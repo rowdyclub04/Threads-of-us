@@ -450,18 +450,21 @@ export class CharacterRig {
     this.visual = new THREE.Group();
     this.root.add(this.visual);
 
-    // Subtle ground glow ring so players always read cleanly against terrain
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: this.info.primaryColor,
-      transparent: true,
-      opacity: isLocal ? 0.5 : 0.32,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    this.glowRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.72, 28), ringMat);
-    this.glowRing.rotation.x = -Math.PI / 2;
-    this.glowRing.position.y = 0.04;
-    this.root.add(this.glowRing);
+    // Keep the ground clean beneath Krish; other characters retain their subtle marker.
+    this.glowRing = null;
+    if (this.characterName !== 'Krish') {
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: this.info.primaryColor,
+        transparent: true,
+        opacity: isLocal ? 0.5 : 0.32,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      this.glowRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.72, 28), ringMat);
+      this.glowRing.rotation.x = -Math.PI / 2;
+      this.glowRing.position.y = 0.04;
+      this.root.add(this.glowRing);
+    }
 
     this.accessory = buildAccessory(this.outfitId);
     this.root.add(this.accessory);
@@ -566,6 +569,25 @@ export class CharacterRig {
       this.modelIsGltf = true;
       this.visual.add(model);
 
+      // Krish's supplied FBX has walk/run only. Cache the humanoid rest pose
+      // so we can add a controlled airborne pose without playing the walk cycle.
+      this.krishJumpBones = [];
+      if (this.characterName === 'Krish') {
+        model.traverse(object => {
+          if (!object.isBone) return;
+          const name = object.name.toLowerCase().replace(/[^a-z]/g, '');
+          let pose = null;
+          if (name.includes('left') && (name.includes('upperarm') || name.endsWith('leftarm'))) pose = 'leftArm';
+          else if (name.includes('right') && (name.includes('upperarm') || name.endsWith('rightarm'))) pose = 'rightArm';
+          else if (name.includes('left') && (name.includes('upleg') || name.includes('thigh'))) pose = 'leftLeg';
+          else if (name.includes('right') && (name.includes('upleg') || name.includes('thigh'))) pose = 'rightLeg';
+          else if (name.includes('spine')) pose = 'spine';
+          if (pose && !this.krishJumpBones.some(item => item.pose === pose)) {
+            this.krishJumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
+          }
+        });
+      }
+
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
       for (const clip of gltf.animations) {
@@ -638,6 +660,12 @@ export class CharacterRig {
       this.currentAction = '';
       return;
     }
+    if (this.characterName === 'Krish' && (name === 'jump' || name === 'fall') && !this.actions.jump) {
+      // Do not let the walk clip keep running in mid-air; the pose is handled below.
+      if (this.currentAction && this.actions[this.currentAction]) this.actions[this.currentAction].fadeOut(0.08);
+      this.currentAction = '';
+      return;
+    }
     if (!this.actions[target]) {
       target = name === 'run' && this.actions.walk ? 'walk' : (this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
     }
@@ -660,6 +688,28 @@ export class CharacterRig {
 
   update(dt, { action = 'idle', facing = 1, vy = 0, hurtTimer = 0 } = {}) {
     if (this.mixer) this.mixer.update(dt);
+
+    // A natural airborne silhouette for Krish: arms balance, knees tuck slightly,
+    // and the spine leans subtly. Restore exact authored pose on landing.
+    if (this.characterName === 'Krish' && this.krishJumpBones?.length) {
+      const airborne = action === 'jump' || action === 'fall';
+      const jumpBlend = airborne ? (action === 'jump' ? 1 : 0.72) : 0;
+      for (const item of this.krishJumpBones) {
+        item.bone.rotation.copy(item.rest);
+        if (!jumpBlend) continue;
+        if (item.pose === 'leftArm') {
+          item.bone.rotation.x += -0.48 * jumpBlend;
+          item.bone.rotation.z += 0.12 * jumpBlend;
+        } else if (item.pose === 'rightArm') {
+          item.bone.rotation.x += -0.48 * jumpBlend;
+          item.bone.rotation.z -= 0.12 * jumpBlend;
+        } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
+          item.bone.rotation.x += 0.30 * jumpBlend;
+        } else if (item.pose === 'spine') {
+          item.bone.rotation.x += -0.08 * jumpBlend;
+        }
+      }
+    }
 
     // Smooth facing rotation (GLB faces +Z forward; turn toward +X or -X)
     const targetRotY = facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
