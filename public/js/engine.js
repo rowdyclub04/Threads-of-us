@@ -1338,7 +1338,8 @@ export class GameEngine {
     const staminaRegen = this.heroPerk === 'stamina' ? 30 : 22;
     p.stamina = Math.max(0, Math.min(100, p.stamina + (sprinting ? -staminaDrain : staminaRegen) * dt));
     const heroSpeed = (this.heroPerk === 'speed' ? 1.1 : 1) * (this.teamBoostTimer > 0 ? 1.32 : 1);
-    const speed = w.moveSpeed * heroSpeed * (sprinting ? 1.48 : 1.0);
+    const characterPace = this.localRig?.characterName === 'Krish' ? 1.16 : 1;
+    const speed = w.moveSpeed * heroSpeed * characterPace * (sprinting ? 1.48 : 1.0);
     p.vx = moveDir * speed;
     if (moveDir !== 0) p.facing = moveDir;
 
