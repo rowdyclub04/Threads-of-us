@@ -5,8 +5,12 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 const loader = new GLTFLoader();
+const fbxLoader = new FBXLoader();
+// FBXLoader resolves external FBX texture filenames relative to this folder.
+fbxLoader.setResourcePath('/models/krish.fbm/');
 let maxNameTagTextureSize = 6144;
 
 // Set from the active renderer so labels never exceed the phone GPU's texture limit.
@@ -50,6 +54,7 @@ export const CHARACTER_INFO = {
   Punith:{name:'Punith',role:'New Hero',title:'Brave Companion',file:'/models/grab3d-cozy-character (5).glb',primaryColor:'#e85b4b',secondaryColor:'#ffe1a8',accentColor:'#ff9a70',hairColor:'#39251f',desc:'A brave new companion.'},
   Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
   Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
+  Krish:{name:'Krish',role:'New Hero',title:'Brave New Companion',file:'/models/krish.fbx',primaryColor:'#54b8ff',secondaryColor:'#e4f5ff',accentColor:'#8be0ff',hairColor:'#25202a',desc:'A new hero joining the Threads of Us adventure.'},
 };
 
 const OUTFIT_PALETTES = {
@@ -421,10 +426,14 @@ async function loadRawTemplate(characterName) {
   if (!info.file) throw new Error('Procedural character model');
   if (templateCache.has(info.file)) return templateCache.get(info.file);
 
-  // Use the same GLTFLoader URL-loading path as the original working hero models.
-  // This avoids fetch/parse path differences and preserves the original Nobita/Shizuka assets.
+  // Keep the existing GLB loading path unchanged; Krish is loaded independently
+  // through Three.js FBXLoader because the supplied source asset is FBX.
   const promise = new Promise((resolve, reject) => {
-    loader.load(info.file, resolve, undefined, reject);
+    if (info.file.toLowerCase().endsWith('.fbx')) {
+      fbxLoader.load(info.file, scene => resolve({ scene, animations: scene.animations || [] }), undefined, reject);
+    } else {
+      loader.load(info.file, resolve, undefined, reject);
+    }
   });
   templateCache.set(info.file, promise);
   return promise;
@@ -548,7 +557,7 @@ export class CharacterRig {
           this.actions.jump = act;
         }
       }
-      if (!this.actions.idle && gltf.animations.length) {
+      if (!this.actions.idle && gltf.animations.length && this.characterName !== 'Krish') {
         this.actions.idle = this.mixer.clipAction(gltf.animations[0]);
       }
 
@@ -598,6 +607,13 @@ export class CharacterRig {
     let target = name;
     if (name === 'interact' || name === 'victory') target = 'wave';
     if (name === 'fall' || name === 'land') target = 'jump';
+    // Krish's supplied FBX contains walk and run clips but no idle clip.
+    // Leave the model still while idle instead of accidentally playing its walk cycle.
+    if (this.characterName === 'Krish' && name === 'idle' && !this.actions.idle) {
+      if (this.currentAction && this.actions[this.currentAction]) this.actions[this.currentAction].fadeOut(0.14);
+      this.currentAction = '';
+      return;
+    }
     if (!this.actions[target]) {
       target = name === 'run' && this.actions.walk ? 'walk' : (this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
     }
