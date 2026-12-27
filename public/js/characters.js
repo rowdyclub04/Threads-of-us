@@ -9,6 +9,8 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 const loader = new GLTFLoader();
 const fbxLoader = new FBXLoader();
+// FBXLoader resolves external FBX texture filenames relative to this folder.
+fbxLoader.setResourcePath('/models/krish.fbm/');
 let maxNameTagTextureSize = 6144;
 
 // Set from the active renderer so labels never exceed the phone GPU's texture limit.
