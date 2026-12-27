@@ -573,8 +573,10 @@ export class CharacterRig {
           else if (name.includes('right') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'rightForearm';
           else if (name.includes('left') && (name.includes('upleg') || name.includes('thigh'))) pose = 'leftLeg';
           else if (name.includes('right') && (name.includes('upleg') || name.includes('thigh'))) pose = 'rightLeg';
-          else if (name.includes('left') && (name.endsWith('leftleg') || name.includes('calf'))) pose = 'leftKnee';
-          else if (name.includes('right') && (name.endsWith('rightleg') || name.includes('calf'))) pose = 'rightKnee';
+          // FBX bone names are prefixed (for example mixamorig:LeftLeg),
+          // so endsWith('leftleg') never matched the actual knee/lower-leg bones.
+          else if (name.includes('left') && (name.includes('leftleg') || name.includes('calf'))) pose = 'leftKnee';
+          else if (name.includes('right') && (name.includes('rightleg') || name.includes('calf'))) pose = 'rightKnee';
           else if (name.includes('spine')) pose = 'spine';
           if (pose && !this.krishJumpBones.some(item => item.pose === pose)) {
             this.krishJumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
