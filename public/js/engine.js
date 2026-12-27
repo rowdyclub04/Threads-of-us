@@ -221,14 +221,13 @@ export class GameEngine {
 
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
     const cssWidth = this.container.clientWidth || window.innerWidth;
-    const sixKWidthLimit = 6144;
-    // Respect the selected quality on phones while keeping a hard GPU-memory cap.
+    // Keep render buffers bounded: very high-DPI displays were creating
+    // unnecessarily large framebuffers and causing stutter on ordinary devices.
     const mobileDprCap = this.requestedQuality === 'low' ? 1 :
-      this.requestedQuality === 'medium' ? 1.25 : 1.5;
-    // Desktop remains adaptive up to the 6K output-width target.
-    const effectiveDpr = this.isMobileDevice
-      ? Math.min(nativeDpr, mobileDprCap)
-      : Math.min(nativeDpr, sixKWidthLimit / Math.max(1, cssWidth));
+      this.requestedQuality === 'medium' ? 1.1 : 1.25;
+    const desktopDprCap = this.requestedQuality === 'low' ? 1 :
+      this.requestedQuality === 'medium' ? 1.35 : 1.6;
+    const effectiveDpr = Math.min(nativeDpr, this.isMobileDevice ? mobileDprCap : desktopDprCap);
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
 
     const shadowsEnabled = !this.isMobileDevice && this.requestedQuality !== 'low';
