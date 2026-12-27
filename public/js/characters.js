@@ -693,23 +693,29 @@ export class CharacterRig {
         // The FBX has no jump clip. Override only while airborne; on the ground
         // the authored walk/run clips must retain full control of their bones.
         // Previously copying the rest pose every frame erased the FBX gait.
-        const jumpBlend = action === 'jump'
-          ? THREE.MathUtils.clamp(0.82 + Math.max(0, vy) * 0.018, 0.82, 1)
-          : 0.72;
+        // Use vertical velocity to distinguish take-off from the falling arc.
+        // The old pose held one rigid silhouette for the entire airtime.
+        const ascending = action === 'jump' && vy > 0.8;
+        const jumpBlend = ascending
+          ? THREE.MathUtils.clamp(0.76 + vy * 0.018, 0.76, 1)
+          : THREE.MathUtils.clamp(0.72 + Math.max(0, -vy) * 0.012, 0.72, 0.92);
+        const armLift = ascending ? 0.48 : 0.62;
+        const legTuck = ascending ? 0.24 : 0.42;
+        const kneeTuck = ascending ? -0.30 : -0.50;
         for (const item of this.krishJumpBones) {
           item.bone.rotation.copy(item.rest);
           if (item.pose === 'leftArm') {
-            item.bone.rotation.x += -0.56 * jumpBlend;
+            item.bone.rotation.x += -armLift * jumpBlend;
             item.bone.rotation.z += 0.16 * jumpBlend;
           } else if (item.pose === 'rightArm') {
-            item.bone.rotation.x += -0.56 * jumpBlend;
+            item.bone.rotation.x += -armLift * jumpBlend;
             item.bone.rotation.z -= 0.16 * jumpBlend;
           } else if (item.pose === 'leftForearm' || item.pose === 'rightForearm') {
             item.bone.rotation.x += -0.12 * jumpBlend;
           } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
-            item.bone.rotation.x += 0.34 * jumpBlend;
+            item.bone.rotation.x += legTuck * jumpBlend;
           } else if (item.pose === 'leftKnee' || item.pose === 'rightKnee') {
-            item.bone.rotation.x += -0.42 * jumpBlend;
+            item.bone.rotation.x += kneeTuck * jumpBlend;
           } else if (item.pose === 'spine') {
             item.bone.rotation.x += -0.10 * jumpBlend;
           }
