@@ -605,6 +605,13 @@ export class CharacterRig {
     let target = name;
     if (name === 'interact' || name === 'victory') target = 'wave';
     if (name === 'fall' || name === 'land') target = 'jump';
+    // Krish's supplied FBX contains walk and run clips but no idle clip.
+    // Leave the model still while idle instead of accidentally playing its walk cycle.
+    if (this.characterName === 'Krish' && name === 'idle' && !this.actions.idle) {
+      if (this.currentAction && this.actions[this.currentAction]) this.actions[this.currentAction].fadeOut(0.14);
+      this.currentAction = '';
+      return;
+    }
     if (!this.actions[target]) {
       target = name === 'run' && this.actions.walk ? 'walk' : (this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
     }
