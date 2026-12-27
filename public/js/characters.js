@@ -445,26 +445,16 @@ export class CharacterRig {
     this.outfitId = outfitId;
     this.isLocal = isLocal;
     this.info = CHARACTER_INFO[this.characterName];
+    // The legacy roster key "Thanshi" is displayed to players as "Jyo".
+    // Use the public character name for the floating in-game nameplate.
+    if (label === this.characterName) label = this.info.name || label;
 
     this.root = new THREE.Group();
     this.visual = new THREE.Group();
     this.root.add(this.visual);
 
-    // Keep the ground clean beneath Krish; other characters retain their subtle marker.
+    // No character uses a ground glow/ring; keep the floor visually natural.
     this.glowRing = null;
-    if (this.characterName !== 'Krish') {
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: this.info.primaryColor,
-        transparent: true,
-        opacity: isLocal ? 0.5 : 0.32,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      this.glowRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.72, 28), ringMat);
-      this.glowRing.rotation.x = -Math.PI / 2;
-      this.glowRing.position.y = 0.04;
-      this.root.add(this.glowRing);
-    }
 
     this.accessory = buildAccessory(this.outfitId);
     this.root.add(this.accessory);
@@ -780,7 +770,9 @@ export class CharacterRig {
       this.nameTag.material.map?.dispose();
       this.nameTag.material.dispose();
     }
-    this.glowRing.geometry.dispose();
-    this.glowRing.material.dispose();
+    if (this.glowRing) {
+      this.glowRing.geometry.dispose();
+      this.glowRing.material.dispose();
+    }
   }
 }
