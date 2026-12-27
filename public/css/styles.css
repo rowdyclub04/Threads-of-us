@@ -5954,3 +5954,31 @@ body:has(#screen-home.active) {
 .store-item-tag { max-width:calc(100% - 24px); font-size:8px; letter-spacing:.8px; }
 
 .hud-wallet-pill .wallet-divider { opacity:.55; margin:0 3px; }
+
+
+/* Hero picker readability: keep each hero name and description inside its card. */
+#screen-chars .char-cards { min-height:0; }
+#screen-chars .char-card {
+  min-height:68px;
+  height:auto;
+  padding:12px 14px;
+  line-height:1.35;
+  overflow:visible;
+  white-space:normal;
+  text-overflow:clip;
+}
+#screen-chars .char-card strong {
+  display:block;
+  line-height:1.35;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+#screen-chars .char-card p {
+  display:block;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@media (min-width:641px) {
+  #screen-chars .char-cards { max-height:min(62vh,560px); }
+}
