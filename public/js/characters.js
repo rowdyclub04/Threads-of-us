@@ -492,6 +492,29 @@ export class CharacterRig {
       const { clone } = await import('three/addons/utils/SkeletonUtils.js');
       const model = clone(gltf.scene);
 
+      if (this.characterName === 'Krish') {
+        // Preserve and sharpen the supplied samurai PBR textures on mobile and desktop.
+        const textureAnisotropy = 8;
+        model.traverse(object => {
+          if (!object.isMesh || !object.material) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) {
+            for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+              const texture = material[key];
+              if (!texture?.isTexture) continue;
+              texture.generateMipmaps = true;
+              texture.minFilter = THREE.LinearMipmapLinearFilter;
+              texture.magFilter = THREE.LinearFilter;
+              texture.anisotropy = textureAnisotropy;
+              if (key === 'map' || key === 'emissiveMap') texture.colorSpace = THREE.SRGBColorSpace;
+              texture.needsUpdate = true;
+            }
+            material.needsUpdate = true;
+          }
+        });
+      }
       applyOutfitMaterials(model, this.characterName, this.outfitId);
       // SkeletonUtils clones share GLB geometry and source image textures with
       // the cached template. Mark those shared GPU assets so scene cleanup never
@@ -529,7 +552,8 @@ export class CharacterRig {
       box.getSize(size);
       box.getCenter(center);
 
-      const scale = 2.15 / (size.y || 1);
+      const targetCharacterHeight = this.characterName === 'Krish' ? 2.42 : 2.15;
+      const scale = targetCharacterHeight / (size.y || 1);
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 
@@ -621,7 +645,13 @@ export class CharacterRig {
     if (!force && this.currentAction === target) return;
 
     const next = this.actions[target];
-    next.reset().setEffectiveWeight(1).fadeIn(0.14).play();
+    next.reset().setEffectiveWeight(1);
+    // The supplied FBX walk/run clips were authored at a slower cadence than
+    // the game's movement. Keep Krish's feet in sync with his travel speed.
+    const krishClipSpeed = this.characterName === 'Krish'
+      ? (target === 'walk' ? 1.32 : target === 'run' ? 1.16 : 1)
+      : 1;
+    next.setEffectiveTimeScale(krishClipSpeed).fadeIn(0.14).play();
     if (this.currentAction && this.actions[this.currentAction] && this.actions[this.currentAction] !== next) {
       this.actions[this.currentAction].fadeOut(0.14);
     }
