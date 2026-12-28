@@ -5982,3 +5982,42 @@ body:has(#screen-home.active) {
 @media (min-width:641px) {
   #screen-chars .char-cards { max-height:min(62vh,560px); }
 }
+
+
+/* SAFE HOMEPAGE ALIGNMENT PASS — scoped only to the home screen. */
+#screen-home .hero-game-facts {
+  display:flex;
+  align-items:stretch;
+  flex-wrap:nowrap;
+  gap:8px;
+}
+#screen-home .hero-game-facts > i { display:none; }
+#screen-home .hero-game-facts > span {
+  flex:1 1 0;
+  min-width:0;
+  justify-content:center;
+  text-align:center;
+  white-space:nowrap;
+  padding:9px 10px;
+}
+#screen-home .hero-world-tag {
+  right:16px;
+  bottom:16px;
+  max-width:calc(100% - 32px);
+}
+#screen-home .home-top-right .stat-pills {
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:6px;
+}
+#screen-home .home-top-right .pill {
+  min-width:0;
+  white-space:nowrap;
+}
+@media (max-width:760px) {
+  #screen-home .hero-game-facts { flex-wrap:wrap; justify-content:center; }
+  #screen-home .hero-game-facts > span { flex:1 1 135px; }
+  #screen-home .hero-world-tag { right:10px; bottom:10px; }
+  #screen-home .home-top-right .stat-pills { flex-wrap:wrap; justify-content:center; }
+}
