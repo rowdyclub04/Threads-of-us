@@ -613,21 +613,19 @@ export class CharacterRig {
       this.jumpBones = [];
       model.traverse(object => {
         if (!object.isBone) return;
-        const name = object.name.toLowerCase().replace(/[^a-z]/g, '');
+        // Accept Mixamo, Blender, and common marketplace naming conventions.
+        const name = object.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const left = name.includes('left') || /(?:^|mixamorig)l(?:upperarm|lowerarm|arm|upleg|leg|thigh|calf)/.test(name);
+        const right = name.includes('right') || /(?:^|mixamorig)r(?:upperarm|lowerarm|arm|upleg|leg|thigh|calf)/.test(name);
         let pose = null;
-        if (name.includes('left') && (name.includes('upperarm') || name.endsWith('leftarm'))) pose = 'leftArm';
-        else if (name.includes('right') && (name.includes('upperarm') || name.endsWith('rightarm'))) pose = 'rightArm';
-        else if (name.includes('left') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'leftForearm';
-        else if (name.includes('right') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'rightForearm';
-        else if (name.includes('left') && (name.includes('upleg') || name.includes('thigh'))) pose = 'leftLeg';
-        else if (name.includes('right') && (name.includes('upleg') || name.includes('thigh'))) pose = 'rightLeg';
-        else if (name.includes('left') && (name.includes('leftleg') || name.includes('calf'))) pose = 'leftKnee';
-        else if (name.includes('right') && (name.includes('rightleg') || name.includes('calf'))) pose = 'rightKnee';
-        else if (name.includes('spine')) pose = 'spine';
-        if (pose && !this.jumpBones.some(item => item.pose === pose)) {
-          this.jumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
-        }
+        if ((left || right) && (name.includes('upperarm') || name.endsWith('arm'))) pose = left ? 'leftArm' : 'rightArm';
+        else if ((left || right) && (name.includes('forearm') || name.includes('lowerarm'))) pose = left ? 'leftForearm' : 'rightForearm';
+        else if ((left || right) && (name.includes('upleg') || name.includes('thigh'))) pose = left ? 'leftLeg' : 'rightLeg';
+        else if ((left || right) && (name.endsWith('leg') || name.includes('calf') || name.includes('knee'))) pose = left ? 'leftKnee' : 'rightKnee';
+        else if (name.includes('spine') || name.includes('chest')) pose = 'spine';
+        if (pose) this.jumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
       });
+      this.jumpPoseBlend = 0;
 
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
@@ -732,37 +730,42 @@ export class CharacterRig {
   update(dt, { action = 'idle', facing = 1, vy = 0, hurtTimer = 0 } = {}) {
     if (this.mixer) this.mixer.update(dt);
 
-    // Natural airborne pose for rigged characters without an authored jump clip.
-    // The walk/run mixer is paused in the air; rest-pose offsets are restored each
-    // frame so the gait resumes cleanly on landing.
+    // Smooth procedural jump cycle for rigs without an authored jump clip.
+    // Pose changes follow vertical speed: push-off, compact apex, then balanced descent.
     if (this.jumpBones?.length && !this.actions.jump) {
       const airborne = action === 'jump' || action === 'fall';
-      if (airborne) {
-        const ascending = action === 'jump' && vy > 0.8;
-        const blend = ascending
-          ? THREE.MathUtils.clamp(0.76 + vy * 0.018, 0.76, 1)
-          : THREE.MathUtils.clamp(0.72 + Math.max(0, -vy) * 0.012, 0.72, 0.92);
-        const armLift = ascending ? 0.48 : 0.62;
-        const legTuck = ascending ? 0.24 : 0.42;
-        const kneeTuck = ascending ? -0.30 : -0.50;
+      const targetBlend = airborne ? 1 : 0;
+      this.jumpPoseBlend = THREE.MathUtils.damp(this.jumpPoseBlend || 0, targetBlend, 12, dt);
+      const blend = this.jumpPoseBlend;
+      if (blend > 0.001) {
+        const phase = action === 'fall' ? 'descend' : (vy > 5 ? 'takeoff' : vy > 0.8 ? 'rise' : 'apex');
+        const pose = phase === 'takeoff'
+          ? { arm: -0.20, forearm: -0.08, leg: -0.10, knee: 0.12, spine: 0.08 }
+          : phase === 'rise'
+            ? { arm: -0.48, forearm: -0.18, leg: 0.24, knee: -0.28, spine: -0.08 }
+            : phase === 'apex'
+              ? { arm: -0.58, forearm: -0.24, leg: 0.38, knee: -0.42, spine: -0.12 }
+              : { arm: -0.40, forearm: -0.12, leg: 0.30, knee: -0.34, spine: -0.04 };
         for (const item of this.jumpBones) {
           item.bone.rotation.copy(item.rest);
           if (item.pose === 'leftArm') {
-            item.bone.rotation.x += -armLift * blend;
-            item.bone.rotation.z += 0.16 * blend;
+            item.bone.rotation.x += pose.arm * blend;
+            item.bone.rotation.z += 0.10 * blend;
           } else if (item.pose === 'rightArm') {
-            item.bone.rotation.x += -armLift * blend;
-            item.bone.rotation.z -= 0.16 * blend;
+            item.bone.rotation.x += pose.arm * blend;
+            item.bone.rotation.z -= 0.10 * blend;
           } else if (item.pose === 'leftForearm' || item.pose === 'rightForearm') {
-            item.bone.rotation.x += -0.12 * blend;
+            item.bone.rotation.x += pose.forearm * blend;
           } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
-            item.bone.rotation.x += legTuck * blend;
+            item.bone.rotation.x += pose.leg * blend;
           } else if (item.pose === 'leftKnee' || item.pose === 'rightKnee') {
-            item.bone.rotation.x += kneeTuck * blend;
+            item.bone.rotation.x += pose.knee * blend;
           } else if (item.pose === 'spine') {
-            item.bone.rotation.x += -0.10 * blend;
+            item.bone.rotation.x += pose.spine * blend;
           }
         }
+      } else if (this.jumpPoseBlend < 0.001) {
+        for (const item of this.jumpBones) item.bone.rotation.copy(item.rest);
       }
     }
 
