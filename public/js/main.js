@@ -263,7 +263,6 @@ function startGame(levelId, isCoop = false) {
   }
   applyTouchControlPref();
   const perkMessages = {
-    Thanshi:'Gentle Adventurer: your journey begins!',
     Reyanshi:'Kind Adventurer: bring heart to the journey!',
     Punith:'Brave Companion: ready to run into adventure!',
     Gnan:'Clever Companion: ready to solve every challenge!',
@@ -614,7 +613,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all seven intended heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Naman","Shizuka","Punith","Gnan","Reyanshi","Thanshi","Krish"].includes(name)) return;
+  if (!["Naman","Shizuka","Punith","Gnan","Reyanshi","Krish"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
