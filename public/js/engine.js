@@ -1653,7 +1653,7 @@ export class GameEngine {
     if (p.grounded && Math.abs(p.vx) > 0.5) {
       p.stepTimer -= dt;
       if (p.stepTimer <= 0) {
-        p.stepTimer = this.input.run ? 0.24 : 0.34;
+        p.stepTimer = sprinting ? 0.24 : 0.34;
         this.audio.playFootstep();
       }
     }

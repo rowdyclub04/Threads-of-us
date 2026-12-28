@@ -721,7 +721,7 @@ export class CharacterRig {
     const suppliedClipSpeed = this.characterName === 'Krish'
       ? (target === 'walk' ? 1.32 : target === 'run' ? 1.16 : 1)
       : (['Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc'].includes(this.characterName)
-          ? (target === 'walk' ? 1.0 : target === 'run' ? 1.55 : 1)
+          ? (target === 'walk' ? 1.10 : target === 'run' ? 1.63 : 1)
           : 1);
     next.setEffectiveTimeScale(suppliedClipSpeed).fadeIn(0.14).play();
     if (this.currentAction && this.actions[this.currentAction] && this.actions[this.currentAction] !== next) {
