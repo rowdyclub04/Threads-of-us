@@ -633,21 +633,28 @@ export class CharacterRig {
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
       for (const clip of gltf.animations) {
-        const key = clip.name.toLowerCase();
+        const key = String(clip.name || '').trim().toLowerCase().replace(/[\\s_-]+/g, '');
         const act = this.mixer.clipAction(clip);
-        if (key.includes('idle')) this.actions.idle = act;
-        else if (key.includes('walk')) this.actions.walk = act;
-        else if (key.includes('run')) this.actions.run = act;
-        else if (key.includes('wave') || key.includes('interact')) this.actions.wave = act;
-        else if (key.includes('jump')) {
+        if (key.includes('idle') || key.includes('stand')) {
+          this.actions.idle = act;
+        } else if (key === 'walk' || key.includes('walking') || key.includes('walkcycle')) {
+          this.actions.walk = act;
+          act.setLoop(THREE.LoopRepeat, Infinity);
+          act.clampWhenFinished = false;
+        } else if (key === 'run' || key.includes('running') || key.includes('runcycle') || key.includes('sprint')) {
+          this.actions.run = act;
+          act.setLoop(THREE.LoopRepeat, Infinity);
+          act.clampWhenFinished = false;
+        } else if (key.includes('wave') || key.includes('interact')) {
+          this.actions.wave = act;
+        } else if (key.includes('jump')) {
           act.setLoop(THREE.LoopOnce);
           act.clampWhenFinished = true;
           this.actions.jump = act;
         }
       }
-      if (!this.actions.idle && gltf.animations.length && this.characterName !== 'Krish') {
-        this.actions.idle = this.mixer.clipAction(gltf.animations[0]);
-      }
+      // Do not mislabel the first locomotion clip (often "run") as idle.
+      // Models without an idle clip should stand still when no input is held.
 
       this.loaded = true;
       this.currentAction = '';
@@ -712,9 +719,13 @@ export class CharacterRig {
       target = name === 'run' && this.actions.walk ? 'walk' : (this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
     }
     if (!target || !this.actions[target]) return;
-    if (!force && this.currentAction === target) return;
-
     const next = this.actions[target];
+    // A previous transition or mixer stop can leave the selected action inactive.
+    // Only skip work when the expected action is genuinely still running.
+    if (!force && this.currentAction === target && next.isRunning() && !next.paused) return;
+
+    next.enabled = true;
+    next.paused = false;
     next.reset().setEffectiveWeight(1);
     // The supplied FBX walk/run clips were authored at a slower cadence than
     // the game's movement. Keep Krish's feet in sync with his travel speed.
