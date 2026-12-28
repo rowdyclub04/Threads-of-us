@@ -427,6 +427,44 @@ function applyOutfitMaterials(model, characterName, outfitId) {
   });
 }
 
+// Measure the rendered character, including the current skinned-mesh pose.
+// Box3.setFromObject() can use the unskinned source geometry bounds for GLBs,
+// which makes some rigged marketplace models normalize to wildly different sizes.
+function getRenderedCharacterBounds(model) {
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3();
+  let hasBounds = false;
+
+  model.traverse(object => {
+    if (!object.isMesh || !object.visible || !object.geometry) return;
+
+    let localBounds = null;
+    if (object.isSkinnedMesh) {
+      object.skeleton?.update();
+      object.computeBoundingBox();
+      localBounds = object.boundingBox;
+    } else {
+      if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+      localBounds = object.geometry.boundingBox;
+    }
+    if (!localBounds || localBounds.isEmpty()) return;
+
+    const worldBounds = localBounds.clone().applyMatrix4(object.matrixWorld);
+    if (!Number.isFinite(worldBounds.min.x) || !Number.isFinite(worldBounds.min.y) ||
+        !Number.isFinite(worldBounds.min.z) || !Number.isFinite(worldBounds.max.x) ||
+        !Number.isFinite(worldBounds.max.y) || !Number.isFinite(worldBounds.max.z)) return;
+
+    if (!hasBounds) {
+      bounds.copy(worldBounds);
+      hasBounds = true;
+    } else {
+      bounds.union(worldBounds);
+    }
+  });
+
+  return hasBounds ? bounds : new THREE.Box3().setFromObject(model);
+}
+
 async function loadRawTemplate(characterName) {
   const info = CHARACTER_INFO[characterName] || CHARACTER_INFO.Naman;
   if (!info.file) throw new Error('Procedural character model');
@@ -543,17 +581,23 @@ export class CharacterRig {
         return this;
       }
 
-      // Compute tight height normalization (~2.15 units tall)
-      const box = new THREE.Box3().setFromObject(model);
+      // Normalize from visible, posed mesh bounds so each supplied GLB keeps
+      // its own silhouette while fitting the same playable height.
+      const box = getRenderedCharacterBounds(model);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
       box.getSize(size);
       box.getCenter(center);
 
+      const measuredHeight = size.y;
+      if (!Number.isFinite(measuredHeight) || measuredHeight < 0.01) {
+        throw new Error(`Could not measure visible model bounds for ${this.characterName}`);
+      }
       const targetCharacterHeight = this.characterName === 'Krish' ? 2.42 : 2.15;
-      const scale = targetCharacterHeight / (size.y || 1);
+      const scale = targetCharacterHeight / measuredHeight;
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+      model.updateMatrixWorld(true);
 
       // Replace and release the procedural placeholder before attaching the GLB.
       if (this.model) {
