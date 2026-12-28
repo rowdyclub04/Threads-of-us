@@ -633,7 +633,7 @@ export class CharacterRig {
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
       for (const clip of gltf.animations) {
-        const key = String(clip.name || '').trim().toLowerCase().replace(/[\\s_-]+/g, '');
+        const key = String(clip.name || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
         const act = this.mixer.clipAction(clip);
         if (key.includes('idle') || key.includes('stand')) {
           this.actions.idle = act;
@@ -715,8 +715,21 @@ export class CharacterRig {
       this.currentAction = '';
       return;
     }
+    // These seven supplied GLBs have walk/run clips but no idle clip.
+    // Never fall back to the first available locomotion clip for idle:
+    // doing so makes a character play a walk/run cycle while standing still
+    // and can mask the intended action transitions.
+    if (name === 'idle' && !this.actions.idle) {
+      if (this.currentAction && this.actions[this.currentAction]) {
+        this.actions[this.currentAction].fadeOut(0.12);
+      }
+      this.currentAction = '';
+      return;
+    }
     if (!this.actions[target]) {
-      target = name === 'run' && this.actions.walk ? 'walk' : (this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
+      if (name === 'run' && this.actions.walk) target = 'walk';
+      else if (name === 'walk' && this.actions.run) target = 'run';
+      else target = this.actions.idle ? 'idle' : '';
     }
     if (!target || !this.actions[target]) return;
     const next = this.actions[target];
