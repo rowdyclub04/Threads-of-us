@@ -593,7 +593,7 @@ export class CharacterRig {
       if (!Number.isFinite(measuredHeight) || measuredHeight < 0.01) {
         throw new Error(`Could not measure visible model bounds for ${this.characterName}`);
       }
-      const targetCharacterHeight = this.characterName === 'Krish' ? 2.42 : 2.15;
+      const targetCharacterHeight = (['Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc','Krish'].includes(this.characterName)) ? 2.42 : 2.15;
       const scale = targetCharacterHeight / measuredHeight;
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);

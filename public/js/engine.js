@@ -1647,7 +1647,7 @@ export class GameEngine {
     let action = 'idle';
     if (p.interactTimer > 0) action = 'wave';
     else if (!p.grounded) action = p.vy >= 0 ? 'jump' : 'fall';
-    else if (Math.abs(p.vx) > 0.25) action = Math.abs(p.vx) > 8.2 ? 'run' : 'walk';
+    else if (Math.abs(p.vx) > 0.25) action = sprinting ? 'run' : 'walk';
     p.action = action;
 
     if (p.grounded && Math.abs(p.vx) > 0.5) {
