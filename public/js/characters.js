@@ -630,7 +630,11 @@ export class CharacterRig {
       });
       this.jumpPoseBlend = 0;
 
-      this.mixer = new THREE.AnimationMixer(model);
+      // These imported GLBs store their animated joints beneath an Armature
+      // node. Bind the mixer to that exact animated hierarchy instead of the
+      // outer scene wrapper so every authored bone track resolves directly.
+      const animationRoot = model.getObjectByName('Armature') || model;
+      this.mixer = new THREE.AnimationMixer(animationRoot);
       this.actions = {};
       for (const clip of gltf.animations) {
         const key = String(clip.name || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
