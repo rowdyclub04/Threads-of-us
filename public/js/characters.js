@@ -613,16 +613,19 @@ export class CharacterRig {
       this.jumpBones = [];
       model.traverse(object => {
         if (!object.isBone) return;
-        // Accept Mixamo, Blender, and common marketplace naming conventions.
+        // All seven newly added GLBs use the same 24-joint humanoid rig:
+        // LeftArm/RightArm, LeftForeArm/RightForeArm, LeftUpLeg/RightUpLeg,
+        // LeftLeg/RightLeg, Spine/Spine01/Spine02 and Hips.
+        // Match forearms before arms: "ForeArm" also ends in "Arm".
         const name = object.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const left = name.includes('left') || /(?:^|mixamorig)l(?:upperarm|lowerarm|arm|upleg|leg|thigh|calf)/.test(name);
-        const right = name.includes('right') || /(?:^|mixamorig)r(?:upperarm|lowerarm|arm|upleg|leg|thigh|calf)/.test(name);
+        const side = name.includes('left') ? 'left' : name.includes('right') ? 'right' : '';
         let pose = null;
-        if ((left || right) && (name.includes('upperarm') || name.endsWith('arm'))) pose = left ? 'leftArm' : 'rightArm';
-        else if ((left || right) && (name.includes('forearm') || name.includes('lowerarm'))) pose = left ? 'leftForearm' : 'rightForearm';
-        else if ((left || right) && (name.includes('upleg') || name.includes('thigh'))) pose = left ? 'leftLeg' : 'rightLeg';
-        else if ((left || right) && (name.endsWith('leg') || name.includes('calf') || name.includes('knee'))) pose = left ? 'leftKnee' : 'rightKnee';
+        if (side && (name.includes('forearm') || name.includes('lowerarm'))) pose = side + 'Forearm';
+        else if (side && (name.includes('upleg') || name.includes('thigh'))) pose = side + 'Leg';
+        else if (side && (name.endsWith('leg') || name.includes('calf') || name.includes('knee'))) pose = side + 'Knee';
+        else if (side && (name.endsWith('arm') || name.includes('upperarm'))) pose = side + 'Arm';
         else if (name.includes('spine') || name.includes('chest')) pose = 'spine';
+        else if (name === 'hips' || name === 'pelvis') pose = 'hips';
         if (pose) this.jumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
       });
       this.jumpPoseBlend = 0;
@@ -718,7 +721,7 @@ export class CharacterRig {
     const suppliedClipSpeed = this.characterName === 'Krish'
       ? (target === 'walk' ? 1.32 : target === 'run' ? 1.16 : 1)
       : (['Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc'].includes(this.characterName)
-          ? (target === 'walk' ? 1.28 : target === 'run' ? 1.18 : 1)
+          ? (target === 'walk' ? 1.0 : target === 'run' ? 1.55 : 1)
           : 1);
     next.setEffectiveTimeScale(suppliedClipSpeed).fadeIn(0.14).play();
     if (this.currentAction && this.actions[this.currentAction] && this.actions[this.currentAction] !== next) {
@@ -730,38 +733,48 @@ export class CharacterRig {
   update(dt, { action = 'idle', facing = 1, vy = 0, hurtTimer = 0 } = {}) {
     if (this.mixer) this.mixer.update(dt);
 
-    // Smooth procedural jump cycle for rigs without an authored jump clip.
-    // Pose changes follow vertical speed: push-off, compact apex, then balanced descent.
+    // Seven supplied GLBs have authored walk/run clips but no jump clip.
+    // Their shared humanoid skeleton is driven with a distinct, blended jump pose.
     if (this.jumpBones?.length && !this.actions.jump) {
       const airborne = action === 'jump' || action === 'fall';
       const targetBlend = airborne ? 1 : 0;
-      this.jumpPoseBlend = THREE.MathUtils.damp(this.jumpPoseBlend || 0, targetBlend, 12, dt);
+      this.jumpPoseBlend = THREE.MathUtils.damp(this.jumpPoseBlend || 0, targetBlend, 15, dt);
       const blend = this.jumpPoseBlend;
       if (blend > 0.001) {
         const phase = action === 'fall' ? 'descend' : (vy > 5 ? 'takeoff' : vy > 0.8 ? 'rise' : 'apex');
         const pose = phase === 'takeoff'
-          ? { arm: -0.20, forearm: -0.08, leg: -0.10, knee: 0.12, spine: 0.08 }
+          ? { arm: 0.16, forearm: -0.10, leg: 0.30, knee: -0.16, spine: -0.12, hips: -0.08 }
           : phase === 'rise'
-            ? { arm: -0.48, forearm: -0.18, leg: 0.24, knee: -0.28, spine: -0.08 }
+            ? { arm: -0.62, forearm: -0.30, leg: 0.42, knee: -0.68, spine: -0.08, hips: 0.04 }
             : phase === 'apex'
-              ? { arm: -0.58, forearm: -0.24, leg: 0.38, knee: -0.42, spine: -0.12 }
-              : { arm: -0.40, forearm: -0.12, leg: 0.30, knee: -0.34, spine: -0.04 };
+              ? { arm: -0.78, forearm: -0.38, leg: 0.48, knee: -0.82, spine: -0.10, hips: 0.06 }
+              : { arm: -0.42, forearm: -0.18, leg: 0.22, knee: -0.46, spine: 0.04, hips: 0.02 };
         for (const item of this.jumpBones) {
           item.bone.rotation.copy(item.rest);
           if (item.pose === 'leftArm') {
             item.bone.rotation.x += pose.arm * blend;
-            item.bone.rotation.z += 0.10 * blend;
+            item.bone.rotation.z += 0.18 * blend;
           } else if (item.pose === 'rightArm') {
             item.bone.rotation.x += pose.arm * blend;
-            item.bone.rotation.z -= 0.10 * blend;
-          } else if (item.pose === 'leftForearm' || item.pose === 'rightForearm') {
+            item.bone.rotation.z -= 0.18 * blend;
+          } else if (item.pose === 'leftForearm') {
             item.bone.rotation.x += pose.forearm * blend;
-          } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
+            item.bone.rotation.z += 0.08 * blend;
+          } else if (item.pose === 'rightForearm') {
+            item.bone.rotation.x += pose.forearm * blend;
+            item.bone.rotation.z -= 0.08 * blend;
+          } else if (item.pose === 'leftLeg') {
             item.bone.rotation.x += pose.leg * blend;
-          } else if (item.pose === 'leftKnee' || item.pose === 'rightKnee') {
+          } else if (item.pose === 'rightLeg') {
+            item.bone.rotation.x += (pose.leg * 0.82) * blend;
+          } else if (item.pose === 'leftKnee') {
             item.bone.rotation.x += pose.knee * blend;
+          } else if (item.pose === 'rightKnee') {
+            item.bone.rotation.x += (pose.knee * 0.88) * blend;
           } else if (item.pose === 'spine') {
             item.bone.rotation.x += pose.spine * blend;
+          } else if (item.pose === 'hips') {
+            item.bone.rotation.x += pose.hips * blend;
           }
         }
       } else if (this.jumpPoseBlend < 0.001) {
