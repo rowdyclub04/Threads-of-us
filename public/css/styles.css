@@ -6069,3 +6069,98 @@ body:has(#screen-home.active) {
     letter-spacing:.07em !important;
   }
 }
+
+
+/* DESKTOP FULL-VIEWPORT HOME LAYOUT
+   Use the available desktop screen instead of leaving the hero as a small
+   centered island. This only applies to wide desktop viewports. */
+@media screen and (min-width:1100px) and (min-height:650px) {
+  #screen-home {
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    min-height:100vh !important;
+    min-height:100dvh !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:clamp(18px,2.6vh,30px) clamp(28px,4.2vw,76px) clamp(16px,2vh,24px) !important;
+    gap:clamp(10px,1.6vh,20px) !important;
+    justify-content:space-between !important;
+    align-items:stretch !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  #screen-home .home-top-bar,
+  #screen-home .home-bottom,
+  #screen-home .world-showcase {
+    width:100% !important;
+    max-width:1680px !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+  }
+  #screen-home .home-top-bar {
+    flex:0 0 auto !important;
+    min-height:54px;
+  }
+  #screen-home .home-hero {
+    width:100% !important;
+    max-width:1680px !important;
+    min-height:clamp(420px,57vh,650px) !important;
+    flex:1 0 auto !important;
+    grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) !important;
+    gap:clamp(28px,4vw,76px) !important;
+    margin:0 auto !important;
+    padding:clamp(12px,2vh,26px) clamp(8px,1.4vw,24px) !important;
+  }
+  #screen-home .hero-copy {
+    max-width:760px !important;
+    padding-left:clamp(12px,2.5vw,42px) !important;
+  }
+  #screen-home .hero-logo {
+    font-size:clamp(5.2rem,8.2vw,9.4rem) !important;
+    line-height:.86 !important;
+  }
+  #screen-home .hero-tagline {
+    max-width:650px !important;
+    font-size:clamp(16px,1.35vw,22px) !important;
+    line-height:1.65 !important;
+    margin:clamp(18px,2.4vh,30px) 0 !important;
+  }
+  #screen-home .hero-art.world-art {
+    width:100% !important;
+    height:clamp(430px,56vh,650px) !important;
+    min-height:clamp(430px,56vh,650px) !important;
+    max-height:650px !important;
+    transform:scale(1.04);
+    transform-origin:center;
+  }
+  #screen-home .ancient-tree-scene {
+    transform:scale(1.12) !important;
+    transform-origin:50% 60% !important;
+  }
+  #screen-home .home-bottom {
+    flex:0 0 auto !important;
+    margin-top:0 !important;
+  }
+  #screen-home .home-feature-row {
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap:clamp(10px,1vw,16px) !important;
+  }
+  #screen-home .home-feature {
+    min-height:clamp(76px,9vh,98px) !important;
+    padding:clamp(12px,1.2vw,18px) !important;
+  }
+  #screen-home .world-showcase {
+    flex:0 0 auto !important;
+    margin-top:0 !important;
+    margin-bottom:0 !important;
+    padding:clamp(12px,1.5vh,18px) clamp(14px,1.5vw,24px) !important;
+  }
+  #screen-home .world-showcase-grid {
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    gap:clamp(10px,1vw,16px) !important;
+  }
+  #screen-home .world-preview {
+    min-height:clamp(86px,10vh,112px) !important;
+  }
+}
