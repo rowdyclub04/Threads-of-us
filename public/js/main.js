@@ -613,7 +613,7 @@ window.addEventListener('keydown', e => {
 
 // Character Selection — all seven intended heroes share one safe selection path.
 function chooseCharacter(name) {
-  if (!["Naman","Shizuka","Punith","Gnan","Reyanshi","Krish"].includes(name)) return;
+  if (!["Naman","Shizuka","Punith","Gnan","Reyanshi","Krish","Druid","Troll","Witch","Goblin","Jyo","Kairo","Orc"].includes(name)) return;
   audio.playClick();
   save.selectedCharacter = name;
   persistSave(save);
