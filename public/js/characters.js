@@ -54,6 +54,13 @@ export const CHARACTER_INFO = {
   Gnan:{name:'Gnan',role:'New Hero',title:'Clever Companion',file:'/models/grab3d-cozy-chef.glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A clever new companion.'},
   Reyanshi:{name:'Reyanshi',role:'New Heroine',title:'Kind Adventurer',file:'/models/grab3d-cozy-character (3).glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'A kind new friend joining the adventure.'},
   Krish:{name:'Krish',role:'New Hero',title:'Brave New Companion',file:'/models/krish.fbx',primaryColor:'#54b8ff',secondaryColor:'#e4f5ff',accentColor:'#8be0ff',hairColor:'#25202a',desc:'A new hero joining the Threads of Us adventure.'},
+  Druid:{name:'Druid',role:'Forest Guardian',title:'Keeper of the Grove',file:'/models/Druid.glb',primaryColor:'#4caa78',secondaryColor:'#e1f7e8',accentColor:'#9ce5b7',hairColor:'#30243a',desc:'A guardian of the enchanted forest.'},
+  Troll:{name:'Troll',role:'Mountain Guardian',title:'Stoneheart',file:'/models/troll-rigged.glb',primaryColor:'#718b76',secondaryColor:'#d5e2c8',accentColor:'#a8c59a',hairColor:'#34443a',desc:'A powerful companion from the mountains.'},
+  Witch:{name:'Witch',role:'Arcane Adventurer',title:'Keeper of Spells',file:'/models/witch-rigged.glb',primaryColor:'#8664b8',secondaryColor:'#e8d8ff',accentColor:'#c29bff',hairColor:'#30243a',desc:'A mysterious spellcaster with a brave heart.'},
+  Goblin:{name:'Goblin',role:'Clever Adventurer',title:'Quick-witted Scout',file:'/models/goblin-rigged.glb',primaryColor:'#75a84b',secondaryColor:'#e1f2c7',accentColor:'#b5df78',hairColor:'#33452a',desc:'A clever scout ready for the journey.'},
+  Jyo:{name:'Jyo',role:'New Hero',title:'Bright Companion',file:'/models/jyo.glb',primaryColor:'#d96ab2',secondaryColor:'#ffe3f3',accentColor:'#ffadd8',hairColor:'#4a2639',desc:'Jyo joins the adventure with a fresh new look.'},
+  Kairo:{name:'Kairo',role:'Sky Adventurer',title:'Pathfinder',file:'/models/kairo.glb',primaryColor:'#4b91c8',secondaryColor:'#d9efff',accentColor:'#8bd5ff',hairColor:'#26394a',desc:'A fearless pathfinder from beyond the clouds.'},
+  Orc:{name:'Orc',role:'Battle Companion',title:'Ironheart',file:'/models/orc-rigged.glb',primaryColor:'#8b7552',secondaryColor:'#ead9b8',accentColor:'#c5a16a',hairColor:'#3d3023',desc:'A mighty companion with an unbreakable spirit.'},
 };
 
 const OUTFIT_PALETTES = {

@@ -6,8 +6,7 @@ const DEFAULT_SAVE = {
   playerName: '',
   selectedCharacter: 'Naman',
   selectedOutfit: {
-    Naman: 'classic',
-    Shizuka: 'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic', Thanshi:'classic', Krish:'classic'
+    Naman: 'classic', Shizuka: 'classic', Punith:'classic', Gnan:'classic', Reyanshi:'classic', Krish:'classic', Druid:'classic', Troll:'classic', Witch:'classic', Goblin:'classic', Jyo:'classic', Kairo:'classic', Orc:'classic'
   },
   unlockedOutfits: ['classic'],
   unlockedLevel: 1,
@@ -59,7 +58,7 @@ function mergeSave(parsed) {
   return {
     ...base,
     ...parsed,
-    selectedCharacter: ['Naman','Nobita','Shizuka','Punith','Gnan','Reyanshi','Thanshi','Krish'].includes(parsed.selectedCharacter) ? (parsed.selectedCharacter === 'Nobita' ? 'Naman' : parsed.selectedCharacter) : base.selectedCharacter,
+    selectedCharacter: ['Naman','Nobita','Shizuka','Punith','Gnan','Reyanshi','Thanshi','Krish','Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc'].includes(parsed.selectedCharacter) ? (parsed.selectedCharacter === 'Nobita' ? 'Naman' : parsed.selectedCharacter === 'Thanshi' ? 'Jyo' : parsed.selectedCharacter) : base.selectedCharacter,
     selectedOutfit: { ...base.selectedOutfit, ...(parsed.selectedOutfit || {}), Naman: parsed.selectedOutfit?.Naman || parsed.selectedOutfit?.Nobita || base.selectedOutfit.Naman },
     unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length
       ? Array.from(new Set(['classic', ...parsed.unlockedOutfits]))
