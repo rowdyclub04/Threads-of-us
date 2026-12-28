@@ -6021,3 +6021,51 @@ body:has(#screen-home.active) {
   #screen-home .hero-world-tag { right:10px; bottom:10px; }
   #screen-home .home-top-right .stat-pills { flex-wrap:wrap; justify-content:center; }
 }
+
+
+/* DESKTOP HOMEPAGE CLEANUP — fix the three-column facts row and remove
+   duplicate artwork badge that crowds the treehouse edge in the supplied view.
+   Scoped to the homepage at desktop widths; mobile rules remain unchanged. */
+@media (min-width:761px) {
+  #screen-home .hero-game-facts {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    gap:8px !important;
+    width:100% !important;
+    max-width:620px !important;
+  }
+  #screen-home .hero-game-facts > span {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:5px !important;
+    min-width:0 !important;
+    min-height:38px !important;
+    padding:8px 9px !important;
+    white-space:normal !important;
+    text-align:center !important;
+    line-height:1.2 !important;
+    overflow-wrap:anywhere !important;
+  }
+  #screen-home .hero-game-facts > span b {
+    flex:0 0 auto !important;
+  }
+  #screen-home .hero-world-tag {
+    display:none !important;
+  }
+  #screen-home .home-top-right {
+    align-items:center !important;
+    gap:8px !important;
+  }
+  #screen-home .home-top-right .stat-pills {
+    flex-wrap:nowrap !important;
+    gap:5px !important;
+  }
+  #screen-home .hero-creator-credit {
+    max-width:100% !important;
+    white-space:normal !important;
+    line-height:1.35 !important;
+    letter-spacing:.07em !important;
+  }
+}
