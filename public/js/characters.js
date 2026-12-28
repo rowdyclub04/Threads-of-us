@@ -514,6 +514,7 @@ export class CharacterRig {
     this.modelIsGltf = false;
     this.squash = 1;
     this.bobPhase = 0;
+    this.gaitPhase = 0;
 
     // Immediate placeholder visual replaced seamlessly as soon as GLB resolves
     this.model = buildFallbackCharacter(this.characterName, this.outfitId);
@@ -763,7 +764,10 @@ export class CharacterRig {
 
     // Seven supplied GLBs have authored walk/run clips but no jump clip.
     // Their shared humanoid skeleton is driven with a distinct, blended jump pose.
-    if (this.jumpBones?.length && !this.actions.jump) {
+    const proceduralHumanoidNames = ['Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc'];
+    const useProceduralHumanoid = proceduralHumanoidNames.includes(this.characterName) && this.jumpBones?.length;
+
+    if (this.jumpBones?.length && !this.actions.jump && !useProceduralHumanoid) {
       const airborne = action === 'jump' || action === 'fall';
       const targetBlend = airborne ? 1 : 0;
       this.jumpPoseBlend = THREE.MathUtils.damp(this.jumpPoseBlend || 0, targetBlend, 15, dt);
@@ -807,6 +811,60 @@ export class CharacterRig {
         }
       } else if (this.jumpPoseBlend < 0.001) {
         for (const item of this.jumpBones) item.bone.rotation.copy(item.rest);
+      }
+    }
+
+    // These seven imported humanoid GLBs have authored walk/run clips, but their
+    // clip bindings can leave the visible skeleton in its rest pose. Apply a
+    // deterministic in-place gait to the known humanoid joints after mixer.update
+    // so walking, sprinting and jumping always produce visible limb motion.
+    if (useProceduralHumanoid) {
+      const moving = action === 'walk' || action === 'run';
+      const airborne = action === 'jump' || action === 'fall';
+      const running = action === 'run';
+      this.gaitPhase += dt * (running ? 13.5 : 8.5);
+      const stride = moving ? Math.sin(this.gaitPhase) * (running ? 0.78 : 0.48) : 0;
+      const oppositeStride = -stride;
+      const kneeLeft = moving ? Math.max(0, Math.sin(this.gaitPhase + Math.PI / 2)) * (running ? 0.62 : 0.34) : 0;
+      const kneeRight = moving ? Math.max(0, Math.sin(this.gaitPhase - Math.PI / 2)) * (running ? 0.62 : 0.34) : 0;
+      const airPhase = action === 'fall' ? 'descend' : (vy > 5 ? 'takeoff' : vy > 0.8 ? 'rise' : 'apex');
+      const airPose = airPhase === 'takeoff'
+        ? { arm: 0.18, forearm: -0.12, leg: 0.24, knee: -0.12, spine: -0.10, hips: -0.04 }
+        : airPhase === 'rise'
+          ? { arm: -0.68, forearm: -0.34, leg: 0.38, knee: -0.58, spine: -0.08, hips: 0.03 }
+          : airPhase === 'apex'
+            ? { arm: -0.82, forearm: -0.42, leg: 0.46, knee: -0.72, spine: -0.10, hips: 0.05 }
+            : { arm: -0.46, forearm: -0.20, leg: 0.20, knee: -0.38, spine: 0.03, hips: 0.02 };
+
+      for (const item of this.jumpBones) {
+        item.bone.rotation.copy(item.rest);
+        if (airborne) {
+          if (item.pose === 'leftArm' || item.pose === 'rightArm') {
+            item.bone.rotation.x += airPose.arm;
+            item.bone.rotation.z += item.pose === 'leftArm' ? 0.18 : -0.18;
+          } else if (item.pose === 'leftForearm' || item.pose === 'rightForearm') {
+            item.bone.rotation.x += airPose.forearm;
+          } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
+            item.bone.rotation.x += airPose.leg * (item.pose === 'leftLeg' ? 1 : 0.84);
+          } else if (item.pose === 'leftKnee' || item.pose === 'rightKnee') {
+            item.bone.rotation.x += airPose.knee * (item.pose === 'leftKnee' ? 1 : 0.88);
+          } else if (item.pose === 'spine') {
+            item.bone.rotation.x += airPose.spine;
+          } else if (item.pose === 'hips') {
+            item.bone.rotation.x += airPose.hips;
+          }
+        } else if (moving) {
+          if (item.pose === 'leftArm') item.bone.rotation.x += stride;
+          else if (item.pose === 'rightArm') item.bone.rotation.x += oppositeStride;
+          else if (item.pose === 'leftForearm') item.bone.rotation.x += -0.10 + Math.max(0, stride) * 0.16;
+          else if (item.pose === 'rightForearm') item.bone.rotation.x += -0.10 + Math.max(0, oppositeStride) * 0.16;
+          else if (item.pose === 'leftLeg') item.bone.rotation.x += oppositeStride * 0.92;
+          else if (item.pose === 'rightLeg') item.bone.rotation.x += stride * 0.92;
+          else if (item.pose === 'leftKnee') item.bone.rotation.x += -kneeLeft;
+          else if (item.pose === 'rightKnee') item.bone.rotation.x += -kneeRight;
+          else if (item.pose === 'spine') item.bone.rotation.x += running ? -0.10 : -0.035;
+          else if (item.pose === 'hips') item.bone.rotation.y += Math.sin(this.gaitPhase) * 0.045;
+        }
       }
     }
 
