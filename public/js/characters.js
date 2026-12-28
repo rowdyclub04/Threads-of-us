@@ -564,30 +564,26 @@ export class CharacterRig {
       this.modelIsGltf = true;
       this.visual.add(model);
 
-      // Krish's supplied FBX has walk/run only. Cache the humanoid rest pose
-      // so we can add a controlled airborne pose without playing the walk cycle.
-      this.krishJumpBones = [];
-      if (this.characterName === 'Krish') {
-        model.traverse(object => {
-          if (!object.isBone) return;
-          const name = object.name.toLowerCase().replace(/[^a-z]/g, '');
-          let pose = null;
-          if (name.includes('left') && (name.includes('upperarm') || name.endsWith('leftarm'))) pose = 'leftArm';
-          else if (name.includes('right') && (name.includes('upperarm') || name.endsWith('rightarm'))) pose = 'rightArm';
-          else if (name.includes('left') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'leftForearm';
-          else if (name.includes('right') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'rightForearm';
-          else if (name.includes('left') && (name.includes('upleg') || name.includes('thigh'))) pose = 'leftLeg';
-          else if (name.includes('right') && (name.includes('upleg') || name.includes('thigh'))) pose = 'rightLeg';
-          // FBX bone names are prefixed (for example mixamorig:LeftLeg),
-          // so endsWith('leftleg') never matched the actual knee/lower-leg bones.
-          else if (name.includes('left') && (name.includes('leftleg') || name.includes('calf'))) pose = 'leftKnee';
-          else if (name.includes('right') && (name.includes('rightleg') || name.includes('calf'))) pose = 'rightKnee';
-          else if (name.includes('spine')) pose = 'spine';
-          if (pose && !this.krishJumpBones.some(item => item.pose === pose)) {
-            this.krishJumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
-          }
-        });
-      }
+      // Cache humanoid rest poses for every rigged character. If a model has no
+      // authored jump clip, these bones create a responsive take-off and landing pose.
+      this.jumpBones = [];
+      model.traverse(object => {
+        if (!object.isBone) return;
+        const name = object.name.toLowerCase().replace(/[^a-z]/g, '');
+        let pose = null;
+        if (name.includes('left') && (name.includes('upperarm') || name.endsWith('leftarm'))) pose = 'leftArm';
+        else if (name.includes('right') && (name.includes('upperarm') || name.endsWith('rightarm'))) pose = 'rightArm';
+        else if (name.includes('left') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'leftForearm';
+        else if (name.includes('right') && (name.includes('forearm') || name.includes('lowerarm'))) pose = 'rightForearm';
+        else if (name.includes('left') && (name.includes('upleg') || name.includes('thigh'))) pose = 'leftLeg';
+        else if (name.includes('right') && (name.includes('upleg') || name.includes('thigh'))) pose = 'rightLeg';
+        else if (name.includes('left') && (name.includes('leftleg') || name.includes('calf'))) pose = 'leftKnee';
+        else if (name.includes('right') && (name.includes('rightleg') || name.includes('calf'))) pose = 'rightKnee';
+        else if (name.includes('spine')) pose = 'spine';
+        if (pose && !this.jumpBones.some(item => item.pose === pose)) {
+          this.jumpBones.push({ pose, bone: object, rest: object.rotation.clone() });
+        }
+      });
 
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
@@ -661,7 +657,7 @@ export class CharacterRig {
       this.currentAction = '';
       return;
     }
-    if (this.characterName === 'Krish' && (name === 'jump' || name === 'fall') && !this.actions.jump) {
+    if ((name === 'jump' || name === 'fall') && !this.actions.jump && this.jumpBones?.length) {
       // Do not let the walk clip keep running in mid-air; the pose is handled below.
       if (this.currentAction && this.actions[this.currentAction]) this.actions[this.currentAction].fadeOut(0.08);
       this.currentAction = '';
@@ -677,10 +673,12 @@ export class CharacterRig {
     next.reset().setEffectiveWeight(1);
     // The supplied FBX walk/run clips were authored at a slower cadence than
     // the game's movement. Keep Krish's feet in sync with his travel speed.
-    const krishClipSpeed = this.characterName === 'Krish'
+    const suppliedClipSpeed = this.characterName === 'Krish'
       ? (target === 'walk' ? 1.32 : target === 'run' ? 1.16 : 1)
-      : 1;
-    next.setEffectiveTimeScale(krishClipSpeed).fadeIn(0.14).play();
+      : (['Druid','Troll','Witch','Goblin','Jyo','Kairo','Orc'].includes(this.characterName)
+          ? (target === 'walk' ? 1.28 : target === 'run' ? 1.18 : 1)
+          : 1);
+    next.setEffectiveTimeScale(suppliedClipSpeed).fadeIn(0.14).play();
     if (this.currentAction && this.actions[this.currentAction] && this.actions[this.currentAction] !== next) {
       this.actions[this.currentAction].fadeOut(0.14);
     }
@@ -690,39 +688,35 @@ export class CharacterRig {
   update(dt, { action = 'idle', facing = 1, vy = 0, hurtTimer = 0 } = {}) {
     if (this.mixer) this.mixer.update(dt);
 
-    // A natural airborne silhouette for Krish: arms balance, knees tuck slightly,
-    // and the spine leans subtly. Restore exact authored pose on landing.
-    if (this.characterName === 'Krish' && this.krishJumpBones?.length) {
+    // Natural airborne pose for rigged characters without an authored jump clip.
+    // The walk/run mixer is paused in the air; rest-pose offsets are restored each
+    // frame so the gait resumes cleanly on landing.
+    if (this.jumpBones?.length && !this.actions.jump) {
       const airborne = action === 'jump' || action === 'fall';
       if (airborne) {
-        // The FBX has no jump clip. Override only while airborne; on the ground
-        // the authored walk/run clips must retain full control of their bones.
-        // Previously copying the rest pose every frame erased the FBX gait.
-        // Use vertical velocity to distinguish take-off from the falling arc.
-        // The old pose held one rigid silhouette for the entire airtime.
         const ascending = action === 'jump' && vy > 0.8;
-        const jumpBlend = ascending
+        const blend = ascending
           ? THREE.MathUtils.clamp(0.76 + vy * 0.018, 0.76, 1)
           : THREE.MathUtils.clamp(0.72 + Math.max(0, -vy) * 0.012, 0.72, 0.92);
         const armLift = ascending ? 0.48 : 0.62;
         const legTuck = ascending ? 0.24 : 0.42;
         const kneeTuck = ascending ? -0.30 : -0.50;
-        for (const item of this.krishJumpBones) {
+        for (const item of this.jumpBones) {
           item.bone.rotation.copy(item.rest);
           if (item.pose === 'leftArm') {
-            item.bone.rotation.x += -armLift * jumpBlend;
-            item.bone.rotation.z += 0.16 * jumpBlend;
+            item.bone.rotation.x += -armLift * blend;
+            item.bone.rotation.z += 0.16 * blend;
           } else if (item.pose === 'rightArm') {
-            item.bone.rotation.x += -armLift * jumpBlend;
-            item.bone.rotation.z -= 0.16 * jumpBlend;
+            item.bone.rotation.x += -armLift * blend;
+            item.bone.rotation.z -= 0.16 * blend;
           } else if (item.pose === 'leftForearm' || item.pose === 'rightForearm') {
-            item.bone.rotation.x += -0.12 * jumpBlend;
+            item.bone.rotation.x += -0.12 * blend;
           } else if (item.pose === 'leftLeg' || item.pose === 'rightLeg') {
-            item.bone.rotation.x += legTuck * jumpBlend;
+            item.bone.rotation.x += legTuck * blend;
           } else if (item.pose === 'leftKnee' || item.pose === 'rightKnee') {
-            item.bone.rotation.x += kneeTuck * jumpBlend;
+            item.bone.rotation.x += kneeTuck * blend;
           } else if (item.pose === 'spine') {
-            item.bone.rotation.x += -0.10 * jumpBlend;
+            item.bone.rotation.x += -0.10 * blend;
           }
         }
       }
