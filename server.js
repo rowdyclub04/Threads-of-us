@@ -28,7 +28,7 @@ const rooms = new Map();
 const coopLeaderboard = new Map();
 function leaderboardRows() { return [...coopLeaderboard.values()].sort((a,b)=>b.levels-a.levels||b.guardians-a.guardians||b.revives-a.revives).slice(0,20); }
 app.get('/api/coop-leaderboard', (_req,res) => res.json({ entries: leaderboardRows() }));
-const ALLOWED_ACTIONS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'wave', 'interact', 'victory']);
+const ALLOWED_ACTIONS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'slide', 'land', 'wave', 'interact', 'victory']);
 const ALLOWED_OUTFITS = new Set(['classic', 'golden', 'emerald', 'crystal', 'royal']);
 
 function makeRoomCode() {
