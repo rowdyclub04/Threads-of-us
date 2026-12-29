@@ -223,10 +223,9 @@ export class GameEngine {
     const cssWidth = this.container.clientWidth || window.innerWidth;
     // Keep render buffers bounded: very high-DPI displays were creating
     // unnecessarily large framebuffers and causing stutter on ordinary devices.
-    const mobileDprCap = this.requestedQuality === 'low' ? 1 :
-      this.requestedQuality === 'medium' ? 1.1 : 1.25;
+    const mobileDprCap = 1;
     const desktopDprCap = this.requestedQuality === 'low' ? 1 :
-      this.requestedQuality === 'medium' ? 1.35 : 1.6;
+      this.requestedQuality === 'medium' ? 1.1 : 1.25;
     const effectiveDpr = Math.min(nativeDpr, this.isMobileDevice ? mobileDprCap : desktopDprCap);
     this.renderer.setPixelRatio(Math.max(1, effectiveDpr));
 
@@ -234,8 +233,8 @@ export class GameEngine {
     this.renderer.shadowMap.enabled = shadowsEnabled;
     if (this.sunLight) {
       this.sunLight.castShadow = shadowsEnabled;
-      const shadowSize = this.requestedQuality === 'high' ? 1024 :
-        this.requestedQuality === 'medium' ? 768 : 512;
+      const shadowSize = this.requestedQuality === 'high' ? 512 :
+        this.requestedQuality === 'medium' ? 384 : 256;
       this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
       this.sunLight.shadow.needsUpdate = true;
     }
@@ -352,8 +351,8 @@ export class GameEngine {
     sun.position.set(16, 28, 22);
     // Mobile shadow maps add substantial GPU memory pressure; desktop keeps shadows.
     sun.castShadow = !this.isMobileDevice && this.requestedQuality !== 'low';
-    const shadowSize = this.requestedQuality === 'high' ? 1024 :
-      this.requestedQuality === 'medium' ? 768 : 512;
+    const shadowSize = this.requestedQuality === 'high' ? 512 :
+      this.requestedQuality === 'medium' ? 384 : 256;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.left = -28;
     sun.shadow.camera.right = 28;
@@ -377,14 +376,14 @@ export class GameEngine {
       // Restore the original 3D world backdrop on phones using the lighter
       // mobile scenery profile instead of leaving a flat solid-color sky.
       this.sceneryAnim = populateWorldScenery(this.scene, world, 42, { mobile: true });
-      this.particleField = createParticleField(1, 90, 42);
+      this.particleField = createParticleField(1, 24, 42);
       this.scene.add(this.particleField);
       this.camera.position.set(0, 3.2, 10.5);
       this.camera.lookAt(0, 1.5, 0);
       return;
     }
     this.sceneryAnim = populateWorldScenery(this.scene, world, 42);
-    this.particleField = createParticleField(1, 180, 42);
+    this.particleField = createParticleField(1, 100, 42);
     this.scene.add(this.particleField);
 
     // Floating green meadow island + castle silhouette in distance
@@ -474,7 +473,7 @@ export class GameEngine {
       this.scene, this.world, this.level.maxX, { mobile: this.isMobileDevice }
     );
     // Keep mobile particle allocations small; desktop retains the full field.
-    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 28 : 220, this.level.maxX);
+    this.particleField = createParticleField(this.world.id, this.isMobileDevice ? 16 : 100, this.level.maxX);
     this.scene.add(this.particleField);
 
     this._buildLevelGeometry();
