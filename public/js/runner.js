@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id), laneX=[-2.45,0,2.45], isTouch=matchMedi
 const store=JSON.parse(localStorage.getItem('tou-rail-save')||'{}');
 const save={coins:store.coins||0,best:store.best||0,runner:store.runner||'NOVA',board:!!store.board,sound:store.sound!==false,vibration:store.vibration!==false};
 const runners=[{name:'Druid',model:'Druid.glb',color:0x29b8ef},{name:'Troll',model:'troll-rigged.glb',color:0xff704c},{name:'Witch',model:'witch-rigged.glb',color:0xa68aff},{name:'Goblin',model:'goblin-rigged.glb',color:0x5ad6a2},{name:'Jyo',model:'jyo.glb',color:0xf0b66a},{name:'Kairo',model:'kairo.glb',color:0x7e9bff},{name:'Orc',model:'orc-rigged.glb',color:0x8bbd70}];
+if(!runners.some(r=>r.name===save.runner)){save.runner='Druid';}
 let scene,camera,renderer,clock,player,rig,remotePlayer=null,remoteTarget=null,multiplayer=null,roomRole=null,gltfLoader,modelCache=new Map(),mixers=[],localModelName='',remoteModelName='',limbs=[],segments=[],obstacles=[],coinPool=[],powerPool=[],lane=1,targetX=0,runTime=0,distance=0,score=0,runCoins=0,speed=19,active=false,paused=false,gameOver=false,jumpV=0,slideT=0,boardHits=0,spawnAt=0,powerUntil=0,powerType='',lastSpawn=0,frame=0;
 const mat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 let audioContext=null;
