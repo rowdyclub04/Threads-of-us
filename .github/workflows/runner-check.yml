@@ -1,0 +1,30 @@
+name: Runner code checks
+
+on:
+  pull_request:
+    paths:
+      - "public/js/runner.js"
+      - "public/runner.html"
+      - "server.js"
+      - ".github/workflows/runner-check.yml"
+  push:
+    branches:
+      - new-3d-endless-runner
+    paths:
+      - "public/js/runner.js"
+      - "public/runner.html"
+      - "server.js"
+      - ".github/workflows/runner-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check runner JavaScript syntax
+        run: node --check --input-type=module < public/js/runner.js
+      - name: Check server JavaScript syntax
+        run: node --check server.js
