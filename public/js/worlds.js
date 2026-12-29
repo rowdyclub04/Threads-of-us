@@ -547,7 +547,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
     5: ['ROYAL RULE #1|DONT WAKE THE DRAGON', 'THRONE THIS WAY|SITTING IS A TRAP', 'CASTLE EXIT|ASK THE GHOST NICELY']
   };
   const signMessages = funnyLines[world.id] || funnyLines[1];
-  const signStep = mobile ? 58 : 48;
+  const signStep = mobile ? 72 : 64;
   for (let signX = 24, signIndex = 0; signX < maxX - 10; signX += signStep, signIndex++) {
     const sign = buildFunnyWorldSign(world.id, signMessages[signIndex % signMessages.length]);
     sign.position.set(signX, 1.2 + (signIndex % 2) * 0.35, -5.8);
@@ -568,7 +568,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
 
   // Stars in Sky / Final Kingdom night-dusk
   if (world.id === 5 || world.id === 4) {
-    const starCount = mobile ? (world.id === 5 ? 110 : 45) : (world.id === 5 ? 280 : 90);
+    const starCount = mobile ? (world.id === 5 ? 70 : 28) : (world.id === 5 ? 160 : 55);
     const sPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       sPos[i * 3] = Math.random() * (maxX + 120) - 50;
@@ -581,7 +581,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
   }
 
   // Distant layered mountains
-  const mountainSpacing = mobile ? 19 : 14;
+  const mountainSpacing = mobile ? 25 : 20;
   const mtCount = Math.ceil((maxX + 80) / mountainSpacing);
   for (let i = 0; i < mtCount; i++) {
     const mx = i * mountainSpacing - 30;
@@ -608,7 +608,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
   }
 
   // Biome foreground/midground props
-  for (let x = -18; x < maxX + 18; x += mobile ? 9.5 : 6.5) {
+  for (let x = -18; x < maxX + 18; x += mobile ? 13 : 10) {
     const zBack = -7.5 - Math.abs(Math.sin(x)) * 5.5;
     if (world.id === 1) {
       const t = buildForestTree(x, -1.2, zBack, Math.floor(Math.abs(x)));
@@ -675,7 +675,7 @@ export function populateWorldScenery(scene, world, maxX, { mobile = false } = {}
 
   // Drifting clouds (Forest, Mountains, Sky)
   if (world.id !== 3) {
-    const cloudCount = mobile ? (world.id === 4 ? 12 : 7) : (world.id === 4 ? 26 : 14);
+    const cloudCount = mobile ? (world.id === 4 ? 8 : 5) : (world.id === 4 ? 14 : 8);
     for (let i = 0; i < cloudCount; i++) {
       const c = buildCloud(
         Math.random() * (maxX + 40) - 20,
